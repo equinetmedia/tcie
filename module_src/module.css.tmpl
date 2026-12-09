@@ -165,9 +165,9 @@
 
 .EBH .EBH__card:hover { border-color: T(color-diagram-line); }
 .EBH .EBH__card--focus:hover { border-color: transparent; box-shadow: inset 0 0 0 1px T(color-orange--dark); }
-.EBH .EBH__card[aria-expanded="true"] { box-shadow: inset 0 0 0 2px T(color-orange--dark), T(shadow-card--hover); border-color: T(color-orange--dark); }
-.EBH .EBH__card--focus[aria-expanded="true"] { box-shadow: inset 0 0 0 2px T(color-orange--dark); }
-.EBH .EBH__card--row[aria-expanded="true"] { box-shadow: inset 0 0 0 2px T(color-orange--dark), T(shadow-card); }
+.EBH .EBH__card:is([aria-expanded="true"], .is-selected) { box-shadow: inset 0 0 0 2px T(color-orange--dark), T(shadow-card--hover); border-color: T(color-orange--dark); }
+.EBH .EBH__card--focus:is([aria-expanded="true"], .is-selected) { box-shadow: inset 0 0 0 2px T(color-orange--dark); }
+.EBH .EBH__card--row:is([aria-expanded="true"], .is-selected) { box-shadow: inset 0 0 0 2px T(color-orange--dark), T(shadow-card); }
 .EBH .EBH__card:focus-visible { outline: 3px solid T(color-navy); outline-offset: 3px; }  /* navy ring: README rule */
 
 .EBH .EBH__icon { grid-area: icon; width: 28px; height: 28px; color: T(color-orange); }   /* phone icon 28 */
@@ -546,7 +546,7 @@
   .EBH .EBH__card--pill .EBH__name { font-size: max(9px, calc(0.874em - 1px)); white-space: nowrap; }   /* small → h6 */
   .EBH .EBH__card--pill .EBH__more { display: none; }   /* compact: the pill shape and hover say it opens */
   .EBH .EBH__card--pill { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "icon name"; }
-  .EBH .EBH__card--pill[aria-expanded="true"] { box-shadow: inset 0 0 0 2px T(color-orange--dark); }
+  .EBH .EBH__card--pill:is([aria-expanded="true"], .is-selected) { box-shadow: inset 0 0 0 2px T(color-orange--dark); }
   .EBH .EBH__eyebrow { gap: 1em; margin-bottom: 1.5em; font-size: max(9px, calc(0.966em - 1px)); font-weight: T(fontweight-semibold); line-height: 1.3; }   /* small → h6 */
   .EBH .EBH__tile { width: 2em; height: 2em; border-radius: 0.25em; }   /* 40 tile at the 20px eyebrow, radius 0.11 x tile */
   .EBH .EBH__steps {
@@ -885,7 +885,7 @@
 
 @media (forced-colors: active) {
   .EBH .EBH__card, .EBH .EBH__engine, .EBH .EBH__detail { border: 1px solid CanvasText; }
-  .EBH .EBH__card[aria-expanded="true"] { outline: 3px solid Highlight; }
+  .EBH .EBH__card:is([aria-expanded="true"], .is-selected) { outline: 3px solid Highlight; }
 }
 
 /* ---- every selectable card, one state model ------------------------------------------------------------
@@ -915,23 +915,23 @@
   .EBH .EBH__card:hover .EBH__badge { filter: drop-shadow(0 0 0.75em color-mix(in srgb, T(color-orange--light) 55%, transparent)); }
 }
 .EBH .EBH__card:focus-visible,
-.EBH .EBH__card[aria-expanded="true"] { background: T(color-night-default); border-color: T(color-night-default); }
+.EBH .EBH__card:is([aria-expanded="true"], .is-selected) { background: T(color-night-default); border-color: T(color-night-default); }
 .EBH .EBH__card:focus-visible .EBH__name,
-.EBH .EBH__card[aria-expanded="true"] .EBH__name { color: T(color-orange--light); }
+.EBH .EBH__card:is([aria-expanded="true"], .is-selected) .EBH__name { color: T(color-orange--light); }
 .EBH .EBH__card:focus-visible .EBH__desc,
-.EBH .EBH__card[aria-expanded="true"] .EBH__desc { color: T(color-surface); }
+.EBH .EBH__card:is([aria-expanded="true"], .is-selected) .EBH__desc { color: T(color-surface); }
 .EBH .EBH__card:focus-visible .EBH__desc::before,
-.EBH .EBH__card[aria-expanded="true"] .EBH__desc::before { background: T(color-night-600); }
+.EBH .EBH__card:is([aria-expanded="true"], .is-selected) .EBH__desc::before { background: T(color-night-600); }
 .EBH .EBH__card:focus-visible .EBH__stepno,
-.EBH .EBH__card[aria-expanded="true"] .EBH__stepno { color: T(color-night-500); }
+.EBH .EBH__card:is([aria-expanded="true"], .is-selected) .EBH__stepno { color: T(color-night-500); }
 .EBH .EBH__card:focus-visible .EBH__more,
-.EBH .EBH__card[aria-expanded="true"] .EBH__more { color: T(color-orange--light); }
+.EBH .EBH__card:is([aria-expanded="true"], .is-selected) .EBH__more { color: T(color-orange--light); }
 .EBH .EBH__card:focus-visible .EBH__icon,
-.EBH .EBH__card[aria-expanded="true"] .EBH__icon { color: T(color-orange--light); filter: drop-shadow(0 0 0.5em color-mix(in srgb, T(color-orange--light) 55%, transparent)); }
+.EBH .EBH__card:is([aria-expanded="true"], .is-selected) .EBH__icon { color: T(color-orange--light); filter: drop-shadow(0 0 0.5em color-mix(in srgb, T(color-orange--light) 55%, transparent)); }
 .EBH .EBH__card:focus-visible .EBH__mark-tile,
-.EBH .EBH__card[aria-expanded="true"] .EBH__mark-tile { fill: T(color-orange--light); }
+.EBH .EBH__card:is([aria-expanded="true"], .is-selected) .EBH__mark-tile { fill: T(color-orange--light); }
 .EBH .EBH__card:focus-visible .EBH__badge,
-.EBH .EBH__card[aria-expanded="true"] .EBH__badge { filter: drop-shadow(0 0 0.75em color-mix(in srgb, T(color-orange--light) 55%, transparent)); }
+.EBH .EBH__card:is([aria-expanded="true"], .is-selected) .EBH__badge { filter: drop-shadow(0 0 0.75em color-mix(in srgb, T(color-orange--light) 55%, transparent)); }
 
 /* no orphan words on cards and panels */
 .EBH .EBH__name, .EBH .EBH__panel-title { text-wrap: balance; }

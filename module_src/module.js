@@ -155,13 +155,13 @@
 
     /* >= 1280: the detail is a modal <dialog> (top layer, blurred backdrop, focus trapped, Esc closes). Below that it is
        the inline panel as before (a non-modal open dialog). Without JS the dialog stays open and in the flow. */
-    var syncing = false, baseLabel = detail.getAttribute('aria-label') || '';
+    var syncing = false, dismissed = false, baseLabel = detail.getAttribute('aria-label') || '';
     function syncDialog() {
       if (!detail || typeof detail.showModal !== 'function') return;
       syncing = true;
       try {
         if (wide.matches) {
-          if (current) {
+          if (current && !dismissed) {
             if (!detail.matches(':modal')) { if (detail.open) detail.close(); detail.showModal(); }
           } else if (detail.open) detail.close();
         } else {
@@ -171,10 +171,15 @@
       } catch (err) { /* a dialog that cannot open stays as the inline panel */ }
       syncing = false;
     }
+    /* Closing the popup keeps the card selected (dark card, lit signal path, .is-selected); only the popup goes away.
+       Clicking the card again, or any arrow-key / pager move, reopens it. aria-expanded reports the popup, not the selection. */
     function closeDetail() {
       var b = current;
-      select(null, { quiet: true });
-      if (b) b.focus();
+      if (!b) return;
+      dismissed = true;
+      b.setAttribute('aria-expanded', 'false');
+      syncDialog();
+      b.focus();
     }
     detail.addEventListener('close', function () { if (!syncing && wide.matches && current) closeDetail(); });   /* Esc */
     detail.addEventListener('click', function (e) {                                                          /* click on the backdrop */
@@ -196,8 +201,10 @@
       opts = opts || {};
       var changed = btn !== current;
       current = btn || null;
+      dismissed = false;
       items.forEach(function (b) {
         var on = b === current;
+        b.classList.toggle('is-selected', on);
         b.setAttribute('aria-expanded', on ? 'true' : 'false');
         var p = panelFor(b);
         if (p) {
