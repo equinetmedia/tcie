@@ -618,7 +618,6 @@
     .EBH .EBH__detail .EBH__rich li { margin-top: 0; }
     .EBH .EBH__detail .EBH__panel-link, .EBH .EBH__detail .EBH__panel-link:link, .EBH .EBH__detail .EBH__panel-link:visited, .EBH .EBH__detail .EBH__panel-link:hover,
     .EBH .EBH__detail .EBH__panel-link:active, .EBH .EBH__detail .EBH__panel-link:focus-visible { margin-top: 0.75em; }
-    .EBH .EBH__detail .EBH__involves .EBH__chips { margin-top: 0; }
     .EBH .EBH__detail .EBH__panel > :nth-last-child(2):not(.EBH__panel-head) { margin-bottom: 1em; }
     .EBH .EBH__detail-slot .EBH__detail { padding: calc(1.25em + 3px) 1.75em 1.25em; }
     .EBH .EBH__detail .EBH__pager { margin-top: 1em; bottom: -1.25em; padding-bottom: 1.25em; margin-bottom: -1.25em; }
@@ -630,8 +629,8 @@
   .EBH .EBH__panel-title { font-size: max(14px, 1.38em); line-height: 1.25; }    /* h5 20 → h4 24 */
   .EBH .EBH__panel-lead { margin-top: 0.25em; font-size: max(16px, 1.25em); line-height: 1.3; }     /* 20 / 26: h5 */
   .EBH .EBH__panel--part .EBH__panel-lead { display: none; }   /* the card beside the panel already shows this line */
-  .EBH .EBH__chips { gap: 0.375em; }
-  .EBH .EBH__chip { min-height: 2em; padding: 0 0.625em; font-size: max(10px, 0.782em); }          /* body-sm → small: three chips stay on one row in the side column */
+  .EBH .EBH__chips { gap: 0.5em; }
+  .EBH .EBH__chip { min-height: 2.25em; padding: 0 0.875em; font-size: max(10px, 0.782em); }          /* body-sm → small: three chips stay on one row in the side column */
   .EBH .EBH__rich { margin-top: 1.25em; font-size: max(11px, 1.012em); line-height: 1.5; }   /* body 16 → body-lg 20 */
   .EBH .EBH__rich > * + * { margin-top: 0.5em; }
   .EBH .EBH__panel-link,
@@ -786,7 +785,7 @@
   .EBH .EBH__panel-heading .EBH__panel-title { margin-top: 0.125em; }
   .EBH .EBH__involves { margin-top: 1.25em; }
   .EBH .EBH__involves-label { font-size: max(10px, 0.736em); }
-  .EBH .EBH__involves .EBH__chips { margin-top: 0.75em; }
+  .EBH .EBH__involves .EBH__chips { margin-top: 1em; }
   .EBH .EBH__panel > :nth-last-child(2):not(.EBH__panel-head) { margin-bottom: 1.5em; }
   .EBH .EBH__detail { display: flex; flex-direction: column; }
   .EBH .EBH__panel:not([hidden]) { flex: 1 0 auto; display: flex; flex-direction: column; }
@@ -802,6 +801,12 @@
     .EBH .EBH__detail .EBH__panel > .EBH__rich,
     .EBH .EBH__detail .EBH__panel > .EBH__involves,
     .EBH .EBH__detail .EBH__panel > .EBH__panel-link { padding-top: 0.75em; }
+    .EBH .EBH__detail .EBH__involves .EBH__chips { margin-top: 0; }
+    .EBH .EBH__detail-slot .EBH__detail { padding: calc(1em + 3px) 1.5em 1em; }
+    .EBH .EBH__detail .EBH__panel-tile { width: 2.25em; height: 2.25em; }
+    .EBH .EBH__detail .EBH__pager { margin-top: 0.75em; bottom: -1em; padding-bottom: 1em; margin-bottom: -1em; padding-top: 0.75em; }
+    .EBH .EBH__detail .EBH__pager-btn { min-height: 40px; padding-block: 0.25em; }
+    .EBH .EBH__detail .EBH__panel > :nth-last-child(2):not(.EBH__panel-head) { margin-bottom: 0.75em; }
     .EBH .EBH__detail .EBH__involves-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }   /* still names the list for screen readers */
   }
   .EBH .EBH__pager { gap: 0.75em; margin-top: 1.5em; padding-top: 1em;
