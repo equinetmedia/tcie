@@ -106,4 +106,4 @@ BEHIND = [
 ICONS = ['trending-up', 'circle-alert', 'factory', 'signpost', 'history', 'users', 'award', 'scale', 'chart-line',
          'library-big', 'target', 'database', 'megaphone', 'layers', 'cog', 'shield-check', 'lightbulb', 'compass',
          'blocks', 'app-window', 'receipt-pound-sterling', 'book-open']
-UI_ICONS = ['cog', 'layers', 'arrow-right', 'arrow-left']
+UI_ICONS = ['cog', 'layers', 'arrow-right', 'arrow-left', 'x']

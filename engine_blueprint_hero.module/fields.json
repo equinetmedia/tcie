@@ -1139,11 +1139,18 @@
     "help_text": "Button in each step’s detail panel; the step name is added after it."
   },
   {
+    "name": "close_label",
+    "label": "Close button label (screen readers)",
+    "type": "text",
+    "default": "Close details",
+    "help_text": "Names the popup's close button for screen readers."
+  },
+  {
     "name": "detail_label",
     "label": "Detail panel label (screen readers)",
     "type": "text",
     "default": "Blueprint details",
-    "help_text": "Not shown; names the detail panel for screen readers."
+    "help_text": "Not shown; names the popup for screen readers."
   },
   {
     "name": "detail_prompt",
@@ -1221,14 +1228,6 @@
         "display": "toggle",
         "default": true,
         "help_text": "The hero is at least as tall as the browser window (minus the header offset below)."
-      },
-      {
-        "name": "show_flow_line",
-        "label": "Show the flow line to the detail panel",
-        "type": "boolean",
-        "display": "toggle",
-        "default": true,
-        "help_text": "Desktop only: draws a connector from the selected card to the detail panel. Turn off for a cleaner blueprint."
       },
       {
         "name": "viewport_offset",

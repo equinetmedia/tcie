@@ -153,6 +153,38 @@
       }
     }
 
+    /* >= 1280: the detail is a modal <dialog> (top layer, blurred backdrop, focus trapped, Esc closes). Below that it is
+       the inline panel as before (a non-modal open dialog). Without JS the dialog stays open and in the flow. */
+    var syncing = false, baseLabel = detail.getAttribute('aria-label') || '';
+    function syncDialog() {
+      if (!detail || typeof detail.showModal !== 'function') return;
+      syncing = true;
+      try {
+        if (wide.matches) {
+          if (current) {
+            if (!detail.matches(':modal')) { if (detail.open) detail.close(); detail.showModal(); }
+          } else if (detail.open) detail.close();
+        } else {
+          if (detail.matches(':modal')) detail.close();
+          if (!detail.open) detail.show();
+        }
+      } catch (err) { /* a dialog that cannot open stays as the inline panel */ }
+      syncing = false;
+    }
+    function closeDetail() {
+      var b = current;
+      select(null, { quiet: true });
+      if (b) b.focus();
+    }
+    detail.addEventListener('close', function () { if (!syncing && wide.matches && current) closeDetail(); });   /* Esc */
+    detail.addEventListener('click', function (e) {                                                          /* click on the backdrop */
+      if (e.target !== detail || !wide.matches) return;
+      var r = detail.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closeDetail();
+    });
+    var closeBtn = detail.querySelector('[data-ebh-close]');
+    if (closeBtn) closeBtn.addEventListener('click', closeDetail);
+
     function enter(el, cls) {
       if (!el || reduce.matches) return;
       el.classList.remove(cls);
@@ -176,8 +208,9 @@
       if (prompt) prompt.hidden = !!current;
       root.classList.toggle(P + '--has-selection', !!current);
       place();
+      syncDialog();
+      detail.setAttribute('aria-label', (function () { var p = current && panelFor(current); var t = p && p.querySelector('[id$="-title"]'); return t ? t.textContent : baseLabel; })());
       if (!opts.noPath) paintPath(current);
-      if (!opts.noPath && typeof linkSoon === 'function' && !root.classList.contains(P + '--armed')) linkSoon(changed && !opts.quiet);
       if (phone.matches && current && changed && !opts.quiet) {
         enter(detail, 'is-entering');
         var r = detail.getBoundingClientRect();
@@ -295,8 +328,9 @@
 
     function onBreakpoint() {
       applyMode();
+      syncDialog();
       moveIndicator();
-      if (wide.matches && !current) select(defaultBtn, { quiet: true });
+      if (wide.matches) select(null, { quiet: true });
       else if (phone.matches) place();
       else if (!current) select(view === 'engine' && defaultBtn ? defaultBtn : firstIn(view), { quiet: true });
     }
@@ -309,130 +343,6 @@
     if (viewBar && 'ResizeObserver' in window) new ResizeObserver(moveIndicator).observe(viewBar);
 
 
-    /* ---------------------------------------------------------------- flow line: selected card → detail panel (desktop)
-       A prototype-style connector: dot on the selected card, orthogonal route with rounded corners through the free
-       channels between cards, arrowhead into the detail panel. Decorative (aria-hidden); redrawn on selection and resize. */
-    var frame = root.querySelector('.' + P + '__frame');
-    var board = root.querySelector('.' + P + '__board');
-    var side = root.querySelector('.' + P + '__side');
-    var engineBox = root.querySelector('.' + P + '__engine');
-    var linkSvg = null, linkTimers = [];
-    var flowLineOn = root.getAttribute('data-ebh-flowline') !== 'false';   /* editor toggle (Styles tab) */
-    var NS = 'http://www.w3.org/2000/svg';
-    function mk(tag, cls) { var e = document.createElementNS(NS, tag); e.setAttribute('class', P + '__' + cls); return e; }
-    function clearLink() {
-      linkTimers.forEach(clearTimeout); linkTimers = [];
-      if (linkSvg) { while (linkSvg.firstChild) linkSvg.removeChild(linkSvg.firstChild); }
-    }
-    function roundedD(pts, r) {
-      var d = 'M' + pts[0][0] + ' ' + pts[0][1];
-      for (var i = 1; i < pts.length - 1; i++) {
-        var a = pts[i - 1], b = pts[i], c = pts[i + 1];
-        var l1 = Math.hypot(b[0] - a[0], b[1] - a[1]), l2 = Math.hypot(c[0] - b[0], c[1] - b[1]);
-        var rr = Math.min(r, l1 / 2, l2 / 2);
-        var p = [b[0] - (b[0] - a[0]) / l1 * rr, b[1] - (b[1] - a[1]) / l1 * rr];
-        var q = [b[0] + (c[0] - b[0]) / l2 * rr, b[1] + (c[1] - b[1]) / l2 * rr];
-        d += ' L' + p[0] + ' ' + p[1] + ' Q' + b[0] + ' ' + b[1] + ' ' + q[0] + ' ' + q[1];
-      }
-      var z = pts[pts.length - 1];
-      return d + ' L' + z[0] + ' ' + z[1];
-    }
-    function tidy(pts) {                                   /* drop repeated and collinear points */
-      var out = [];
-      pts.forEach(function (p) {
-        var n = out.length;
-        if (n && Math.abs(out[n - 1][0] - p[0]) < 0.5 && Math.abs(out[n - 1][1] - p[1]) < 0.5) return;
-        if (n > 1) {
-          var a = out[n - 2], b = out[n - 1];
-          if ((Math.abs(a[0] - b[0]) < 0.5 && Math.abs(b[0] - p[0]) < 0.5) || (Math.abs(a[1] - b[1]) < 0.5 && Math.abs(b[1] - p[1]) < 0.5)) out.pop();
-        }
-        out.push(p);
-      });
-      return out;
-    }
-    function drawLink(animate) {
-      if (!flowLineOn || !frame || !board || !side) return;
-      if (!linkSvg) {
-        linkSvg = document.createElementNS(NS, 'svg');
-        linkSvg.setAttribute('class', P + '__link');
-        linkSvg.setAttribute('aria-hidden', 'true');
-        linkSvg.setAttribute('focusable', 'false');
-        frame.appendChild(linkSvg);
-      }
-      clearLink();
-      var panel = detail.querySelector('.' + P + '__panel:not([hidden])');
-      if (!wide.matches || !current || !panel || detail.offsetParent === null) return;
-      var fr = frame.getBoundingClientRect();
-      function R(el) {
-        var r = el.getBoundingClientRect();
-        return { l: r.left - fr.left, r: r.right - fr.left, t: r.top - fr.top, b: r.bottom - fr.top, w: r.width, h: r.height };
-      }
-      var em = parseFloat(getComputedStyle(frame).fontSize) || 16;
-      var c = R(current), dt = R(detail), bd = R(board), sd = R(side);
-      var tile = panel.querySelector('.' + P + '__panel-tile');
-      var dy = tile ? (R(tile).t + R(tile).b) / 2 : dt.t + 2.5 * em;
-      var xg = (bd.r + sd.l) / 2;                          /* the gutter between the blueprint and the side column */
-      var pts, dir = [1, 0];
-      if (side.contains(current)) {                        /* Behind the Engine: leave by the nearer side edge */
-        var left = (c.l + c.r) / 2 < (sd.l + sd.r) / 2, cy = (c.t + c.b) / 2;
-        if (left) { pts = [[c.l, cy], [xg, cy], [xg, dy], [dt.l, dy]]; }
-        else { var xr = Math.min(dt.r + 0.9 * em, fr.width - 0.5 * em); pts = [[c.r, cy], [xr, cy], [xr, dy], [dt.r, dy]]; dir = [-1, 0]; }
-      } else if (c.r >= bd.r - 4) {                        /* touching the gutter: straight out of the right edge */
-        pts = [[c.r, (c.t + c.b) / 2], [xg, (c.t + c.b) / 2], [xg, dy], [dt.l, dy]];
-      } else {                                             /* leave from the bottom edge into the channel below */
-        var below = Infinity;
-        $$(root, '.' + P + '__card, .' + P + '__outcome').forEach(function (o) {
-          if (o === current || o.offsetParent === null) return;
-          var r = R(o);
-          if (r.t >= c.b - 2 && r.r > c.l + 2 && r.l < c.r - 2 && r.t < below) below = r.t;
-        });
-        if (engineBox && engineBox.contains(current)) below = Math.min(below, R(engineBox).b);
-        var yc = below === Infinity ? c.b + 0.9 * em : (c.b + below) / 2;
-        var sx = current.closest('.' + P + '__context-item--problem') ? c.l + c.w * 0.75 : (c.l + c.r) / 2;
-        pts = [[sx, c.b], [sx, yc], [xg, yc], [xg, dy], [dt.l, dy]];
-      }
-      pts = tidy(pts);
-      if (pts.length < 2) return;
-      var path = mk('path', 'link-path');
-      path.setAttribute('d', roundedD(pts, 0.9 * em));
-      var dot = mk('circle', 'link-dot');
-      dot.setAttribute('cx', pts[0][0]); dot.setAttribute('cy', pts[0][1]); dot.setAttribute('r', 0.4 * em);
-      var e = pts[pts.length - 1], pr = pts[pts.length - 2];
-      var ux = Math.sign(e[0] - pr[0]) || dir[0], uy = Math.sign(e[1] - pr[1]) || 0;
-      if (uy) ux = 0;
-      var L = 0.9375 * em, W = 0.5625 * em;
-      var arrow = mk('path', 'link-arrow');
-      /* triangle: tip at e, base L behind it, W either side */
-      var bx = e[0] - ux * L, by = e[1] - uy * L;
-      arrow.setAttribute('d', 'M' + e[0] + ' ' + e[1] + ' L' + (bx + uy * W) + ' ' + (by + ux * W) + ' L' + (bx - uy * W) + ' ' + (by - ux * W) + ' Z');
-      linkSvg.appendChild(path); linkSvg.appendChild(dot); linkSvg.appendChild(arrow);
-      if (animate && !reduce.matches) {
-        var len = path.getTotalLength(), dur = cssMs(root, '--equinet-motion-duration--wipe', 450);
-        path.style.strokeDasharray = len; path.style.strokeDashoffset = len;
-        dot.style.opacity = 0; arrow.style.opacity = 0;
-        void linkSvg.getBoundingClientRect();
-        path.style.transition = 'stroke-dashoffset ' + dur + 'ms cubic-bezier(.2,.7,.2,1)';
-        dot.style.transition = 'opacity 120ms linear';
-        arrow.style.transition = 'opacity 150ms linear ' + Math.round(dur * 0.8) + 'ms';
-        path.style.strokeDashoffset = 0; dot.style.opacity = 1; arrow.style.opacity = 1;
-        path.addEventListener('transitionend', function () { path.style.strokeDasharray = 'none'; });
-      }
-    }
-    /* draw once the layout has settled, then re-measure quietly (fonts, the panel's entrance, scrollbars) */
-    function linkSoon(animate) {
-      clearLink();
-      if (!flowLineOn || !wide.matches || !current) return;
-      requestAnimationFrame(function () {
-        drawLink(animate);
-        [180, 650].forEach(function (ms) { linkTimers.push(setTimeout(function () { drawLink(false); }, ms)); });
-      });
-    }
-    var linkRaf = 0;
-    function relink() { cancelAnimationFrame(linkRaf); linkRaf = requestAnimationFrame(function () { if (!root.classList.contains(P + '--armed')) drawLink(false); }); }
-    window.addEventListener('resize', relink);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(relink);
-    if (frame && 'ResizeObserver' in window) new ResizeObserver(relink).observe(frame);
-
     /* ---------------------------------------------------------------- initial state */
     root.setAttribute('data-ebh-view', view);
     applyMode();
@@ -440,7 +350,7 @@
 
     /* ---------------------------------------------------------------- entrance: once, when the hero is in view */
     var seq = entranceSequence();
-    var startSelected = phone.matches ? null : defaultBtn;
+    var startSelected = (phone.matches || wide.matches) ? null : defaultBtn;
     /* settle the panels before anything is seen: the default panel shows from the first frame, its path lights later */
     select(startSelected, { quiet: true, noPath: true });
     if (reduce.matches || !('IntersectionObserver' in window) || !seq.length) {
@@ -464,7 +374,6 @@
         var total = Math.round((seq.length - 1) * step) + cssMs(root, '--equinet-motion-duration--wipe', 450);
         setTimeout(function () {
           paintPath(current);                        /* the default step's path lights as the blueprint lands */
-          linkSoon(true);
           setTimeout(function () {                    /* rest exactly: drop every entrance hook */
             root.classList.remove(P + '--armed', P + '--play');
             seq.forEach(function (s) { s.el.removeAttribute('data-ebh-enter'); s.el.style.removeProperty('--' + P + '-enter-d'); });

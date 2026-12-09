@@ -150,7 +150,8 @@ fields = [
  text('involves_label', 'Chips heading', 'What it involves', 'Small heading above the chips in each step’s detail panel.'),
  text('pager_prev_label', 'Previous step label', 'Previous', 'Button in each step’s detail panel; the step name is added after it.'),
  text('pager_next_label', 'Next step label', 'Next', 'Button in each step’s detail panel; the step name is added after it.'),
- text('detail_label', 'Detail panel label (screen readers)', 'Blueprint details', 'Not shown; names the detail panel for screen readers.'),
+ text('close_label', 'Close button label (screen readers)', 'Close details', 'Names the popup\'s close button for screen readers.'),
+ text('detail_label', 'Detail panel label (screen readers)', 'Blueprint details', 'Not shown; names the popup for screen readers.'),
  text('detail_prompt', 'Detail panel prompt', C.DETAIL_PROMPT, 'Shown in the detail panel while nothing is selected.'),
  dict(name='view_tabs', label='Section tabs (tablet and phone)', type='group',
       help_text='Below 1280px the blueprint becomes an explorer with one tab per section.',
@@ -166,8 +167,6 @@ fields = [
          help_text='Defaults to the page surface (--equinet-color-surface--alt). Contrast is checked on surface, surface--alt and charade-50; not for dark backgrounds.'),
     dict(name='fill_viewport', label='Fill the screen height', type='boolean', display='toggle', default=True,
          help_text='The hero is at least as tall as the browser window (minus the header offset below).'),
-    dict(name='show_flow_line', label='Show the flow line to the detail panel', type='boolean', display='toggle', default=True,
-         help_text='Desktop only: draws a connector from the selected card to the detail panel. Turn off for a cleaner blueprint.'),
     dict(name='viewport_offset', label='Fixed site header height', type='number', display='slider', min=0, max=200, step=1, suffix='px', default=0,
          help_text='If the site header is fixed over the page, enter its height so the blueprint fills the space below it.'),
     dict(name='section_padding', label='Section padding', type='spacing', visibility={}, default={"padding": {

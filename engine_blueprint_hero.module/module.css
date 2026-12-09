@@ -333,7 +333,10 @@
 .engine_blueprint_hero .engine_blueprint_hero__source { font-size: 14px; line-height: 1.43; color: var(--equinet-color-body, #3B3F51); }
 
 /* ==== detail ============================================================================================ */
+/* Close button: only meaningful in the desktop popup; hidden when the panel is inline (tablet, phone, no-JS) */
+.engine_blueprint_hero .engine_blueprint_hero__close { display: none; }
 .engine_blueprint_hero .engine_blueprint_hero__detail {
+  position: static; inset: auto; margin: 0; width: auto; max-width: none; height: auto; max-height: none; overflow: visible; color: inherit; font: inherit; text-align: left;
   padding: 27px 24px 24px;                          /* 24 all round, plus the 3px orange band on top */
   border: 1px solid var(--equinet-color-border, #B1B7C8);
   border-radius: var(--equinet-radius-card, 7px);
@@ -449,7 +452,7 @@
    ========================================================================================================== */
 @media (min-width: 1280px) {
   .engine_blueprint_hero .engine_blueprint_hero__frame {
-    --engine_blueprint_hero-gap-v: 5em;                                 /* 80: gap carrying a connector (2xl + lg), the reference set's 72–88 */
+    --engine_blueprint_hero-gap-v: 5.5em;                               /* 80: gap carrying a connector (2xl + lg), the reference set's 72–88 */
     --engine_blueprint_hero-gap-h: 3.5em;
     --engine_blueprint_hero-gap-ctx: 5em;                               /* 80: gap carrying a dotted link (2xl + lg) */
     --engine_blueprint_hero-tab-l: 1.875em; --engine_blueprint_hero-tab-t: 0.6875em;        /* tab 30 x 11 */
@@ -457,8 +460,8 @@
     --engine_blueprint_hero-arrow-l: 0.9375em; --engine_blueprint_hero-arrow-w: 1.125em;    /* arrowhead 15 x 18 */
     --engine_blueprint_hero-dot: 1.375em;                               /* node dot r 11 */
     --engine_blueprint_hero-dash: 1.375em;                              /* dash 22 22 */
-    font-size: clamp(8px, min(calc(100vw / 120), calc((100vh - var(--engine_blueprint_hero-offset, 0px)) / 70)), 40px);
-    font-size: clamp(8px, min(calc(100cqi / 120), calc((100svh - var(--engine_blueprint_hero-offset, 0px)) / 70)), 40px);
+    font-size: clamp(8px, min(calc(100vw / 120), calc((100vh - var(--engine_blueprint_hero-offset, 0px)) / 76)), 40px);
+    font-size: clamp(8px, min(calc(100cqi / 120), calc((100svh - var(--engine_blueprint_hero-offset, 0px)) / 76)), 40px);
     width: 100%;
     max-width: 120em;
     margin-inline: auto;
@@ -472,12 +475,12 @@
   .engine_blueprint_hero .engine_blueprint_hero__title { font-size: 2.05em; line-height: 1.2222; }        /* 36 / 44: --equinet-fontsize-section-heading */
   .engine_blueprint_hero .engine_blueprint_hero__hint { margin: 0; font-size: max(10px, calc(1.012em - 1px)); line-height: 1.375; white-space: nowrap; }   /* body → body-lg */
 
-  .engine_blueprint_hero__layout { display: grid; grid-template-columns: minmax(0, 1fr) 27.5em; column-gap: 3em; flex: 0 0 auto; }
+  .engine_blueprint_hero__layout { display: flex; flex-direction: column; gap: 3.5em; flex: 0 0 auto; }   /* the blueprint takes the full width; the footer nav sits under it */
   .engine_blueprint_hero__board { display: flex; flex-direction: column; min-width: 0; }
-  .engine_blueprint_hero__side { display: flex; flex-direction: column; gap: 1.5em; min-width: 0; contain: size; }  /* height = the board's */
+  .engine_blueprint_hero__side { display: flex; flex-direction: column; min-width: 0; }
 
   /* cards at 1:1 desktop type */
-  .engine_blueprint_hero .engine_blueprint_hero__card { height: 100%; padding: 1.5em; column-gap: 0.75em; --engine_blueprint_hero-rg: 1.25em; row-gap: var(--engine_blueprint_hero-rg); grid-template-areas: "icon name more" "desc desc desc"; }
+  .engine_blueprint_hero .engine_blueprint_hero__card { height: 100%; padding: 1.75em; column-gap: 0.75em; --engine_blueprint_hero-rg: 1.25em; row-gap: var(--engine_blueprint_hero-rg); grid-template-areas: "icon name more" "desc desc desc"; }
   .engine_blueprint_hero .engine_blueprint_hero__card, .engine_blueprint_hero .engine_blueprint_hero__outcome { --engine_blueprint_hero-lead: 2.25em; --engine_blueprint_hero-name: max(13px, calc(1.15em - 1px)); }  /* leading icon 36; name h6 18 → card-heading 24 */
   .engine_blueprint_hero .engine_blueprint_hero__card--step { --engine_blueprint_hero-lead: max(32px, 2.5em); }   /* service mark 40 at 1:1 */
   .engine_blueprint_hero .engine_blueprint_hero__icon { width: var(--engine_blueprint_hero-lead); height: var(--engine_blueprint_hero-lead); }                       /* 36 */
@@ -532,7 +535,7 @@
   .engine_blueprint_hero .engine_blueprint_hero__context-item--problem ~ .engine_blueprint_hero__context-item .engine_blueprint_hero__dotted .engine_blueprint_hero__c-tab { left: auto; right: calc(var(--engine_blueprint_hero-tab-t) / -2); }
 
   /* 2 · the Engine: steps in a row, chained left to right */
-  .engine_blueprint_hero .engine_blueprint_hero__engine { padding: 2em; display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  .engine_blueprint_hero .engine_blueprint_hero__engine { padding: 2.5em; display: grid; grid-template-columns: minmax(0, 1fr) auto;
                      grid-template-areas: "eyebrow platform" "steps steps"; align-items: center; row-gap: 1.5em; column-gap: 1.5em; }
   .engine_blueprint_hero .engine_blueprint_hero__engine > .engine_blueprint_hero__eyebrow { grid-area: eyebrow; margin-bottom: 0; }
   .engine_blueprint_hero .engine_blueprint_hero__engine > .engine_blueprint_hero__steps { grid-area: steps; align-self: stretch; }
@@ -552,7 +555,7 @@
     column-gap: var(--engine_blueprint_hero-gap-h);
   }
   .engine_blueprint_hero .engine_blueprint_hero__card--step {
-    padding: 1.25em;
+    padding: 1.5em;
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas: "badge stepno more" "name name name" "desc desc desc";
     grid-template-rows: auto auto 1fr;
@@ -590,39 +593,41 @@
   .engine_blueprint_hero .engine_blueprint_hero__fan--single .engine_blueprint_hero__fan-drop--end .engine_blueprint_hero__c-line { display: block; }
 
   /* 3 · outcomes */
-  .engine_blueprint_hero .engine_blueprint_hero__outcomes { grid-template-columns: repeat(var(--engine_blueprint_hero-n-out, 3), minmax(0, 1fr)); column-gap: 3em; }
-  .engine_blueprint_hero .engine_blueprint_hero__outcome { padding: 1.5em; column-gap: 0.75em; row-gap: 0.5em; grid-template-areas: "icon name" "desc desc"; }
+  .engine_blueprint_hero .engine_blueprint_hero__outcomes { grid-template-columns: repeat(var(--engine_blueprint_hero-n-out, 3), minmax(0, 1fr)); column-gap: 3.5em; }
+  .engine_blueprint_hero .engine_blueprint_hero__outcome { padding: 1.75em; column-gap: 0.75em; row-gap: 0.5em; grid-template-areas: "icon name" "desc desc"; }
   .engine_blueprint_hero .engine_blueprint_hero__source { margin-top: -1.5em; font-size: max(9px, calc(0.874em - 1px)); line-height: 1.375; }   /* footnote under both columns */
 
-  /* 4 · behind the Engine: compact rows; their one-liners live in the detail panel */
-  .engine_blueprint_hero .engine_blueprint_hero__behind { padding: 1.25em 1.5em; }
-  .engine_blueprint_hero .engine_blueprint_hero__behind .engine_blueprint_hero__eyebrow { margin-bottom: 0.875em; }
-  .engine_blueprint_hero .engine_blueprint_hero__behind-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5em; grid-auto-rows: 1fr; }   /* two columns, equal rows even when a label wraps */
-  .engine_blueprint_hero .engine_blueprint_hero__behind-list > :only-child, .engine_blueprint_hero .engine_blueprint_hero__behind-list > :last-child:nth-child(odd) { grid-column: 1 / -1; }   /* odd count: the last card spans */
-  .engine_blueprint_hero .engine_blueprint_hero__card--row { padding: 0.625em 0.75em; column-gap: 0.5em; grid-template-areas: "icon name more"; align-items: center; }
-  .engine_blueprint_hero .engine_blueprint_hero__behind .engine_blueprint_hero__card--row { min-height: max(36px, 2.75em); }   /* fine-pointer target; frees height for the detail panel */
-  .engine_blueprint_hero .engine_blueprint_hero__card--row .engine_blueprint_hero__icon { width: 1.375em; height: 1.375em; min-width: 18px; min-height: 18px; }
-  .engine_blueprint_hero .engine_blueprint_hero__card--row .engine_blueprint_hero__name { font-size: max(9px, calc(0.874em - 1px)); line-height: 1.25; }   /* small → h6: two columns */
-  .engine_blueprint_hero .engine_blueprint_hero__behind .engine_blueprint_hero__card--row .engine_blueprint_hero__more { display: none; }   /* two columns: room for the name, not the dots */
-  .engine_blueprint_hero .engine_blueprint_hero__behind .engine_blueprint_hero__card--row { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "icon name"; }
-  .engine_blueprint_hero .engine_blueprint_hero__card--row .engine_blueprint_hero__more { margin-top: 0; align-self: center; }
-  .engine_blueprint_hero .engine_blueprint_hero__card--row .engine_blueprint_hero__desc { display: none; }
+  /* 4 · behind the Engine: a footer navigation strip under the blueprint (hairline above, label left, items in one row) */
+  .engine_blueprint_hero .engine_blueprint_hero__behind { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 2.5em;
+                      padding: 1.75em 0 0; border: 0; border-top: 1px solid var(--equinet-color-border, #B1B7C8); border-radius: 0; background: none; box-shadow: none; }
+  .engine_blueprint_hero .engine_blueprint_hero__behind .engine_blueprint_hero__eyebrow { margin: 0; white-space: nowrap; }
+  .engine_blueprint_hero .engine_blueprint_hero__behind-list { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.875em; }
+  .engine_blueprint_hero .engine_blueprint_hero__card--row { padding: 0.75em 1em; column-gap: 0.625em; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "icon name"; align-items: center; }
+  .engine_blueprint_hero .engine_blueprint_hero__behind .engine_blueprint_hero__card--row { min-height: max(44px, 3.25em); }   /* 44px target */
+  .engine_blueprint_hero .engine_blueprint_hero__card--row .engine_blueprint_hero__icon { width: 1.5em; height: 1.5em; min-width: 18px; min-height: 18px; }
+  .engine_blueprint_hero .engine_blueprint_hero__card--row .engine_blueprint_hero__name { font-size: max(10px, calc(0.966em - 1px)); line-height: 1.25; }
+  .engine_blueprint_hero .engine_blueprint_hero__card--row .engine_blueprint_hero__more, .engine_blueprint_hero .engine_blueprint_hero__card--row .engine_blueprint_hero__desc { display: none; }
 
-  /* 5 · detail: fills the rest of the side column, scrolls inside if a long panel needs it */
-  .engine_blueprint_hero__detail-slot { flex: 1 1 0; min-height: 0; display: flex; container: ebh-detail / size; }
-  /* short panels (laptop heights): same content, tighter rhythm; the chips keep their place but lose the heading */
-  @container ebh-detail (max-height: 680px) {
-    .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__progress, .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__progress + *, .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__rich, .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__involves { margin-top: 0.75em; }
-    .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__progress { --engine_blueprint_hero-node: 20px; }
-    .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__rich { line-height: 1.33; }
-    .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__rich li { margin-top: 0; }
-    .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel-link, .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel-link:link, .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel-link:visited, .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel-link:hover,
-    .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel-link:active, .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel-link:focus-visible { margin-top: 0.75em; }
-    .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel > :nth-last-child(2):not(.engine_blueprint_hero__panel-head) { margin-bottom: 1em; }
-    .engine_blueprint_hero .engine_blueprint_hero__detail-slot .engine_blueprint_hero__detail { padding: calc(1.25em + 3px) 1.75em 1.25em; }
-    .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__pager { margin-top: 1em; bottom: -1.25em; padding-bottom: 1.25em; margin-bottom: -1.25em; }
+  /* 5 · detail: a modal popup (native <dialog>, top layer) over a blurred, dimmed page. Closed it takes no room. */
+  .engine_blueprint_hero__detail-slot { display: contents; }
+  .engine_blueprint_hero .engine_blueprint_hero__detail:modal {
+    position: fixed; inset: 0; margin: auto;
+    display: flex; flex-direction: column;
+    width: min(40em, calc(100vw - 2rem)); height: fit-content; min-height: 22em;
+    max-height: calc(100vh - 3rem); max-height: calc(100dvh - 3rem);
+    overflow: auto; overscroll-behavior: contain;
+    font-size: 1.25em;                              /* the popup is a focused read: larger than the blueprint's type */
+    padding: calc(2em + 3px) 2.25em 2em;
+    box-shadow: inset 0 3px 0 var(--equinet-color-orange--dark, #D04F14), var(--equinet-shadow-card--hover, -4px 34px 34px rgba(0, 0, 0, 0.07));
   }
-  .engine_blueprint_hero .engine_blueprint_hero__detail { flex: 1 1 auto; min-height: 0; overflow: auto; padding: calc(1.75em + 3px) 2em 1.75em; }   /* 28 / 32 at 1:1, +3 for the band: generous clear space */
+  .engine_blueprint_hero .engine_blueprint_hero__detail::backdrop { background: color-mix(in srgb, var(--equinet-color-night-default, #242630) 30%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  @supports not (backdrop-filter: blur(1px)) { .engine_blueprint_hero .engine_blueprint_hero__detail::backdrop { background: color-mix(in srgb, var(--equinet-color-night-default, #242630) 70%, transparent); } }
+  .engine_blueprint_hero .engine_blueprint_hero__detail:modal .engine_blueprint_hero__close { position: absolute; top: 1em; right: 1em; z-index: 3; display: grid; place-items: center; width: 2.5em; height: 2.5em; min-width: 44px; min-height: 44px;
+                     padding: 0; border: 1px solid var(--equinet-color-border, #B1B7C8); border-radius: 50%; background: var(--equinet-color-surface, #FFFFFF); color: var(--equinet-color-navy, #00426C); cursor: pointer;
+                     transition: background-color var(--equinet-motion-duration--ui, 200ms) var(--equinet-motion-ease--ui, ease), color var(--equinet-motion-duration--ui, 200ms) var(--equinet-motion-ease--ui, ease); }
+  .engine_blueprint_hero .engine_blueprint_hero__close svg { width: 1.125em; height: 1.125em; }
+  .engine_blueprint_hero .engine_blueprint_hero__close:hover { background: var(--equinet-color-night-default, #242630); color: var(--equinet-color-surface, #FFFFFF); border-color: var(--equinet-color-night-default, #242630); }
+  .engine_blueprint_hero .engine_blueprint_hero__close:focus-visible { outline: 3px solid var(--equinet-color-navy, #00426C); outline-offset: 3px; }
   .engine_blueprint_hero .engine_blueprint_hero__detail-prompt { font-size: max(15px, calc(1.25em - 1px)); line-height: 1.3; }
   .engine_blueprint_hero:not(.engine_blueprint_hero--enhanced) .engine_blueprint_hero__panel + .engine_blueprint_hero__panel { margin-top: 1.5em; padding-top: 1.5em; }
   .engine_blueprint_hero .engine_blueprint_hero__kicker { font-size: max(9px, calc(0.782em - 1px)); font-weight: var(--equinet-fontweight-bold, 700); line-height: 1.43; }   /* body-sm → small */
@@ -647,8 +652,8 @@
 @media (min-width: 1280px) and (max-height: 780px) {
   .engine_blueprint_hero .engine_blueprint_hero__frame {
     --engine_blueprint_hero-gap-v: 3.5em;
-    font-size: clamp(8px, min(calc(100vw / 120), calc((100vh - var(--engine_blueprint_hero-offset, 0px)) / 70)), 40px);
-    font-size: clamp(8px, min(calc(100cqi / 120), calc((100svh - var(--engine_blueprint_hero-offset, 0px)) / 70)), 40px);
+    font-size: clamp(8px, min(calc(100vw / 120), calc((100vh - var(--engine_blueprint_hero-offset, 0px)) / 76)), 40px);
+    font-size: clamp(8px, min(calc(100cqi / 120), calc((100svh - var(--engine_blueprint_hero-offset, 0px)) / 76)), 40px);
     gap: 2em;
     padding-block: 2em;
   }
@@ -787,33 +792,12 @@
   .engine_blueprint_hero .engine_blueprint_hero__involves-label { font-size: max(9px, calc(0.736em - 1px)); }
   .engine_blueprint_hero .engine_blueprint_hero__involves .engine_blueprint_hero__chips { margin-top: 1em; }
   .engine_blueprint_hero .engine_blueprint_hero__panel > :nth-last-child(2):not(.engine_blueprint_hero__panel-head) { margin-bottom: 1.5em; }
-  .engine_blueprint_hero .engine_blueprint_hero__detail { display: flex; flex-direction: column; }
   .engine_blueprint_hero .engine_blueprint_hero__panel:not([hidden]) { flex: 1 0 auto; display: flex; flex-direction: column; }
-  /* free height is shared evenly between the blocks: a minimum gap each (padding) plus auto margins that soak up the spare room,
-     so a tall panel breathes between title, track, text, chips, link and the Previous / Next row instead of leaving one void */
-  .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel > .engine_blueprint_hero__progress,
-  .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel > .engine_blueprint_hero__rich,
-  .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel > .engine_blueprint_hero__involves,
-  .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel > .engine_blueprint_hero__panel-link { margin-top: auto; padding-top: 1em; }
-  .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel > .engine_blueprint_hero__pager { margin-top: auto; }
-  @container ebh-detail (max-height: 420px) {
-    .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel > .engine_blueprint_hero__progress,
-    .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel > .engine_blueprint_hero__rich,
-    .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel > .engine_blueprint_hero__involves,
-    .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel > .engine_blueprint_hero__panel-link { padding-top: 0.75em; }
-    .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__involves .engine_blueprint_hero__chips { margin-top: 0; }
-    .engine_blueprint_hero .engine_blueprint_hero__detail-slot .engine_blueprint_hero__detail { padding: calc(1em + 3px) 1.5em 1em; }
-    .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel-tile { width: 2.25em; height: 2.25em; }
-    .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__pager { margin-top: 0.75em; bottom: -1em; padding-bottom: 1em; margin-bottom: -1em; padding-top: 0.75em; }
-    .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__pager-btn { min-height: 40px; padding-block: 0.25em; }
-    .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel > :nth-last-child(2):not(.engine_blueprint_hero__panel-head) { margin-bottom: 0.75em; }
-    .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__involves-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }   /* still names the list for screen readers */
-  }
-  .engine_blueprint_hero .engine_blueprint_hero__pager { gap: 0.75em; margin-top: 1.5em; padding-top: 1em;
-                    position: sticky; bottom: -1.75em; z-index: 2; padding-bottom: 1.75em; margin-bottom: -1.75em;   /* pinned to the panel's foot while the text scrolls */
-                    background: var(--equinet-color-surface, #FFFFFF); }
-  .engine_blueprint_hero .engine_blueprint_hero__pager::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 1.5em; pointer-events: none;
-                             background: linear-gradient(to top, var(--equinet-color-surface, #FFFFFF), transparent); }   /* cut-off lines fade, never slice */
+  .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel > .engine_blueprint_hero__progress { margin-top: 1.5em; }
+  .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel > .engine_blueprint_hero__progress + *, .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel > .engine_blueprint_hero__rich { margin-top: 1.5em; }
+  .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel > .engine_blueprint_hero__involves { margin-top: 1.75em; }
+  .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel > .engine_blueprint_hero__panel-link { margin-top: 1.75em; }
+  .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel > .engine_blueprint_hero__pager { margin-top: auto; padding-top: 2em; gap: 0.75em; }
   .engine_blueprint_hero .engine_blueprint_hero__pager-btn { min-height: 48px; padding: 0.375em 1em; gap: 0.75em; }
   .engine_blueprint_hero .engine_blueprint_hero__pager-dir { font-size: max(9px, calc(0.736em - 1px)); }
   .engine_blueprint_hero .engine_blueprint_hero__pager-name { font-size: max(10px, calc(1.012em - 1px)); }
@@ -839,8 +823,10 @@
     from { opacity: 0; transform: translateY(8px); }
     to   { opacity: 1; transform: none; }
   }
+  @keyframes engine_blueprint_hero-modal { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: none; } }
+  .engine_blueprint_hero .engine_blueprint_hero__detail:modal { animation: engine_blueprint_hero-modal var(--equinet-motion-duration, 0.3s) var(--equinet-motion-ease--enter, cubic-bezier(0.33, 0, 0.2, 1)) both; }
+  .engine_blueprint_hero .engine_blueprint_hero__detail:modal.is-entering { animation: engine_blueprint_hero-modal var(--equinet-motion-duration, 0.3s) var(--equinet-motion-ease--enter, cubic-bezier(0.33, 0, 0.2, 1)) both; }
   .engine_blueprint_hero .engine_blueprint_hero__panel.is-entering,
-  .engine_blueprint_hero .engine_blueprint_hero__detail.is-entering,
   .engine_blueprint_hero .engine_blueprint_hero__zone.is-entering { animation: engine_blueprint_hero-rise var(--equinet-motion-duration, 0.3s) var(--equinet-motion-ease--enter, cubic-bezier(0.33, 0, 0.2, 1)) both; }
   .engine_blueprint_hero .engine_blueprint_hero__pline.is-reached::after { animation: engine_blueprint_hero-fill var(--equinet-motion-duration--wipe, 0.45s) var(--equinet-motion-ease--enter, cubic-bezier(0.33, 0, 0.2, 1)) var(--engine_blueprint_hero-d, 0ms) both; }
   .engine_blueprint_hero .engine_blueprint_hero__pnode.is-reached, .engine_blueprint_hero .engine_blueprint_hero__pnode.is-current { animation: engine_blueprint_hero-pop var(--equinet-motion-duration, 0.3s) var(--equinet-motion-ease--enter, cubic-bezier(0.33, 0, 0.2, 1)) var(--engine_blueprint_hero-d, 0ms) both; }
@@ -950,16 +936,3 @@
 /* no orphan words on cards and panels */
 .engine_blueprint_hero .engine_blueprint_hero__name, .engine_blueprint_hero .engine_blueprint_hero__panel-title { text-wrap: balance; }
 .engine_blueprint_hero .engine_blueprint_hero__desc, .engine_blueprint_hero .engine_blueprint_hero__rich p { text-wrap: pretty; }
-
-/* ---- flow line: the selected card → the detail panel (drawn by module.js; decorative, desktop only) ---- */
-.engine_blueprint_hero .engine_blueprint_hero__link { display: none; }
-@media (min-width: 1280px) {
-  .engine_blueprint_hero .engine_blueprint_hero__frame { position: relative; }
-  .engine_blueprint_hero .engine_blueprint_hero__link { display: block; position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 6; pointer-events: none; overflow: visible; }
-  .engine_blueprint_hero .engine_blueprint_hero__link-path { fill: none; stroke: var(--equinet-color-orange--dark, #D04F14); stroke-width: max(2px, 0.17em); stroke-linecap: round; stroke-linejoin: round; }
-  .engine_blueprint_hero .engine_blueprint_hero__link-dot, .engine_blueprint_hero .engine_blueprint_hero__link-arrow { fill: var(--equinet-color-orange--dark, #D04F14); stroke: none; }
-}
-@media (forced-colors: active) {
-  .engine_blueprint_hero .engine_blueprint_hero__link-path { stroke: CanvasText; }
-  .engine_blueprint_hero .engine_blueprint_hero__link-dot, .engine_blueprint_hero .engine_blueprint_hero__link-arrow { fill: CanvasText; }
-}
