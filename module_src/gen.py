@@ -166,6 +166,8 @@ fields = [
          help_text='Defaults to the page surface (--equinet-color-surface--alt). Contrast is checked on surface, surface--alt and charade-50; not for dark backgrounds.'),
     dict(name='fill_viewport', label='Fill the screen height', type='boolean', display='toggle', default=True,
          help_text='The hero is at least as tall as the browser window (minus the header offset below).'),
+    dict(name='show_flow_line', label='Show the flow line to the detail panel', type='boolean', display='toggle', default=True,
+         help_text='Desktop only: draws a connector from the selected card to the detail panel. Turn off for a cleaner blueprint.'),
     dict(name='viewport_offset', label='Fixed site header height', type='number', display='slider', min=0, max=200, step=1, suffix='px', default=0,
          help_text='If the site header is fixed over the page, enter its height so the blueprint fills the space below it.'),
     dict(name='section_padding', label='Section padding', type='spacing', visibility={}, default={"padding": {

@@ -1223,6 +1223,14 @@
         "help_text": "The hero is at least as tall as the browser window (minus the header offset below)."
       },
       {
+        "name": "show_flow_line",
+        "label": "Show the flow line to the detail panel",
+        "type": "boolean",
+        "display": "toggle",
+        "default": true,
+        "help_text": "Desktop only: draws a connector from the selected card to the detail panel. Turn off for a cleaner blueprint."
+      },
+      {
         "name": "viewport_offset",
         "label": "Fixed site header height",
         "type": "number",

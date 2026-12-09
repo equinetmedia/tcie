@@ -317,6 +317,7 @@
     var side = root.querySelector('.' + P + '__side');
     var engineBox = root.querySelector('.' + P + '__engine');
     var linkSvg = null, linkTimers = [];
+    var flowLineOn = root.getAttribute('data-ebh-flowline') !== 'false';   /* editor toggle (Styles tab) */
     var NS = 'http://www.w3.org/2000/svg';
     function mk(tag, cls) { var e = document.createElementNS(NS, tag); e.setAttribute('class', P + '__' + cls); return e; }
     function clearLink() {
@@ -350,7 +351,7 @@
       return out;
     }
     function drawLink(animate) {
-      if (!frame || !board || !side) return;
+      if (!flowLineOn || !frame || !board || !side) return;
       if (!linkSvg) {
         linkSvg = document.createElementNS(NS, 'svg');
         linkSvg.setAttribute('class', P + '__link');
@@ -420,7 +421,7 @@
     /* draw once the layout has settled, then re-measure quietly (fonts, the panel's entrance, scrollbars) */
     function linkSoon(animate) {
       clearLink();
-      if (!wide.matches || !current) return;
+      if (!flowLineOn || !wide.matches || !current) return;
       requestAnimationFrame(function () {
         drawLink(animate);
         [180, 650].forEach(function (ms) { linkTimers.push(setTimeout(function () { drawLink(false); }, ms)); });

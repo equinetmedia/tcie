@@ -30,6 +30,7 @@
 
 <section class="engine_blueprint_hero{% if module.styles.fill_viewport %} engine_blueprint_hero--fill{% endif %}"
   id="{{ uid }}"
+  data-ebh-flowline="{% if module.styles.show_flow_line is defined and not module.styles.show_flow_line %}false{% else %}true{% endif %}"
   data-ebh-default="{% if default_open != '0' and default_open|int <= n_steps %}{{ uid }}-step-{{ default_open }}{% endif %}"
   {% if module.show_blueprint_title %}aria-labelledby="{{ uid }}-title"{% else %}aria-label="{{ module.blueprint_title }}"{% endif %}
   style="background-color: rgba({{ bg.color|convert_rgb }}, {{ bg.opacity / 100 }}); --engine_blueprint_hero-pad-top: {{ pad.top.value }}{{ pad.top.units }}; --engine_blueprint_hero-pad-right: {{ pad.right.value }}{{ pad.right.units }}; --engine_blueprint_hero-pad-bottom: {{ pad.bottom.value }}{{ pad.bottom.units }}; --engine_blueprint_hero-pad-left: {{ pad.left.value }}{{ pad.left.units }}; --engine_blueprint_hero-offset: {{ module.styles.viewport_offset|default(0) }}px;">
