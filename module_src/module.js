@@ -65,13 +65,27 @@
       var bar = document.createElement('span');
       bar.className = P + '__progress';
       bar.setAttribute('aria-hidden', 'true');
+      /* one continuous track: node, line, node, line … Everything up to this step is filled; this step's node carries a halo */
       for (var s = 0; s < steps.length; s++) {
-        var seg = document.createElement('span');
-        if (s <= i) seg.className = 'is-reached';
-        seg.style.setProperty('--' + P + '-d', (s * stagger) + 'ms');
-        bar.appendChild(seg);
+        if (s > 0) {
+          var ln = document.createElement('span');
+          ln.className = P + '__pline' + (s <= i ? ' is-reached' : '');
+          ln.style.setProperty('--' + P + '-d', ((s - 1) * stagger) + 'ms');
+          bar.appendChild(ln);
+        }
+        var dot = document.createElement('span');
+        dot.className = P + '__pdot' + (s <= i ? ' is-reached' : '') + (s === i ? ' is-current' : '');
+        dot.style.setProperty('--' + P + '-d', (s * stagger) + 'ms');
+        bar.appendChild(dot);
       }
-      if (kicker) kicker.insertAdjacentElement('afterend', bar);
+      /* eyebrow: "STEP 2 OF 5" and the track share one row, so the process reads as a single line */
+      if (kicker) {
+        var row = document.createElement('div');
+        row.className = P + '__pstep';
+        kicker.insertAdjacentElement('beforebegin', row);
+        row.appendChild(kicker);
+        row.appendChild(bar);
+      }
       if (!tpl || !tpl.content) return;
       var pager = tpl.content.firstElementChild.cloneNode(true);
       var prev = pager.querySelector('[data-ebh-go="-1"]');
