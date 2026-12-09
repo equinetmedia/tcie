@@ -618,7 +618,6 @@
     .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__rich li { margin-top: 0; }
     .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel-link, .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel-link:link, .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel-link:visited, .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel-link:hover,
     .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel-link:active, .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel-link:focus-visible { margin-top: 0.75em; }
-    .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__involves-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }   /* still names the list for screen readers */
     .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__involves .engine_blueprint_hero__chips { margin-top: 0; }
     .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel > :nth-last-child(2):not(.engine_blueprint_hero__panel-head) { margin-bottom: 1em; }
     .engine_blueprint_hero .engine_blueprint_hero__detail-slot .engine_blueprint_hero__detail { padding: calc(1.25em + 3px) 1.75em 1.25em; }
@@ -790,7 +789,21 @@
   .engine_blueprint_hero .engine_blueprint_hero__involves .engine_blueprint_hero__chips { margin-top: 0.75em; }
   .engine_blueprint_hero .engine_blueprint_hero__panel > :nth-last-child(2):not(.engine_blueprint_hero__panel-head) { margin-bottom: 1.5em; }
   .engine_blueprint_hero .engine_blueprint_hero__detail { display: flex; flex-direction: column; }
-  .engine_blueprint_hero .engine_blueprint_hero__panel { flex: 1 0 auto; }
+  .engine_blueprint_hero .engine_blueprint_hero__panel:not([hidden]) { flex: 1 0 auto; display: flex; flex-direction: column; }
+  /* free height is shared evenly between the blocks: a minimum gap each (padding) plus auto margins that soak up the spare room,
+     so a tall panel breathes between title, track, text, chips, link and the Previous / Next row instead of leaving one void */
+  .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel > .engine_blueprint_hero__progress,
+  .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel > .engine_blueprint_hero__rich,
+  .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel > .engine_blueprint_hero__involves,
+  .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel > .engine_blueprint_hero__panel-link { margin-top: auto; padding-top: 1em; }
+  .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel > .engine_blueprint_hero__pager { margin-top: auto; }
+  @container ebh-detail (max-height: 420px) {
+    .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel > .engine_blueprint_hero__progress,
+    .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel > .engine_blueprint_hero__rich,
+    .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel > .engine_blueprint_hero__involves,
+    .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel > .engine_blueprint_hero__panel-link { padding-top: 0.75em; }
+    .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__involves-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }   /* still names the list for screen readers */
+  }
   .engine_blueprint_hero .engine_blueprint_hero__pager { gap: 0.75em; margin-top: 1.5em; padding-top: 1em;
                     position: sticky; bottom: -1.75em; z-index: 2; padding-bottom: 1.75em; margin-bottom: -1.75em;   /* pinned to the panel's foot while the text scrolls */
                     background: var(--equinet-color-surface, #FFFFFF); }

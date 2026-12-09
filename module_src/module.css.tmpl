@@ -618,7 +618,6 @@
     .EBH .EBH__detail .EBH__rich li { margin-top: 0; }
     .EBH .EBH__detail .EBH__panel-link, .EBH .EBH__detail .EBH__panel-link:link, .EBH .EBH__detail .EBH__panel-link:visited, .EBH .EBH__detail .EBH__panel-link:hover,
     .EBH .EBH__detail .EBH__panel-link:active, .EBH .EBH__detail .EBH__panel-link:focus-visible { margin-top: 0.75em; }
-    .EBH .EBH__detail .EBH__involves-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }   /* still names the list for screen readers */
     .EBH .EBH__detail .EBH__involves .EBH__chips { margin-top: 0; }
     .EBH .EBH__detail .EBH__panel > :nth-last-child(2):not(.EBH__panel-head) { margin-bottom: 1em; }
     .EBH .EBH__detail-slot .EBH__detail { padding: calc(1.25em + 3px) 1.75em 1.25em; }
@@ -790,7 +789,21 @@
   .EBH .EBH__involves .EBH__chips { margin-top: 0.75em; }
   .EBH .EBH__panel > :nth-last-child(2):not(.EBH__panel-head) { margin-bottom: 1.5em; }
   .EBH .EBH__detail { display: flex; flex-direction: column; }
-  .EBH .EBH__panel { flex: 1 0 auto; }
+  .EBH .EBH__panel:not([hidden]) { flex: 1 0 auto; display: flex; flex-direction: column; }
+  /* free height is shared evenly between the blocks: a minimum gap each (padding) plus auto margins that soak up the spare room,
+     so a tall panel breathes between title, track, text, chips, link and the Previous / Next row instead of leaving one void */
+  .EBH .EBH__detail .EBH__panel > .EBH__progress,
+  .EBH .EBH__detail .EBH__panel > .EBH__rich,
+  .EBH .EBH__detail .EBH__panel > .EBH__involves,
+  .EBH .EBH__detail .EBH__panel > .EBH__panel-link { margin-top: auto; padding-top: 1em; }
+  .EBH .EBH__detail .EBH__panel > .EBH__pager { margin-top: auto; }
+  @container ebh-detail (max-height: 420px) {
+    .EBH .EBH__detail .EBH__panel > .EBH__progress,
+    .EBH .EBH__detail .EBH__panel > .EBH__rich,
+    .EBH .EBH__detail .EBH__panel > .EBH__involves,
+    .EBH .EBH__detail .EBH__panel > .EBH__panel-link { padding-top: 0.75em; }
+    .EBH .EBH__detail .EBH__involves-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }   /* still names the list for screen readers */
+  }
   .EBH .EBH__pager { gap: 0.75em; margin-top: 1.5em; padding-top: 1em;
                     position: sticky; bottom: -1.75em; z-index: 2; padding-bottom: 1.75em; margin-bottom: -1.75em;   /* pinned to the panel's foot while the text scrolls */
                     background: T(color-surface); }
