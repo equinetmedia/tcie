@@ -822,7 +822,7 @@
   .engine_blueprint_hero .engine_blueprint_hero__card[aria-expanded="true"] { outline: 3px solid Highlight; }
 }
 
-/* ---- step card, hover / keyboard focus: the card goes night, the mark glows orange, the title turns orange ----
+/* ---- step card, hover / keyboard focus / active step: the card goes night, the mark glows orange, the title turns orange ----
    (reference: dark card, orange tile with glow, orange title, a hairline, white description). Layout never changes. */
 .engine_blueprint_hero .engine_blueprint_hero__card--step .engine_blueprint_hero__name,
 .engine_blueprint_hero .engine_blueprint_hero__card--step .engine_blueprint_hero__desc,
@@ -844,12 +844,20 @@
   .engine_blueprint_hero .engine_blueprint_hero__card--step:hover .engine_blueprint_hero__badge { filter: drop-shadow(0 0 0.75em color-mix(in srgb, var(--equinet-color-orange--light, #F5844D) 55%, transparent)); }
 }
 .engine_blueprint_hero .engine_blueprint_hero__card--step:focus-visible { background: var(--equinet-color-night-default, #242630); border-color: var(--equinet-color-night-default, #242630); }
+.engine_blueprint_hero .engine_blueprint_hero__card--step[aria-expanded="true"] { background: var(--equinet-color-night-default, #242630); }   /* the active step: same night card, orange ring kept */
+.engine_blueprint_hero .engine_blueprint_hero__card--step[aria-expanded="true"] .engine_blueprint_hero__name,
 .engine_blueprint_hero .engine_blueprint_hero__card--step:focus-visible .engine_blueprint_hero__name,
+.engine_blueprint_hero .engine_blueprint_hero__card--step[aria-expanded="true"] .engine_blueprint_hero__more { color: var(--equinet-color-orange--light, #F5844D); }
 .engine_blueprint_hero .engine_blueprint_hero__card--step:focus-visible .engine_blueprint_hero__more { color: var(--equinet-color-orange--light, #F5844D); }
+.engine_blueprint_hero .engine_blueprint_hero__card--step[aria-expanded="true"] .engine_blueprint_hero__desc { color: var(--equinet-color-surface, #FFFFFF); }
 .engine_blueprint_hero .engine_blueprint_hero__card--step:focus-visible .engine_blueprint_hero__desc { color: var(--equinet-color-surface, #FFFFFF); }
+.engine_blueprint_hero .engine_blueprint_hero__card--step[aria-expanded="true"] .engine_blueprint_hero__desc::before { opacity: 1; }
 .engine_blueprint_hero .engine_blueprint_hero__card--step:focus-visible .engine_blueprint_hero__desc::before { opacity: 1; }
+.engine_blueprint_hero .engine_blueprint_hero__card--step[aria-expanded="true"] .engine_blueprint_hero__stepno { color: var(--equinet-color-night-500, #9DA3B5); }
 .engine_blueprint_hero .engine_blueprint_hero__card--step:focus-visible .engine_blueprint_hero__stepno { color: var(--equinet-color-night-500, #9DA3B5); }
+.engine_blueprint_hero .engine_blueprint_hero__card--step[aria-expanded="true"] .engine_blueprint_hero__mark-tile { fill: var(--equinet-color-orange--light, #F5844D); }
 .engine_blueprint_hero .engine_blueprint_hero__card--step:focus-visible .engine_blueprint_hero__mark-tile { fill: var(--equinet-color-orange--light, #F5844D); }
+.engine_blueprint_hero .engine_blueprint_hero__card--step[aria-expanded="true"] .engine_blueprint_hero__badge { filter: drop-shadow(0 0 0.75em color-mix(in srgb, var(--equinet-color-orange--light, #F5844D) 55%, transparent)); }
 .engine_blueprint_hero .engine_blueprint_hero__card--step:focus-visible .engine_blueprint_hero__badge { filter: drop-shadow(0 0 0.75em color-mix(in srgb, var(--equinet-color-orange--light, #F5844D) 55%, transparent)); }
 
 /* no orphan words on cards and panels */

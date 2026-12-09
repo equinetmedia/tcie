@@ -822,7 +822,7 @@
   .EBH .EBH__card[aria-expanded="true"] { outline: 3px solid Highlight; }
 }
 
-/* ---- step card, hover / keyboard focus: the card goes night, the mark glows orange, the title turns orange ----
+/* ---- step card, hover / keyboard focus / active step: the card goes night, the mark glows orange, the title turns orange ----
    (reference: dark card, orange tile with glow, orange title, a hairline, white description). Layout never changes. */
 .EBH .EBH__card--step .EBH__name,
 .EBH .EBH__card--step .EBH__desc,
@@ -844,12 +844,20 @@
   .EBH .EBH__card--step:hover .EBH__badge { filter: drop-shadow(0 0 0.75em color-mix(in srgb, T(color-orange--light) 55%, transparent)); }
 }
 .EBH .EBH__card--step:focus-visible { background: T(color-night-default); border-color: T(color-night-default); }
+.EBH .EBH__card--step[aria-expanded="true"] { background: T(color-night-default); }   /* the active step: same night card, orange ring kept */
+.EBH .EBH__card--step[aria-expanded="true"] .EBH__name,
 .EBH .EBH__card--step:focus-visible .EBH__name,
+.EBH .EBH__card--step[aria-expanded="true"] .EBH__more { color: T(color-orange--light); }
 .EBH .EBH__card--step:focus-visible .EBH__more { color: T(color-orange--light); }
+.EBH .EBH__card--step[aria-expanded="true"] .EBH__desc { color: T(color-surface); }
 .EBH .EBH__card--step:focus-visible .EBH__desc { color: T(color-surface); }
+.EBH .EBH__card--step[aria-expanded="true"] .EBH__desc::before { opacity: 1; }
 .EBH .EBH__card--step:focus-visible .EBH__desc::before { opacity: 1; }
+.EBH .EBH__card--step[aria-expanded="true"] .EBH__stepno { color: T(color-night-500); }
 .EBH .EBH__card--step:focus-visible .EBH__stepno { color: T(color-night-500); }
+.EBH .EBH__card--step[aria-expanded="true"] .EBH__mark-tile { fill: T(color-orange--light); }
 .EBH .EBH__card--step:focus-visible .EBH__mark-tile { fill: T(color-orange--light); }
+.EBH .EBH__card--step[aria-expanded="true"] .EBH__badge { filter: drop-shadow(0 0 0.75em color-mix(in srgb, T(color-orange--light) 55%, transparent)); }
 .EBH .EBH__card--step:focus-visible .EBH__badge { filter: drop-shadow(0 0 0.75em color-mix(in srgb, T(color-orange--light) 55%, transparent)); }
 
 /* no orphan words on cards and panels */
