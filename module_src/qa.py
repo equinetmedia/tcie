@@ -82,7 +82,7 @@ with sync_playwright() as p:
     # ---- no JS: everything readable
     ctx = b.new_context(viewport={'width': 1920, 'height': 1080}, java_script_enabled=False); pg = ctx.new_page(); pg.goto(NOJS); pg.wait_for_timeout(200)
     n = pg.evaluate(f"[document.querySelectorAll('{S}__panel').length, [...document.querySelectorAll('{S}__panel')].filter(p => p.offsetParent).length]")
-    check('no JS desktop: every panel visible', n[0] == n[1] and n[0] == 12, str(n))
+    check('no JS desktop: every panel visible', n[0] == n[1] and n[0] == 16, str(n))   # 3 context + 5 steps + 2 around the Engine + 6 behind
     pg.screenshot(path='/home/claude/hero_test/nojs-1920.png'); ctx.close()
     ctx = b.new_context(viewport={'width': 390, 'height': 844}, java_script_enabled=False); pg = ctx.new_page(); pg.goto(NOJS); pg.wait_for_timeout(200)
     z = pg.evaluate(f"[...document.querySelectorAll('{S} [data-ebh-zone]')].filter(z => z.offsetParent).length")

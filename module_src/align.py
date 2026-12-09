@@ -13,7 +13,7 @@ JS='''() => {
  return { fs:getComputedStyle(document.querySelector(P+'frame')).fontSize,
    scrollW:document.documentElement.scrollWidth, vw:innerWidth, scrollH:document.documentElement.scrollHeight, vh:innerHeight,
    step: col('card--step',['badge','name','desc']), ctx: col('card--context',['name','desc']) || col('context .engine_blueprint_hero__card',['name','desc']),
-   out: col('outcome',['name','desc']), row: col('card--row',['name']) } }'''
+   out: col('outcome',['name','desc']), row: col('behind .engine_blueprint_hero__card--row',['name']), pill: col('card--pill',['name']) } }'''
 def spread(a): a=[x for x in a if x is not None]; return round(max(a)-min(a),2) if a else 0
 with sync_playwright() as p:
     b=p.chromium.launch(); bad=0
@@ -21,10 +21,14 @@ with sync_playwright() as p:
         pg=b.new_page(viewport={'width':w,'height':h}); pg.goto(P); pg.wait_for_timeout(2300)
         o=pg.evaluate(JS); line=f'{w}x{h} fs={o["fs"]} overflowX={o["scrollW"]-o["vw"]} height={o["scrollH"]}/{o["vh"]}'
         issues=[]
-        for k in ('step','ctx','out','row'):
+        for k in ('step','ctx','out','row','pill'):
             c=o[k]
             if not c: continue
-            if spread(c['y'])>0.5 and w>=1280: issues.append(f'{k} tops differ {spread(c["y"])}')
+            if k=='row':   # two-column grid: cards in the same grid row share a top; every card shares a height and name offset
+                rows={}
+                for y in c['y']: rows.setdefault(round(y), []).append(y)
+                if w>=1280 and any(len(v)!=2 for v in list(rows.values())[:-1]): issues.append(f'row grid not paired {list(rows.values())}')
+            elif spread(c['y'])>0.5 and w>=1280: issues.append(f'{k} tops differ {spread(c["y"])}')
             if w>=1280 and spread(c['h'])>0.5: issues.append(f'{k} heights differ {c["h"]}')
             for s,v in c['subs'].items():
                 if w>=1280 and spread(v)>0.5: issues.append(f'{k}.{s} offset differs {v}')

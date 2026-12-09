@@ -119,9 +119,23 @@ fields = [
                 icon('outcomes_icon', 'scale')],
       default=[dict(outcomes_name=o['name'], outcomes_description=o['desc'], outcomes_icon=o['icon']) for o in C.OUTCOMES]),
 
+ text('platform_label', 'Around the Engine label', C.PLATFORM_LABEL, 'Kicker on the detail panels of the cards under the Engine heading.'),
+ dict(name='platform_items', label='Around the Engine cards', type='group', occurrence=occ(0, 3, 2),
+      help_text='Compact cards beside the Engine heading: the platform it runs on and work built alongside it. Each opens a detail panel.',
+      children=[
+        text('platform_items_name', 'Name', '', 'Two or three words.'),
+        text('platform_items_description', 'One-line description', '', 'Lead line of the detail panel.'),
+        icon('platform_items_icon', 'blocks'),
+        rich('platform_items_detail', '', 'Opens in the detail panel when the card is selected.'),
+        text('platform_items_link_text', 'Link text', '', 'Leave empty to hide the link.'),
+        dict(name='platform_items_link', label='Link', type='link', default=link(''), supported_types=['EXTERNAL', 'CONTENT'], help_text=''),
+      ],
+      default=[dict(platform_items_name=b['name'], platform_items_description=b['desc'], platform_items_icon=b['icon'],
+                    platform_items_detail=b['detail'], platform_items_link_text=b['link_text'], platform_items_link=link(b['link'])) for b in C.PLATFORM]),
+
  text('behind_label', 'Supporting group label', C.BEHIND_LABEL, 'Eyebrow on the group beside the blueprint.'),
- dict(name='behind_items', label='Supporting cards', type='group', occurrence=occ(0, 6, 4),
-      help_text='Where to start, the story, the team and proof. Each opens its own detail panel.',
+ dict(name='behind_items', label='Supporting cards', type='group', occurrence=occ(0, 8, 6),
+      help_text='Where to start, pricing, the story, the team, proof and resources. Two columns on desktop: keep names to two or three words. Each opens its own detail panel.',
       children=[
         text('behind_items_name', 'Name', '', 'Card heading.'),
         text('behind_items_description', 'One-line description', '', 'Shown on phones and tablets, and as the lead line of the detail panel.'),

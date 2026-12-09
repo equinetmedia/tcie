@@ -1175,6 +1175,12 @@
   background: var(--equinet-color-charade-50, #F6F7F9);
 }
 .engine_blueprint_hero .engine_blueprint_hero__behind-list { display: grid; gap: 12px; }
+/* Around the Engine (Built on HubSpot, Websites): below the steps on phone and tablet, in the Engine heading row on desktop */
+.engine_blueprint_hero .engine_blueprint_hero__platform-label {
+  margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--equinet-color-diagram-tint, #D6D8E1);
+  font-size: 12px; font-weight: var(--equinet-fontweight-bold, 700); line-height: 1.33; letter-spacing: 0.14em; text-transform: uppercase; color: var(--equinet-color-body, #3B3F51);
+}
+.engine_blueprint_hero .engine_blueprint_hero__platform { display: grid; gap: 12px; margin-top: 12px; }
 
 .engine_blueprint_hero .engine_blueprint_hero__source { font-size: 14px; line-height: 1.43; color: var(--equinet-color-body, #3B3F51); }
 
@@ -1378,7 +1384,18 @@
   .engine_blueprint_hero .engine_blueprint_hero__context-item--problem ~ .engine_blueprint_hero__context-item .engine_blueprint_hero__dotted .engine_blueprint_hero__c-tab { left: auto; right: calc(var(--engine_blueprint_hero-tab-t) / -2); }
 
   /* 2 · the Engine: steps in a row, chained left to right */
-  .engine_blueprint_hero .engine_blueprint_hero__engine { padding: 2em; }
+  .engine_blueprint_hero .engine_blueprint_hero__engine { padding: 2em; display: grid; grid-template-columns: minmax(0, 1fr) auto;
+                     grid-template-areas: "eyebrow platform" "steps steps"; align-items: center; row-gap: 1.5em; column-gap: 1.5em; }
+  .engine_blueprint_hero .engine_blueprint_hero__engine > .engine_blueprint_hero__eyebrow { grid-area: eyebrow; margin-bottom: 0; }
+  .engine_blueprint_hero .engine_blueprint_hero__engine > .engine_blueprint_hero__steps { grid-area: steps; align-self: stretch; }
+  .engine_blueprint_hero .engine_blueprint_hero__platform-label { display: none; }   /* desktop: the pills sit in the Engine heading row */
+  .engine_blueprint_hero .engine_blueprint_hero__engine > .engine_blueprint_hero__platform { grid-area: platform; display: flex; gap: 0.75em; margin: 0; }
+  .engine_blueprint_hero .engine_blueprint_hero__card--pill { min-height: max(36px, 2.5em); padding: 0 0.875em; column-gap: 0.5em; border-radius: 999px; box-shadow: none; }
+  .engine_blueprint_hero .engine_blueprint_hero__card--pill .engine_blueprint_hero__icon { width: 1.25em; height: 1.25em; min-width: 18px; min-height: 18px; }
+  .engine_blueprint_hero .engine_blueprint_hero__card--pill .engine_blueprint_hero__name { font-size: clamp(14px, 0.95em, 18px); white-space: nowrap; }   /* small → h6 */
+  .engine_blueprint_hero .engine_blueprint_hero__card--pill .engine_blueprint_hero__more { display: none; }   /* compact: the pill shape and hover say it opens */
+  .engine_blueprint_hero .engine_blueprint_hero__card--pill { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "icon name"; }
+  .engine_blueprint_hero .engine_blueprint_hero__card--pill[aria-expanded="true"] { box-shadow: inset 0 0 0 2px var(--equinet-color-orange--dark, #D04F14); }
   .engine_blueprint_hero .engine_blueprint_hero__eyebrow { gap: 1em; margin-bottom: 1.5em; font-size: clamp(14px, 1.05em, 18px); font-weight: var(--equinet-fontweight-semibold, 600); line-height: 1.3; }   /* small → h6 */
   .engine_blueprint_hero .engine_blueprint_hero__tile { width: 2em; height: 2em; border-radius: 0.25em; }   /* 40 tile at the 20px eyebrow, radius 0.11 x tile */
   .engine_blueprint_hero .engine_blueprint_hero__steps {
@@ -1432,10 +1449,14 @@
   /* 4 · behind the Engine: compact rows; their one-liners live in the detail panel */
   .engine_blueprint_hero .engine_blueprint_hero__behind { padding: 1.25em 1.5em; }
   .engine_blueprint_hero .engine_blueprint_hero__behind .engine_blueprint_hero__eyebrow { margin-bottom: 1em; }
-  .engine_blueprint_hero .engine_blueprint_hero__behind-list { gap: 0.625em; grid-auto-rows: 1fr; }   /* equal rows even when a label wraps */
-  .engine_blueprint_hero .engine_blueprint_hero__card--row { padding: 0.75em 1.25em; grid-template-areas: "icon name more"; align-items: center; }
-  .engine_blueprint_hero .engine_blueprint_hero__card--row .engine_blueprint_hero__icon { width: 1.75em; height: 1.75em; }
-  .engine_blueprint_hero .engine_blueprint_hero__card--row .engine_blueprint_hero__name { font-size: clamp(16px, 1.1em, 20px); line-height: 1.3; }
+  .engine_blueprint_hero .engine_blueprint_hero__behind-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5em; grid-auto-rows: 1fr; }   /* two columns, equal rows even when a label wraps */
+  .engine_blueprint_hero .engine_blueprint_hero__behind-list > :only-child, .engine_blueprint_hero .engine_blueprint_hero__behind-list > :last-child:nth-child(odd) { grid-column: 1 / -1; }   /* odd count: the last card spans */
+  .engine_blueprint_hero .engine_blueprint_hero__card--row { padding: 0.625em 0.75em; column-gap: 0.5em; grid-template-areas: "icon name more"; align-items: center; }
+  .engine_blueprint_hero .engine_blueprint_hero__behind .engine_blueprint_hero__card--row { min-height: max(44px, 3em); }
+  .engine_blueprint_hero .engine_blueprint_hero__card--row .engine_blueprint_hero__icon { width: 1.375em; height: 1.375em; min-width: 18px; min-height: 18px; }
+  .engine_blueprint_hero .engine_blueprint_hero__card--row .engine_blueprint_hero__name { font-size: clamp(14px, 0.95em, 18px); line-height: 1.25; }   /* small → h6: two columns */
+  .engine_blueprint_hero .engine_blueprint_hero__behind .engine_blueprint_hero__card--row .engine_blueprint_hero__more { display: none; }   /* two columns: room for the name, not the dots */
+  .engine_blueprint_hero .engine_blueprint_hero__behind .engine_blueprint_hero__card--row { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "icon name"; }
   .engine_blueprint_hero .engine_blueprint_hero__card--row .engine_blueprint_hero__more { margin-top: 0; align-self: center; }
   .engine_blueprint_hero .engine_blueprint_hero__card--row .engine_blueprint_hero__desc { display: none; }
 
@@ -1830,7 +1851,7 @@
                   <span class="engine_blueprint_hero__stepno" aria-hidden="true">Step 1</span>
                   <span class="engine_blueprint_hero__more" aria-hidden="true"></span>
                   <span class="engine_blueprint_hero__name"><span class="engine_blueprint_hero__sr">Step 1: </span>Commercial Diagnostic</span>
-                  <span class="engine_blueprint_hero__desc">What limits your growth</span>
+                  <span class="engine_blueprint_hero__desc">A shared view of what limits growth</span>
                 </button>
                 <span class="engine_blueprint_hero__chain" aria-hidden="true"><span class="engine_blueprint_hero__c-tab"></span><span class="engine_blueprint_hero__c-line"></span><span class="engine_blueprint_hero__c-arrow"></span><span class="engine_blueprint_hero__c-dot"></span></span>
               </li>
@@ -1856,7 +1877,7 @@
                   <span class="engine_blueprint_hero__stepno" aria-hidden="true">Step 3</span>
                   <span class="engine_blueprint_hero__more" aria-hidden="true"></span>
                   <span class="engine_blueprint_hero__name"><span class="engine_blueprint_hero__sr">Step 3: </span>Commercial Systems</span>
-                  <span class="engine_blueprint_hero__desc">True to how you win business</span>
+                  <span class="engine_blueprint_hero__desc">Everything you say from one source</span>
                 </button>
                 <span class="engine_blueprint_hero__chain" aria-hidden="true"><span class="engine_blueprint_hero__c-tab"></span><span class="engine_blueprint_hero__c-line"></span><span class="engine_blueprint_hero__c-arrow"></span><span class="engine_blueprint_hero__c-dot"></span></span>
               </li>
@@ -1869,7 +1890,7 @@
                   <span class="engine_blueprint_hero__stepno" aria-hidden="true">Step 4</span>
                   <span class="engine_blueprint_hero__more" aria-hidden="true"></span>
                   <span class="engine_blueprint_hero__name"><span class="engine_blueprint_hero__sr">Step 4: </span>Commercial Data</span>
-                  <span class="engine_blueprint_hero__desc">One source of qualified data</span>
+                  <span class="engine_blueprint_hero__desc">One commercial record you can trust</span>
                 </button>
                 <span class="engine_blueprint_hero__chain" aria-hidden="true"><span class="engine_blueprint_hero__c-tab"></span><span class="engine_blueprint_hero__c-line"></span><span class="engine_blueprint_hero__c-arrow"></span><span class="engine_blueprint_hero__c-dot"></span></span>
               </li>
@@ -1888,6 +1909,35 @@
               </li>
               
             </ol>
+            
+            
+            <p class="engine_blueprint_hero__platform-label" aria-hidden="true">Around the Engine</p>
+            <ul class="engine_blueprint_hero__platform" role="list" aria-label="Around the Engine">
+              
+              
+              <li class="engine_blueprint_hero__platform-item">
+                <button type="button" class="engine_blueprint_hero__card engine_blueprint_hero__card--row engine_blueprint_hero__card--pill"
+                  id="ebh-module_17-platform-1-btn" aria-expanded="false" aria-controls="ebh-module_17-platform-1" data-ebh-item>
+                  <span class="engine_blueprint_hero__icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" role="presentation"><path d="M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2"/> <rect x="14" y="2" width="8" height="8" rx="1"/></svg></span>
+                  <span class="engine_blueprint_hero__name">Built on HubSpot</span>
+                  <span class="engine_blueprint_hero__more" aria-hidden="true"></span>
+                  <span class="engine_blueprint_hero__desc">The operational core the Engine runs on</span>
+                </button>
+              </li>
+              
+              
+              <li class="engine_blueprint_hero__platform-item">
+                <button type="button" class="engine_blueprint_hero__card engine_blueprint_hero__card--row engine_blueprint_hero__card--pill"
+                  id="ebh-module_17-platform-2-btn" aria-expanded="false" aria-controls="ebh-module_17-platform-2" data-ebh-item>
+                  <span class="engine_blueprint_hero__icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" role="presentation"><rect x="2" y="4" width="20" height="16" rx="2"/> <path d="M10 4v4"/> <path d="M2 8h20"/> <path d="M6 4v4"/></svg></span>
+                  <span class="engine_blueprint_hero__name">Websites</span>
+                  <span class="engine_blueprint_hero__more" aria-hidden="true"></span>
+                  <span class="engine_blueprint_hero__desc">A connected HubSpot CMS site, built in parallel</span>
+                </button>
+              </li>
+              
+            </ul>
+            
           </div>
           
           <span class="engine_blueprint_hero__fan" aria-hidden="true">
@@ -1951,9 +2001,9 @@
                 <button type="button" class="engine_blueprint_hero__card engine_blueprint_hero__card--row"
                   id="ebh-module_17-behind-1-btn" aria-expanded="false" aria-controls="ebh-module_17-behind-1" data-ebh-item>
                   <span class="engine_blueprint_hero__icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" role="presentation"><path d="M12 13v8"/> <path d="M12 3v3"/> <path d="M2.354 10.354a1.207 1.207 0 0 1 0-1.708l2.06-2.06A2 2 0 0 1 5.828 6h12.344a2 2 0 0 1 1.414.586l2.06 2.06a1.207 1.207 0 0 1 0 1.708l-2.06 2.06a2 2 0 0 1-1.414.586H5.828a2 2 0 0 1-1.414-.586z"/></svg></span>
-                  <span class="engine_blueprint_hero__name">Start with the Walkthrough</span>
+                  <span class="engine_blueprint_hero__name">Walkthrough</span>
                   <span class="engine_blueprint_hero__more" aria-hidden="true"></span>
-                  <span class="engine_blueprint_hero__desc">45 minutes, then a written report</span>
+                  <span class="engine_blueprint_hero__desc">Free, 45 minutes, then a written report</span>
                 </button>
               </li>
               
@@ -1961,8 +2011,19 @@
               <li class="engine_blueprint_hero__behind-item">
                 <button type="button" class="engine_blueprint_hero__card engine_blueprint_hero__card--row"
                   id="ebh-module_17-behind-2-btn" aria-expanded="false" aria-controls="ebh-module_17-behind-2" data-ebh-item>
+                  <span class="engine_blueprint_hero__icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" role="presentation"><path d="M10 17V9.5a1 1 0 0 1 5 0"/> <path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z"/> <path d="M8 13h5"/> <path d="M8 17h7"/></svg></span>
+                  <span class="engine_blueprint_hero__name">Pricing</span>
+                  <span class="engine_blueprint_hero__more" aria-hidden="true"></span>
+                  <span class="engine_blueprint_hero__desc">Published prices, excluding VAT</span>
+                </button>
+              </li>
+              
+              
+              <li class="engine_blueprint_hero__behind-item">
+                <button type="button" class="engine_blueprint_hero__card engine_blueprint_hero__card--row"
+                  id="ebh-module_17-behind-3-btn" aria-expanded="false" aria-controls="ebh-module_17-behind-3" data-ebh-item>
                   <span class="engine_blueprint_hero__icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" role="presentation"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/> <path d="M3 3v5h5"/> <path d="M12 7v5l4 2"/></svg></span>
-                  <span class="engine_blueprint_hero__name">The story behind it</span>
+                  <span class="engine_blueprint_hero__name">Our story</span>
                   <span class="engine_blueprint_hero__more" aria-hidden="true"></span>
                   <span class="engine_blueprint_hero__desc">HubSpot partner since 2011; 100+ leadership workshops</span>
                 </button>
@@ -1971,9 +2032,9 @@
               
               <li class="engine_blueprint_hero__behind-item">
                 <button type="button" class="engine_blueprint_hero__card engine_blueprint_hero__card--row"
-                  id="ebh-module_17-behind-3-btn" aria-expanded="false" aria-controls="ebh-module_17-behind-3" data-ebh-item>
+                  id="ebh-module_17-behind-4-btn" aria-expanded="false" aria-controls="ebh-module_17-behind-4" data-ebh-item>
                   <span class="engine_blueprint_hero__icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" role="presentation"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/> <path d="M16 3.128a4 4 0 0 1 0 7.744"/> <path d="M22 21v-2a4 4 0 0 0-3-3.87"/> <circle cx="9" cy="7" r="4"/></svg></span>
-                  <span class="engine_blueprint_hero__name">The Engine Team</span>
+                  <span class="engine_blueprint_hero__name">The team</span>
                   <span class="engine_blueprint_hero__more" aria-hidden="true"></span>
                   <span class="engine_blueprint_hero__desc">Eight specialists, each mapped to a part of the Engine</span>
                 </button>
@@ -1982,11 +2043,22 @@
               
               <li class="engine_blueprint_hero__behind-item">
                 <button type="button" class="engine_blueprint_hero__card engine_blueprint_hero__card--row"
-                  id="ebh-module_17-behind-4-btn" aria-expanded="false" aria-controls="ebh-module_17-behind-4" data-ebh-item>
+                  id="ebh-module_17-behind-5-btn" aria-expanded="false" aria-controls="ebh-module_17-behind-5" data-ebh-item>
                   <span class="engine_blueprint_hero__icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" role="presentation"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/> <circle cx="12" cy="8" r="6"/></svg></span>
-                  <span class="engine_blueprint_hero__name">Proof: JJS Manufacturing</span>
+                  <span class="engine_blueprint_hero__name">JJS case study</span>
                   <span class="engine_blueprint_hero__more" aria-hidden="true"></span>
                   <span class="engine_blueprint_hero__desc">15–25 new business opportunities a month</span>
+                </button>
+              </li>
+              
+              
+              <li class="engine_blueprint_hero__behind-item">
+                <button type="button" class="engine_blueprint_hero__card engine_blueprint_hero__card--row"
+                  id="ebh-module_17-behind-6-btn" aria-expanded="false" aria-controls="ebh-module_17-behind-6" data-ebh-item>
+                  <span class="engine_blueprint_hero__icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" role="presentation"><path d="M12 5v16"/> <path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/></svg></span>
+                  <span class="engine_blueprint_hero__name">Resources</span>
+                  <span class="engine_blueprint_hero__more" aria-hidden="true"></span>
+                  <span class="engine_blueprint_hero__desc">Papers, guides and case studies</span>
                 </button>
               </li>
               
@@ -2031,13 +2103,13 @@
             <div class="engine_blueprint_hero__panel engine_blueprint_hero__panel--part" id="ebh-module_17-step-1" role="region" aria-labelledby="ebh-module_17-step-1-title">
               <p class="engine_blueprint_hero__kicker">Step 1 of 5</p>
               <h3 class="engine_blueprint_hero__panel-title" id="ebh-module_17-step-1-title">Commercial Diagnostic</h3>
-              <p class="engine_blueprint_hero__panel-lead">What limits your growth</p>
+              <p class="engine_blueprint_hero__panel-lead">A shared view of what limits growth</p>
               
               <ul class="engine_blueprint_hero__chips" role="list">
                 <li class="engine_blueprint_hero__chip">90-minute workshop</li><li class="engine_blueprint_hero__chip">Written findings</li>
               </ul>
               
-              <div class="engine_blueprint_hero__rich"><p>A 90-minute workshop for leadership teams who need a clearer view of what limits growth. A short survey comes first, and a concise written summary of findings and the most sensible next step follows.</p></div>
+              <div class="engine_blueprint_hero__rich"><p>A 90-minute workshop that gives leadership one shared view of where the commercial system limits growth. A short survey comes first; a written summary of findings and the most sensible next step follows. £3,500 + VAT, credited if you go on to build the Engine.</p></div>
               
               
               <a class="engine_blueprint_hero__panel-link" href="https://www.equinetmedia.com/commercial-diagnostic"><span class="engine_blueprint_hero__panel-link-label">Explore the Commercial Diagnostic</span><span class="engine_blueprint_hero__panel-link-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" role="presentation"><path d="M5 12h14"/> <path d="m12 5 7 7-7 7"/></svg></span></a>
@@ -2051,10 +2123,10 @@
               <p class="engine_blueprint_hero__panel-lead">The case for choosing you</p>
               
               <ul class="engine_blueprint_hero__chips" role="list">
-                <li class="engine_blueprint_hero__chip">Value proposition</li><li class="engine_blueprint_hero__chip">Proof points</li>
+                <li class="engine_blueprint_hero__chip">Value case</li><li class="engine_blueprint_hero__chip">Proof points</li>
               </ul>
               
-              <div class="engine_blueprint_hero__rich"><p>Five or six facilitated sessions document why customers choose you, who you are for, and your technical and regulatory boundaries. The output is the positioning the Step 3 knowledge base is built from.</p></div>
+              <div class="engine_blueprint_hero__rich"><p>Facilitated sessions in four parts (where you stand, who you are for, why you are chosen, how it gets used) turn your expertise into a documented value case, narrative and proof points. Step 3 is built on them.</p></div>
               
               
               <a class="engine_blueprint_hero__panel-link" href="https://www.equinetmedia.com/commercial-positioning"><span class="engine_blueprint_hero__panel-link-label">Explore Commercial Positioning</span><span class="engine_blueprint_hero__panel-link-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" role="presentation"><path d="M5 12h14"/> <path d="m12 5 7 7-7 7"/></svg></span></a>
@@ -2065,13 +2137,13 @@
             <div class="engine_blueprint_hero__panel engine_blueprint_hero__panel--part" id="ebh-module_17-step-3" role="region" aria-labelledby="ebh-module_17-step-3-title">
               <p class="engine_blueprint_hero__kicker">Step 3 of 5</p>
               <h3 class="engine_blueprint_hero__panel-title" id="ebh-module_17-step-3-title">Commercial Systems</h3>
-              <p class="engine_blueprint_hero__panel-lead">True to how you win business</p>
+              <p class="engine_blueprint_hero__panel-lead">Everything you say from one source</p>
               
               <ul class="engine_blueprint_hero__chips" role="list">
                 <li class="engine_blueprint_hero__chip">Knowledge base</li><li class="engine_blueprint_hero__chip">Content system</li><li class="engine_blueprint_hero__chip">Orchestration</li>
               </ul>
               
-              <div class="engine_blueprint_hero__rich"><p>A governed knowledge base of verified positioning, a content system for each buyer persona and sector, and an orchestration layer linking them, with every output governed before release.</p></div>
+              <div class="engine_blueprint_hero__rich"><p>A governed knowledge base in HubSpot’s context layer, a content system for every buyer persona and sector, and an orchestration layer linking them. Every output passes three layers of governance before release.</p></div>
               
               
               <a class="engine_blueprint_hero__panel-link" href="https://www.equinetmedia.com/commercial-systems"><span class="engine_blueprint_hero__panel-link-label">Explore Commercial Systems</span><span class="engine_blueprint_hero__panel-link-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" role="presentation"><path d="M5 12h14"/> <path d="m12 5 7 7-7 7"/></svg></span></a>
@@ -2082,13 +2154,13 @@
             <div class="engine_blueprint_hero__panel engine_blueprint_hero__panel--part" id="ebh-module_17-step-4" role="region" aria-labelledby="ebh-module_17-step-4-title">
               <p class="engine_blueprint_hero__kicker">Step 4 of 5</p>
               <h3 class="engine_blueprint_hero__panel-title" id="ebh-module_17-step-4-title">Commercial Data</h3>
-              <p class="engine_blueprint_hero__panel-lead">One source of qualified data</p>
+              <p class="engine_blueprint_hero__panel-lead">One commercial record you can trust</p>
               
               <ul class="engine_blueprint_hero__chips" role="list">
                 <li class="engine_blueprint_hero__chip">Market map</li><li class="engine_blueprint_hero__chip">Buying signals</li>
               </ul>
               
-              <div class="engine_blueprint_hero__rich"><p>An audited, standardised CRM; your market mapped into a named list of accounts worth pursuing now, each enriched; and buying signals tracked, scored and segmented in HubSpot.</p></div>
+              <div class="engine_blueprint_hero__rich"><p>One audited view of market, accounts and pipeline in HubSpot: a clean CRM under Data Governance, your market mapped to a named account list, and sector buying signals scored. A one-way ERP feed is scoped separately.</p></div>
               
               
               <a class="engine_blueprint_hero__panel-link" href="https://www.equinetmedia.com/commercial-data"><span class="engine_blueprint_hero__panel-link-label">Explore Commercial Data</span><span class="engine_blueprint_hero__panel-link-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" role="presentation"><path d="M5 12h14"/> <path d="m12 5 7 7-7 7"/></svg></span></a>
@@ -2105,7 +2177,7 @@
                 <li class="engine_blueprint_hero__chip">ABM</li><li class="engine_blueprint_hero__chip">Advertising</li><li class="engine_blueprint_hero__chip">AEO</li>
               </ul>
               
-              <div class="engine_blueprint_hero__rich"><p>Account-based marketing, advertising and answer engine optimisation keep you known when your market is not buying and in front of the right accounts when it is.</p></div>
+              <div class="engine_blueprint_hero__rich"><p>Account-based marketing works the Step 4 named accounts, paid reach carries Step 3 content to Step 4 audiences, and answer engine optimisation has AI tools describe you from verified facts. All three report to one HubSpot record.</p></div>
               
               
               <a class="engine_blueprint_hero__panel-link" href="https://www.equinetmedia.com/market-amplification"><span class="engine_blueprint_hero__panel-link-label">Explore Market Amplification</span><span class="engine_blueprint_hero__panel-link-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" role="presentation"><path d="M5 12h14"/> <path d="m12 5 7 7-7 7"/></svg></span></a>
@@ -2121,11 +2193,37 @@
 
             
             
+            <div class="engine_blueprint_hero__panel" id="ebh-module_17-platform-1" role="region" aria-labelledby="ebh-module_17-platform-1-title">
+              <p class="engine_blueprint_hero__kicker">Around the Engine</p>
+              <h3 class="engine_blueprint_hero__panel-title" id="ebh-module_17-platform-1-title">Built on HubSpot</h3>
+              <p class="engine_blueprint_hero__panel-lead">The operational core the Engine runs on</p>
+              <div class="engine_blueprint_hero__rich"><p>HubSpot holds the Engine as one record shared by marketing, sales and account management. Positioning feeds Context Home, Data Hub carries Commercial Data and Marketing Hub carries Market Amplification. Every agent sits under knowledge, data or deployment governance. Licences are paid to HubSpot; Equinet’s fees cover set-up and running.</p></div>
+              
+              
+              <a class="engine_blueprint_hero__panel-link" href="https://www.equinetmedia.com/equinet-hubspot-partner"><span class="engine_blueprint_hero__panel-link-label">See how HubSpot runs the Engine</span><span class="engine_blueprint_hero__panel-link-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" role="presentation"><path d="M5 12h14"/> <path d="m12 5 7 7-7 7"/></svg></span></a>
+              
+            </div>
+            
+            
+            <div class="engine_blueprint_hero__panel" id="ebh-module_17-platform-2" role="region" aria-labelledby="ebh-module_17-platform-2-title">
+              <p class="engine_blueprint_hero__kicker">Around the Engine</p>
+              <h3 class="engine_blueprint_hero__panel-title" id="ebh-module_17-platform-2-title">Websites</h3>
+              <p class="engine_blueprint_hero__panel-lead">A connected HubSpot CMS site, built in parallel</p>
+              <div class="engine_blueprint_hero__rich"><p>A HubSpot CMS website that reads from the same record as the Engine. It inherits your Step 2 positioning, sends form submissions straight into the sales process and feeds performance back into Commercial Data. It runs in parallel with the Engine, as a separate project.</p></div>
+              
+              
+              <a class="engine_blueprint_hero__panel-link" href="https://www.equinetmedia.com/b2b-website-design"><span class="engine_blueprint_hero__panel-link-label">Explore website design</span><span class="engine_blueprint_hero__panel-link-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" role="presentation"><path d="M5 12h14"/> <path d="m12 5 7 7-7 7"/></svg></span></a>
+              
+            </div>
+            
+
+            
+            
             <div class="engine_blueprint_hero__panel" id="ebh-module_17-behind-1" role="region" aria-labelledby="ebh-module_17-behind-1-title">
               <p class="engine_blueprint_hero__kicker">Behind the Engine</p>
-              <h3 class="engine_blueprint_hero__panel-title" id="ebh-module_17-behind-1-title">Start with the Walkthrough</h3>
-              <p class="engine_blueprint_hero__panel-lead">45 minutes, then a written report</p>
-              <div class="engine_blueprint_hero__rich"><p>A 45-minute call for the CEO, Commercial Director or Marketing Lead (one person is enough). It covers your business and all five Engine steps, and nothing is quoted on the call. A written report follows within one business day, marking each step and its parts as in place, partial or absent.</p></div>
+              <h3 class="engine_blueprint_hero__panel-title" id="ebh-module_17-behind-1-title">Walkthrough</h3>
+              <p class="engine_blueprint_hero__panel-lead">Free, 45 minutes, then a written report</p>
+              <div class="engine_blueprint_hero__rich"><p>A free 45-minute call with Jeremy Knight for a CEO, Commercial Director or Marketing Lead (one person is enough). It covers your business and all five steps, and nothing is quoted. A written report follows within one business day, marking each step as in place, partial or absent.</p></div>
               
               
               <a class="engine_blueprint_hero__panel-link" href="https://www.equinetmedia.com/book-an-engine-walkthrough"><span class="engine_blueprint_hero__panel-link-label">Book an Engine Walkthrough</span><span class="engine_blueprint_hero__panel-link-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" role="presentation"><path d="M5 12h14"/> <path d="m12 5 7 7-7 7"/></svg></span></a>
@@ -2135,27 +2233,57 @@
             
             <div class="engine_blueprint_hero__panel" id="ebh-module_17-behind-2" role="region" aria-labelledby="ebh-module_17-behind-2-title">
               <p class="engine_blueprint_hero__kicker">Behind the Engine</p>
-              <h3 class="engine_blueprint_hero__panel-title" id="ebh-module_17-behind-2-title">The story behind it</h3>
-              <p class="engine_blueprint_hero__panel-lead">HubSpot partner since 2011; 100+ leadership workshops</p>
-              <div class="engine_blueprint_hero__rich"><p>Equinet has been a HubSpot Solutions Partner since 2011 and has worked with contract manufacturers since 2013. The Engine's first two steps come from 15 years of positioning work with leadership teams, and Equinet has run 100+ leadership workshops. The Engine launched in October 2026.</p></div>
+              <h3 class="engine_blueprint_hero__panel-title" id="ebh-module_17-behind-2-title">Pricing</h3>
+              <p class="engine_blueprint_hero__panel-lead">Published prices, excluding VAT</p>
+              <div class="engine_blueprint_hero__rich"><ul><li>Commercial Diagnostic: £3,500</li><li>The full Engine, first sector (Steps 2 to 5): £75,000</li><li>Each additional sector: £10,000</li><li>Running: £5,000 a month managed, or £2,500 supported</li></ul><p>HubSpot licences, media spend, third-party data and ERP integration are paid separately.</p></div>
+              
+              
+              <a class="engine_blueprint_hero__panel-link" href="https://www.equinetmedia.com/pricing"><span class="engine_blueprint_hero__panel-link-label">See pricing</span><span class="engine_blueprint_hero__panel-link-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" role="presentation"><path d="M5 12h14"/> <path d="m12 5 7 7-7 7"/></svg></span></a>
               
             </div>
             
             
             <div class="engine_blueprint_hero__panel" id="ebh-module_17-behind-3" role="region" aria-labelledby="ebh-module_17-behind-3-title">
               <p class="engine_blueprint_hero__kicker">Behind the Engine</p>
-              <h3 class="engine_blueprint_hero__panel-title" id="ebh-module_17-behind-3-title">The Engine Team</h3>
-              <p class="engine_blueprint_hero__panel-lead">Eight specialists, each mapped to a part of the Engine</p>
-              <div class="engine_blueprint_hero__rich"><ul><li>Jeremy Knight, Architect (the Engine)</li><li>Eric Swain, Diagnostic and Positioning</li><li>Lucy James, Integrator (orchestration)</li><li>Amandine Delbergue, Calibrator (connected data loop)</li><li>Katie Hughes, Custodian (knowledge base)</li><li>Megan Clack, Editor (content system)</li><li>Paul vd Merwe, Interpreter (visual language)</li><li>Ben Luckman, Technician (infrastructure)</li></ul></div>
+              <h3 class="engine_blueprint_hero__panel-title" id="ebh-module_17-behind-3-title">Our story</h3>
+              <p class="engine_blueprint_hero__panel-lead">HubSpot partner since 2011; 100+ leadership workshops</p>
+              <div class="engine_blueprint_hero__rich"><p>A HubSpot partner since 2011, now Platinum, and working with contract manufacturers since 2013. 100+ leadership workshops shaped Steps 1 and 2. Work on the Engine began in 2023, and it launched in October 2026.</p></div>
+              
+              
+              <a class="engine_blueprint_hero__panel-link" href="https://www.equinetmedia.com/about-us"><span class="engine_blueprint_hero__panel-link-label">About Equinet</span><span class="engine_blueprint_hero__panel-link-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" role="presentation"><path d="M5 12h14"/> <path d="m12 5 7 7-7 7"/></svg></span></a>
               
             </div>
             
             
             <div class="engine_blueprint_hero__panel" id="ebh-module_17-behind-4" role="region" aria-labelledby="ebh-module_17-behind-4-title">
               <p class="engine_blueprint_hero__kicker">Behind the Engine</p>
-              <h3 class="engine_blueprint_hero__panel-title" id="ebh-module_17-behind-4-title">Proof: JJS Manufacturing</h3>
+              <h3 class="engine_blueprint_hero__panel-title" id="ebh-module_17-behind-4-title">The team</h3>
+              <p class="engine_blueprint_hero__panel-lead">Eight specialists, each mapped to a part of the Engine</p>
+              <div class="engine_blueprint_hero__rich"><ul><li>Jeremy Knight, Architect (the Engine)</li><li>Eric Swain, Diagnostic and Positioning</li><li>Lucy James, Integrator (orchestration)</li><li>Amandine Delbergue, Calibrator (connected data loop)</li><li>Katie Hughes, Custodian (knowledge base)</li><li>Megan Clack, Editor (content system)</li><li>Paul vd Merwe, Interpreter (visual language)</li><li>Ben Luckman, Technician (infrastructure)</li></ul></div>
+              
+            </div>
+            
+            
+            <div class="engine_blueprint_hero__panel" id="ebh-module_17-behind-5" role="region" aria-labelledby="ebh-module_17-behind-5-title">
+              <p class="engine_blueprint_hero__kicker">Behind the Engine</p>
+              <h3 class="engine_blueprint_hero__panel-title" id="ebh-module_17-behind-5-title">JJS case study</h3>
               <p class="engine_blueprint_hero__panel-lead">15–25 new business opportunities a month</p>
               <div class="engine_blueprint_hero__rich"><p>In 2013 Equinet built a HubSpot-based system to give JJS Manufacturing a steady flow of qualified enquiries, cited as 15–25 new business opportunities a month. Turnover doubled over the next eight years, ESCATEC acquired the business in 2021, and Equinet still works with the team.</p></div>
+              
+              
+              <a class="engine_blueprint_hero__panel-link" href="https://www.equinetmedia.com/jjs-manufacturing"><span class="engine_blueprint_hero__panel-link-label">Read the case study</span><span class="engine_blueprint_hero__panel-link-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" role="presentation"><path d="M5 12h14"/> <path d="m12 5 7 7-7 7"/></svg></span></a>
+              
+            </div>
+            
+            
+            <div class="engine_blueprint_hero__panel" id="ebh-module_17-behind-6" role="region" aria-labelledby="ebh-module_17-behind-6-title">
+              <p class="engine_blueprint_hero__kicker">Behind the Engine</p>
+              <h3 class="engine_blueprint_hero__panel-title" id="ebh-module_17-behind-6-title">Resources</h3>
+              <p class="engine_blueprint_hero__panel-lead">Papers, guides and case studies</p>
+              <div class="engine_blueprint_hero__rich"><p>Papers, guides and case studies behind the Engine. Start with <em>Beyond the Shop Floor</em>, on why buyers cannot tell contract manufacturers apart, then <em>Mind the Trap</em> on commoditisation and <em>Hidden Expertise</em> on disconnected commercial data.</p></div>
+              
+              
+              <a class="engine_blueprint_hero__panel-link" href="https://www.equinetmedia.com/resources"><span class="engine_blueprint_hero__panel-link-label">Browse resources</span><span class="engine_blueprint_hero__panel-link-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" role="presentation"><path d="M5 12h14"/> <path d="m12 5 7 7-7 7"/></svg></span></a>
               
             </div>
             

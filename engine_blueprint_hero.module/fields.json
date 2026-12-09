@@ -158,6 +158,22 @@
           [
             "compass",
             "Compass"
+          ],
+          [
+            "blocks",
+            "Blocks"
+          ],
+          [
+            "app-window",
+            "App window"
+          ],
+          [
+            "receipt-pound-sterling",
+            "Receipt pound sterling"
+          ],
+          [
+            "book-open",
+            "Book open"
           ]
         ],
         "default": "trending-up",
@@ -332,7 +348,7 @@
     "default": [
       {
         "steps_name": "Commercial Diagnostic",
-        "steps_tagline": "What limits your growth",
+        "steps_tagline": "A shared view of what limits growth",
         "steps_icon": "diagnostic",
         "steps_chips": [
           {
@@ -342,7 +358,7 @@
             "steps_chips_label": "Written findings"
           }
         ],
-        "steps_detail": "<p>A 90-minute workshop for leadership teams who need a clearer view of what limits growth. A short survey comes first, and a concise written summary of findings and the most sensible next step follows.</p>",
+        "steps_detail": "<p>A 90-minute workshop that gives leadership one shared view of where the commercial system limits growth. A short survey comes first; a written summary of findings and the most sensible next step follows. £3,500 + VAT, credited if you go on to build the Engine.</p>",
         "steps_link_text": "Explore the Commercial Diagnostic",
         "steps_link": {
           "url": {
@@ -360,13 +376,13 @@
         "steps_icon": "positioning",
         "steps_chips": [
           {
-            "steps_chips_label": "Value proposition"
+            "steps_chips_label": "Value case"
           },
           {
             "steps_chips_label": "Proof points"
           }
         ],
-        "steps_detail": "<p>Five or six facilitated sessions document why customers choose you, who you are for, and your technical and regulatory boundaries. The output is the positioning the Step 3 knowledge base is built from.</p>",
+        "steps_detail": "<p>Facilitated sessions in four parts (where you stand, who you are for, why you are chosen, how it gets used) turn your expertise into a documented value case, narrative and proof points. Step 3 is built on them.</p>",
         "steps_link_text": "Explore Commercial Positioning",
         "steps_link": {
           "url": {
@@ -380,7 +396,7 @@
       },
       {
         "steps_name": "Commercial Systems",
-        "steps_tagline": "True to how you win business",
+        "steps_tagline": "Everything you say from one source",
         "steps_icon": "systems",
         "steps_chips": [
           {
@@ -393,7 +409,7 @@
             "steps_chips_label": "Orchestration"
           }
         ],
-        "steps_detail": "<p>A governed knowledge base of verified positioning, a content system for each buyer persona and sector, and an orchestration layer linking them, with every output governed before release.</p>",
+        "steps_detail": "<p>A governed knowledge base in HubSpot’s context layer, a content system for every buyer persona and sector, and an orchestration layer linking them. Every output passes three layers of governance before release.</p>",
         "steps_link_text": "Explore Commercial Systems",
         "steps_link": {
           "url": {
@@ -407,7 +423,7 @@
       },
       {
         "steps_name": "Commercial Data",
-        "steps_tagline": "One source of qualified data",
+        "steps_tagline": "One commercial record you can trust",
         "steps_icon": "data",
         "steps_chips": [
           {
@@ -417,7 +433,7 @@
             "steps_chips_label": "Buying signals"
           }
         ],
-        "steps_detail": "<p>An audited, standardised CRM; your market mapped into a named list of accounts worth pursuing now, each enriched; and buying signals tracked, scored and segmented in HubSpot.</p>",
+        "steps_detail": "<p>One audited view of market, accounts and pipeline in HubSpot: a clean CRM under Data Governance, your market mapped to a named account list, and sector buying signals scored. A one-way ERP feed is scoped separately.</p>",
         "steps_link_text": "Explore Commercial Data",
         "steps_link": {
           "url": {
@@ -444,7 +460,7 @@
             "steps_chips_label": "AEO"
           }
         ],
-        "steps_detail": "<p>Account-based marketing, advertising and answer engine optimisation keep you known when your market is not buying and in front of the right accounts when it is.</p>",
+        "steps_detail": "<p>Account-based marketing works the Step 4 named accounts, paid reach carries Step 3 content to Step 4 audiences, and answer engine optimisation has AI tools describe you from verified facts. All three report to one HubSpot record.</p>",
         "steps_link_text": "Explore Market Amplification",
         "steps_link": {
           "url": {
@@ -599,6 +615,22 @@
           [
             "compass",
             "Compass"
+          ],
+          [
+            "blocks",
+            "Blocks"
+          ],
+          [
+            "app-window",
+            "App window"
+          ],
+          [
+            "receipt-pound-sterling",
+            "Receipt pound sterling"
+          ],
+          [
+            "book-open",
+            "Book open"
           ]
         ],
         "default": "scale",
@@ -624,6 +656,205 @@
     ]
   },
   {
+    "name": "platform_label",
+    "label": "Around the Engine label",
+    "type": "text",
+    "default": "Around the Engine",
+    "help_text": "Kicker on the detail panels of the cards under the Engine heading."
+  },
+  {
+    "name": "platform_items",
+    "label": "Around the Engine cards",
+    "type": "group",
+    "occurrence": {
+      "min": 0,
+      "max": 3,
+      "sorting_label_field": null,
+      "default": 2
+    },
+    "help_text": "Compact cards beside the Engine heading: the platform it runs on and work built alongside it. Each opens a detail panel.",
+    "children": [
+      {
+        "name": "platform_items_name",
+        "label": "Name",
+        "type": "text",
+        "default": "",
+        "help_text": "Two or three words."
+      },
+      {
+        "name": "platform_items_description",
+        "label": "One-line description",
+        "type": "text",
+        "default": "",
+        "help_text": "Lead line of the detail panel."
+      },
+      {
+        "name": "platform_items_icon",
+        "label": "Icon",
+        "type": "choice",
+        "display": "select",
+        "choices": [
+          [
+            "trending-up",
+            "Trending up"
+          ],
+          [
+            "circle-alert",
+            "Circle alert"
+          ],
+          [
+            "factory",
+            "Factory"
+          ],
+          [
+            "signpost",
+            "Signpost"
+          ],
+          [
+            "history",
+            "History"
+          ],
+          [
+            "users",
+            "Users"
+          ],
+          [
+            "award",
+            "Award"
+          ],
+          [
+            "scale",
+            "Scale"
+          ],
+          [
+            "chart-line",
+            "Chart line"
+          ],
+          [
+            "library-big",
+            "Library big"
+          ],
+          [
+            "target",
+            "Target"
+          ],
+          [
+            "database",
+            "Database"
+          ],
+          [
+            "megaphone",
+            "Megaphone"
+          ],
+          [
+            "layers",
+            "Layers"
+          ],
+          [
+            "cog",
+            "Cog"
+          ],
+          [
+            "shield-check",
+            "Shield check"
+          ],
+          [
+            "lightbulb",
+            "Lightbulb"
+          ],
+          [
+            "compass",
+            "Compass"
+          ],
+          [
+            "blocks",
+            "Blocks"
+          ],
+          [
+            "app-window",
+            "App window"
+          ],
+          [
+            "receipt-pound-sterling",
+            "Receipt pound sterling"
+          ],
+          [
+            "book-open",
+            "Book open"
+          ]
+        ],
+        "default": "blocks",
+        "help_text": "Lucide icon from the Equinet design system, drawn inline (not an icon font)."
+      },
+      {
+        "name": "platform_items_detail",
+        "label": "Detail panel text",
+        "type": "richtext",
+        "default": "",
+        "help_text": "Opens in the detail panel when the card is selected."
+      },
+      {
+        "name": "platform_items_link_text",
+        "label": "Link text",
+        "type": "text",
+        "default": "",
+        "help_text": "Leave empty to hide the link."
+      },
+      {
+        "name": "platform_items_link",
+        "label": "Link",
+        "type": "link",
+        "default": {
+          "url": {
+            "content_id": null,
+            "type": "EXTERNAL",
+            "href": ""
+          },
+          "open_in_new_tab": false,
+          "no_follow": false
+        },
+        "supported_types": [
+          "EXTERNAL",
+          "CONTENT"
+        ]
+      }
+    ],
+    "default": [
+      {
+        "platform_items_name": "Built on HubSpot",
+        "platform_items_description": "The operational core the Engine runs on",
+        "platform_items_icon": "blocks",
+        "platform_items_detail": "<p>HubSpot holds the Engine as one record shared by marketing, sales and account management. Positioning feeds Context Home, Data Hub carries Commercial Data and Marketing Hub carries Market Amplification. Every agent sits under knowledge, data or deployment governance. Licences are paid to HubSpot; Equinet’s fees cover set-up and running.</p>",
+        "platform_items_link_text": "See how HubSpot runs the Engine",
+        "platform_items_link": {
+          "url": {
+            "content_id": null,
+            "type": "EXTERNAL",
+            "href": "https://www.equinetmedia.com/equinet-hubspot-partner"
+          },
+          "open_in_new_tab": false,
+          "no_follow": false
+        }
+      },
+      {
+        "platform_items_name": "Websites",
+        "platform_items_description": "A connected HubSpot CMS site, built in parallel",
+        "platform_items_icon": "app-window",
+        "platform_items_detail": "<p>A HubSpot CMS website that reads from the same record as the Engine. It inherits your Step 2 positioning, sends form submissions straight into the sales process and feeds performance back into Commercial Data. It runs in parallel with the Engine, as a separate project.</p>",
+        "platform_items_link_text": "Explore website design",
+        "platform_items_link": {
+          "url": {
+            "content_id": null,
+            "type": "EXTERNAL",
+            "href": "https://www.equinetmedia.com/b2b-website-design"
+          },
+          "open_in_new_tab": false,
+          "no_follow": false
+        }
+      }
+    ]
+  },
+  {
     "name": "behind_label",
     "label": "Supporting group label",
     "type": "text",
@@ -636,11 +867,11 @@
     "type": "group",
     "occurrence": {
       "min": 0,
-      "max": 6,
+      "max": 8,
       "sorting_label_field": null,
-      "default": 4
+      "default": 6
     },
-    "help_text": "Where to start, the story, the team and proof. Each opens its own detail panel.",
+    "help_text": "Where to start, pricing, the story, the team, proof and resources. Two columns on desktop: keep names to two or three words. Each opens its own detail panel.",
     "children": [
       {
         "name": "behind_items_name",
@@ -733,6 +964,22 @@
           [
             "compass",
             "Compass"
+          ],
+          [
+            "blocks",
+            "Blocks"
+          ],
+          [
+            "app-window",
+            "App window"
+          ],
+          [
+            "receipt-pound-sterling",
+            "Receipt pound sterling"
+          ],
+          [
+            "book-open",
+            "Book open"
           ]
         ],
         "default": "signpost",
@@ -773,10 +1020,10 @@
     ],
     "default": [
       {
-        "behind_items_name": "Start with the Walkthrough",
-        "behind_items_description": "45 minutes, then a written report",
+        "behind_items_name": "Walkthrough",
+        "behind_items_description": "Free, 45 minutes, then a written report",
         "behind_items_icon": "signpost",
-        "behind_items_detail": "<p>A 45-minute call for the CEO, Commercial Director or Marketing Lead (one person is enough). It covers your business and all five Engine steps, and nothing is quoted on the call. A written report follows within one business day, marking each step and its parts as in place, partial or absent.</p>",
+        "behind_items_detail": "<p>A free 45-minute call with Jeremy Knight for a CEO, Commercial Director or Marketing Lead (one person is enough). It covers your business and all five steps, and nothing is quoted. A written report follows within one business day, marking each step as in place, partial or absent.</p>",
         "behind_items_link_text": "Book an Engine Walkthrough",
         "behind_items_link": {
           "url": {
@@ -789,23 +1036,39 @@
         }
       },
       {
-        "behind_items_name": "The story behind it",
-        "behind_items_description": "HubSpot partner since 2011; 100+ leadership workshops",
-        "behind_items_icon": "history",
-        "behind_items_detail": "<p>Equinet has been a HubSpot Solutions Partner since 2011 and has worked with contract manufacturers since 2013. The Engine's first two steps come from 15 years of positioning work with leadership teams, and Equinet has run 100+ leadership workshops. The Engine launched in October 2026.</p>",
-        "behind_items_link_text": "",
+        "behind_items_name": "Pricing",
+        "behind_items_description": "Published prices, excluding VAT",
+        "behind_items_icon": "receipt-pound-sterling",
+        "behind_items_detail": "<ul><li>Commercial Diagnostic: £3,500</li><li>The full Engine, first sector (Steps 2 to 5): £75,000</li><li>Each additional sector: £10,000</li><li>Running: £5,000 a month managed, or £2,500 supported</li></ul><p>HubSpot licences, media spend, third-party data and ERP integration are paid separately.</p>",
+        "behind_items_link_text": "See pricing",
         "behind_items_link": {
           "url": {
             "content_id": null,
             "type": "EXTERNAL",
-            "href": ""
+            "href": "https://www.equinetmedia.com/pricing"
           },
           "open_in_new_tab": false,
           "no_follow": false
         }
       },
       {
-        "behind_items_name": "The Engine Team",
+        "behind_items_name": "Our story",
+        "behind_items_description": "HubSpot partner since 2011; 100+ leadership workshops",
+        "behind_items_icon": "history",
+        "behind_items_detail": "<p>A HubSpot partner since 2011, now Platinum, and working with contract manufacturers since 2013. 100+ leadership workshops shaped Steps 1 and 2. Work on the Engine began in 2023, and it launched in October 2026.</p>",
+        "behind_items_link_text": "About Equinet",
+        "behind_items_link": {
+          "url": {
+            "content_id": null,
+            "type": "EXTERNAL",
+            "href": "https://www.equinetmedia.com/about-us"
+          },
+          "open_in_new_tab": false,
+          "no_follow": false
+        }
+      },
+      {
+        "behind_items_name": "The team",
         "behind_items_description": "Eight specialists, each mapped to a part of the Engine",
         "behind_items_icon": "users",
         "behind_items_detail": "<ul><li>Jeremy Knight, Architect (the Engine)</li><li>Eric Swain, Diagnostic and Positioning</li><li>Lucy James, Integrator (orchestration)</li><li>Amandine Delbergue, Calibrator (connected data loop)</li><li>Katie Hughes, Custodian (knowledge base)</li><li>Megan Clack, Editor (content system)</li><li>Paul vd Merwe, Interpreter (visual language)</li><li>Ben Luckman, Technician (infrastructure)</li></ul>",
@@ -821,16 +1084,32 @@
         }
       },
       {
-        "behind_items_name": "Proof: JJS Manufacturing",
+        "behind_items_name": "JJS case study",
         "behind_items_description": "15–25 new business opportunities a month",
         "behind_items_icon": "award",
         "behind_items_detail": "<p>In 2013 Equinet built a HubSpot-based system to give JJS Manufacturing a steady flow of qualified enquiries, cited as 15–25 new business opportunities a month. Turnover doubled over the next eight years, ESCATEC acquired the business in 2021, and Equinet still works with the team.</p>",
-        "behind_items_link_text": "",
+        "behind_items_link_text": "Read the case study",
         "behind_items_link": {
           "url": {
             "content_id": null,
             "type": "EXTERNAL",
-            "href": ""
+            "href": "https://www.equinetmedia.com/jjs-manufacturing"
+          },
+          "open_in_new_tab": false,
+          "no_follow": false
+        }
+      },
+      {
+        "behind_items_name": "Resources",
+        "behind_items_description": "Papers, guides and case studies",
+        "behind_items_icon": "book-open",
+        "behind_items_detail": "<p>Papers, guides and case studies behind the Engine. Start with <em>Beyond the Shop Floor</em>, on why buyers cannot tell contract manufacturers apart, then <em>Mind the Trap</em> on commoditisation and <em>Hidden Expertise</em> on disconnected commercial data.</p>",
+        "behind_items_link_text": "Browse resources",
+        "behind_items_link": {
+          "url": {
+            "content_id": null,
+            "type": "EXTERNAL",
+            "href": "https://www.equinetmedia.com/resources"
           },
           "open_in_new_tab": false,
           "no_follow": false

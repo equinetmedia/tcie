@@ -95,6 +95,24 @@
               </li>
               {% endfor %}
             </ol>
+            {% if module.platform_items|length %}
+            {# Around the Engine: sits in the Engine heading row on desktop; after the steps in reading order #}
+            <p class="engine_blueprint_hero__platform-label" aria-hidden="true">{{ module.platform_label }}</p>
+            <ul class="engine_blueprint_hero__platform" role="list" aria-label="{{ module.platform_label }}">
+              {% for b in module.platform_items %}
+              {% set key = uid ~ '-platform-' ~ loop.index %}
+              <li class="engine_blueprint_hero__platform-item">
+                <button type="button" class="engine_blueprint_hero__card engine_blueprint_hero__card--row engine_blueprint_hero__card--pill"
+                  id="{{ key }}-btn" aria-expanded="false" aria-controls="{{ key }}" data-ebh-item>
+                  <span class="engine_blueprint_hero__icon" aria-hidden="true">{{ ebh_icon(b.platform_items_icon) }}</span>
+                  <span class="engine_blueprint_hero__name">{{ b.platform_items_name }}</span>
+                  <span class="engine_blueprint_hero__more" aria-hidden="true"></span>
+                  <span class="engine_blueprint_hero__desc">{{ b.platform_items_description }}</span>
+                </button>
+              </li>
+              {% endfor %}
+            </ul>
+            {% endif %}
           </div>
           {# fan-out from the Engine to each outcome: one shared tab, one arrowhead and node dot per outcome #}
           <span class="engine_blueprint_hero__fan{% if n_out == 1 %} engine_blueprint_hero__fan--single{% endif %}" aria-hidden="true">
@@ -190,6 +208,20 @@
               <button type="button" class="engine_blueprint_hero__pager-btn engine_blueprint_hero__pager-btn--prev" data-ebh-go="-1"><span class="engine_blueprint_hero__pager-icon" aria-hidden="true">{{ ebh_icon('arrow-left') }}</span><span class="engine_blueprint_hero__pager-text"><span class="engine_blueprint_hero__pager-dir">{{ module.pager_prev_label }}</span><span class="engine_blueprint_hero__pager-name"></span></span></button>
               <button type="button" class="engine_blueprint_hero__pager-btn engine_blueprint_hero__pager-btn--next" data-ebh-go="1"><span class="engine_blueprint_hero__pager-text"><span class="engine_blueprint_hero__pager-dir">{{ module.pager_next_label }}</span><span class="engine_blueprint_hero__pager-name"></span></span><span class="engine_blueprint_hero__pager-icon" aria-hidden="true">{{ ebh_icon('arrow-right') }}</span></button>
             </div></template>
+
+            {% for b in module.platform_items %}
+            {% set key = uid ~ '-platform-' ~ loop.index %}
+            <div class="engine_blueprint_hero__panel" id="{{ key }}" role="region" aria-labelledby="{{ key }}-title">
+              <p class="engine_blueprint_hero__kicker">{{ module.platform_label }}</p>
+              <{{ sub }} class="engine_blueprint_hero__panel-title" id="{{ key }}-title">{{ b.platform_items_name }}</{{ sub }}>
+              <p class="engine_blueprint_hero__panel-lead">{{ b.platform_items_description }}</p>
+              <div class="engine_blueprint_hero__rich">{{ b.platform_items_detail }}</div>
+              {% if b.platform_items_link.url.href and b.platform_items_link_text %}
+              {% set ln = b.platform_items_link %}
+              <a class="engine_blueprint_hero__panel-link" href="{{ ln.url.href }}"{% if ln.open_in_new_tab %} target="_blank"{% endif %}{% if ln.open_in_new_tab and ln.no_follow %} rel="noopener nofollow"{% elif ln.open_in_new_tab %} rel="noopener"{% elif ln.no_follow %} rel="nofollow"{% endif %}><span class="engine_blueprint_hero__panel-link-label">{{ b.platform_items_link_text }}</span><span class="engine_blueprint_hero__panel-link-icon" aria-hidden="true">{{ ebh_icon('arrow-right') }}</span></a>
+              {% endif %}
+            </div>
+            {% endfor %}
 
             {% for b in module.behind_items %}
             {% set key = uid ~ '-behind-' ~ loop.index %}
