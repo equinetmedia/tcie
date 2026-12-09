@@ -950,3 +950,16 @@
 /* no orphan words on cards and panels */
 .EBH .EBH__name, .EBH .EBH__panel-title { text-wrap: balance; }
 .EBH .EBH__desc, .EBH .EBH__rich p { text-wrap: pretty; }
+
+/* ---- flow line: the selected card → the detail panel (drawn by module.js; decorative, desktop only) ---- */
+.EBH .EBH__link { display: none; }
+@media (min-width: 1280px) {
+  .EBH .EBH__frame { position: relative; }
+  .EBH .EBH__link { display: block; position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 6; pointer-events: none; overflow: visible; }
+  .EBH .EBH__link-path { fill: none; stroke: T(color-orange--dark); stroke-width: max(2px, 0.17em); stroke-linecap: round; stroke-linejoin: round; }
+  .EBH .EBH__link-dot, .EBH .EBH__link-arrow { fill: T(color-orange--dark); stroke: none; }
+}
+@media (forced-colors: active) {
+  .EBH .EBH__link-path { stroke: CanvasText; }
+  .EBH .EBH__link-dot, .EBH .EBH__link-arrow { fill: CanvasText; }
+}

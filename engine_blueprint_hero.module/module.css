@@ -950,3 +950,16 @@
 /* no orphan words on cards and panels */
 .engine_blueprint_hero .engine_blueprint_hero__name, .engine_blueprint_hero .engine_blueprint_hero__panel-title { text-wrap: balance; }
 .engine_blueprint_hero .engine_blueprint_hero__desc, .engine_blueprint_hero .engine_blueprint_hero__rich p { text-wrap: pretty; }
+
+/* ---- flow line: the selected card → the detail panel (drawn by module.js; decorative, desktop only) ---- */
+.engine_blueprint_hero .engine_blueprint_hero__link { display: none; }
+@media (min-width: 1280px) {
+  .engine_blueprint_hero .engine_blueprint_hero__frame { position: relative; }
+  .engine_blueprint_hero .engine_blueprint_hero__link { display: block; position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 6; pointer-events: none; overflow: visible; }
+  .engine_blueprint_hero .engine_blueprint_hero__link-path { fill: none; stroke: var(--equinet-color-orange--dark, #D04F14); stroke-width: max(2px, 0.17em); stroke-linecap: round; stroke-linejoin: round; }
+  .engine_blueprint_hero .engine_blueprint_hero__link-dot, .engine_blueprint_hero .engine_blueprint_hero__link-arrow { fill: var(--equinet-color-orange--dark, #D04F14); stroke: none; }
+}
+@media (forced-colors: active) {
+  .engine_blueprint_hero .engine_blueprint_hero__link-path { stroke: CanvasText; }
+  .engine_blueprint_hero .engine_blueprint_hero__link-dot, .engine_blueprint_hero .engine_blueprint_hero__link-arrow { fill: CanvasText; }
+}
