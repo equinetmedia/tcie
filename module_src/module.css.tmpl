@@ -30,6 +30,7 @@
 /* ---- theme resets: the portal theme styles p, headings, lists and buttons globally ---- */
 .EBH p, .EBH h1, .EBH h2, .EBH h3, .EBH h4, .EBH h5, .EBH h6 { margin: 0; text-transform: none; }
 @property --L-lead { syntax: '<length>'; inherits: true; initial-value: 0px; }   /* leading icon / badge box, resolved at the card */
+@property --L-rg { syntax: '<length>'; inherits: true; initial-value: 12px; }   /* card title-to-description gap; the hairline sits in its middle */
 @property --L-name { syntax: '<length>'; inherits: true; initial-value: 0px; }   /* card name font size, resolved at the card */
 @property --L-bw   { syntax: '<length>'; inherits: true; initial-value: 0px; }   /* badge stroke, resolved at the card */
 
@@ -129,7 +130,7 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-areas: "icon name more" ". desc desc";
   column-gap: 12px;                                 /* --equinet-space-xs */
-  row-gap: 4px;
+  --L-rg: 12px; row-gap: var(--L-rg);   /* room for the hairline: 6 / 1 / 6 */
   align-items: center;
   width: 100%;
   padding: 20px;                                    /* phone card padding (visual-language.md) */
@@ -191,14 +192,14 @@
   align-self: start;
   width: 18px; height: 8px;
   margin-top: 10px;                                 /* (28 icon - 8 dots) / 2: dots centre on the icon */
-  color: T(color-muted);
+  color: T(color-charade-300);                      /* pale until the card is hovered or selected */
   background: radial-gradient(circle, currentColor 0 2px, transparent 2.4px) 0 50% / 6px 100% repeat-x;
   transition: color T(motion-duration--ui) T(motion-ease--ui);
 }
-.EBH .EBH__card:hover .EBH__more, .EBH .EBH__card[aria-expanded="true"] .EBH__more { color: T(color-orange--dark); }
 
 /* step tile: the step's icon on a soft rounded tile (fills orange when the signal path reaches it); the number is a caption beside it */
 .EBH .EBH__card--step .EBH__more { margin-top: 16px; }   /* (40 mark - 8 dots) / 2 */
+@media (max-width: 1279px) { .EBH .EBH__card--step .EBH__stepno { margin-bottom: -8px; } }   /* caption hugs its title (4px); the 12px gap is for the hairline */
 .EBH .EBH__badge { grid-area: badge; display: block; width: 40px; height: 40px; }
 .EBH .EBH__badge svg { display: block; width: 100%; height: 100%; }
 .EBH .EBH__mark-tile  { fill: T(color-night-default); transition: fill T(motion-duration--ui) T(motion-ease--ui) var(--L-d, 0ms); }   /* the mark's tile */
@@ -476,7 +477,7 @@
   .EBH__side { display: flex; flex-direction: column; gap: 1.5em; min-width: 0; contain: size; }  /* height = the board's */
 
   /* cards at 1:1 desktop type */
-  .EBH .EBH__card { height: 100%; padding: 1.5em; column-gap: 0.75em; row-gap: 0.5em; grid-template-areas: "icon name more" "desc desc desc"; }
+  .EBH .EBH__card { height: 100%; padding: 1.5em; column-gap: 0.75em; --L-rg: 0.75em; row-gap: var(--L-rg); grid-template-areas: "icon name more" "desc desc desc"; }
   .EBH .EBH__card, .EBH .EBH__outcome { --L-lead: 2.25em; --L-name: clamp(18px, 1.25em, 24px); }  /* leading icon 36; name h6 18 → card-heading 24 */
   .EBH .EBH__card--step { --L-lead: max(32px, 2.5em); }   /* service mark 40 at 1:1 */
   .EBH .EBH__icon { width: var(--L-lead); height: var(--L-lead); }                       /* 36 */
@@ -843,43 +844,50 @@
   .EBH .EBH__card[aria-expanded="true"] { outline: 3px solid Highlight; }
 }
 
-/* ---- step card, hover / keyboard focus / active step: the card goes night, the mark glows orange, the title turns orange ----
-   (reference: dark card, orange tile with glow, orange title, a hairline, white description). Layout never changes. */
-.EBH .EBH__card--step .EBH__name,
-.EBH .EBH__card--step .EBH__desc,
-.EBH .EBH__card--step .EBH__stepno,
-.EBH .EBH__card--step .EBH__badge { transition: color T(motion-duration--ui) T(motion-ease--ui), filter T(motion-duration--ui) T(motion-ease--ui); }
-.EBH .EBH__card--step .EBH__desc { position: relative; }
-.EBH .EBH__card--step .EBH__desc::before {
-  content: ""; position: absolute; left: 0; right: 0; top: -0.25em; height: 1px;   /* centred in the gap under the title */
-  background: T(color-night-600); opacity: 0; transition: opacity T(motion-duration--ui) T(motion-ease--ui);
+/* ---- every selectable card, one state model ------------------------------------------------------------
+   default: light card, dark title, a light hairline under the title, pale dots.
+   hover / keyboard focus / selected: the same card goes night, icon or mark glows orange, title orange, hairline darkens,
+   description white. Only colours change, so nothing shifts. The selected card also keeps its orange ring. */
+.EBH .EBH__card .EBH__name,
+.EBH .EBH__card .EBH__desc,
+.EBH .EBH__card .EBH__stepno,
+.EBH .EBH__card .EBH__icon,
+.EBH .EBH__card .EBH__badge { transition: color T(motion-duration--ui) T(motion-ease--ui), filter T(motion-duration--ui) T(motion-ease--ui); }
+.EBH .EBH__card .EBH__desc { position: relative; }
+.EBH .EBH__card .EBH__desc::before {
+  content: ""; position: absolute; left: 0; right: 0; top: calc(var(--L-rg) / -2 - 0.5px); height: 1px;   /* centred in the gap under the title */
+  background: T(color-border); transition: background-color T(motion-duration--ui) T(motion-ease--ui);
 }
+.EBH .EBH__card--focus .EBH__desc::before { background: color-mix(in srgb, T(color-orange--dark) 35%, transparent); }   /* the problem box's own tint */
 @media (hover: hover) and (pointer: fine) {
-  .EBH .EBH__card--step:hover { background: T(color-night-default); border-color: T(color-night-default); }
-  .EBH .EBH__card--step:hover .EBH__name { color: T(color-orange--light); }                /* 6.1:1 on night */
-  .EBH .EBH__card--step:hover .EBH__desc { color: T(color-surface); }                      /* 15.9:1 */
-  .EBH .EBH__card--step:hover .EBH__desc::before { opacity: 1; }
-  .EBH .EBH__card--step:hover .EBH__stepno { color: T(color-night-500); }                  /* 6.0:1 */
-  .EBH .EBH__card--step:hover .EBH__more { color: T(color-orange--light); }
-  .EBH .EBH__card--step:hover .EBH__mark-tile { fill: T(color-orange--light); }
-  .EBH .EBH__card--step:hover .EBH__badge { filter: drop-shadow(0 0 0.75em color-mix(in srgb, T(color-orange--light) 55%, transparent)); }
+  .EBH .EBH__card:hover { background: T(color-night-default); border-color: T(color-night-default); }
+  .EBH .EBH__card:hover .EBH__name { color: T(color-orange--light); }
+  .EBH .EBH__card:hover .EBH__desc { color: T(color-surface); }
+  .EBH .EBH__card:hover .EBH__desc::before { background: T(color-night-600); }
+  .EBH .EBH__card:hover .EBH__stepno { color: T(color-night-500); }
+  .EBH .EBH__card:hover .EBH__more { color: T(color-orange--light); }
+  .EBH .EBH__card:hover .EBH__icon { color: T(color-orange--light); filter: drop-shadow(0 0 0.5em color-mix(in srgb, T(color-orange--light) 55%, transparent)); }
+  .EBH .EBH__card:hover .EBH__mark-tile { fill: T(color-orange--light); }
+  .EBH .EBH__card:hover .EBH__badge { filter: drop-shadow(0 0 0.75em color-mix(in srgb, T(color-orange--light) 55%, transparent)); }
 }
-.EBH .EBH__card--step:focus-visible { background: T(color-night-default); border-color: T(color-night-default); }
-.EBH .EBH__card--step[aria-expanded="true"] { background: T(color-night-default); }   /* the active step: same night card, orange ring kept */
-.EBH .EBH__card--step[aria-expanded="true"] .EBH__name,
-.EBH .EBH__card--step:focus-visible .EBH__name,
-.EBH .EBH__card--step[aria-expanded="true"] .EBH__more { color: T(color-orange--light); }
-.EBH .EBH__card--step:focus-visible .EBH__more { color: T(color-orange--light); }
-.EBH .EBH__card--step[aria-expanded="true"] .EBH__desc { color: T(color-surface); }
-.EBH .EBH__card--step:focus-visible .EBH__desc { color: T(color-surface); }
-.EBH .EBH__card--step[aria-expanded="true"] .EBH__desc::before { opacity: 1; }
-.EBH .EBH__card--step:focus-visible .EBH__desc::before { opacity: 1; }
-.EBH .EBH__card--step[aria-expanded="true"] .EBH__stepno { color: T(color-night-500); }
-.EBH .EBH__card--step:focus-visible .EBH__stepno { color: T(color-night-500); }
-.EBH .EBH__card--step[aria-expanded="true"] .EBH__mark-tile { fill: T(color-orange--light); }
-.EBH .EBH__card--step:focus-visible .EBH__mark-tile { fill: T(color-orange--light); }
-.EBH .EBH__card--step[aria-expanded="true"] .EBH__badge { filter: drop-shadow(0 0 0.75em color-mix(in srgb, T(color-orange--light) 55%, transparent)); }
-.EBH .EBH__card--step:focus-visible .EBH__badge { filter: drop-shadow(0 0 0.75em color-mix(in srgb, T(color-orange--light) 55%, transparent)); }
+.EBH .EBH__card:focus-visible,
+.EBH .EBH__card[aria-expanded="true"] { background: T(color-night-default); border-color: T(color-night-default); }
+.EBH .EBH__card:focus-visible .EBH__name,
+.EBH .EBH__card[aria-expanded="true"] .EBH__name { color: T(color-orange--light); }
+.EBH .EBH__card:focus-visible .EBH__desc,
+.EBH .EBH__card[aria-expanded="true"] .EBH__desc { color: T(color-surface); }
+.EBH .EBH__card:focus-visible .EBH__desc::before,
+.EBH .EBH__card[aria-expanded="true"] .EBH__desc::before { background: T(color-night-600); }
+.EBH .EBH__card:focus-visible .EBH__stepno,
+.EBH .EBH__card[aria-expanded="true"] .EBH__stepno { color: T(color-night-500); }
+.EBH .EBH__card:focus-visible .EBH__more,
+.EBH .EBH__card[aria-expanded="true"] .EBH__more { color: T(color-orange--light); }
+.EBH .EBH__card:focus-visible .EBH__icon,
+.EBH .EBH__card[aria-expanded="true"] .EBH__icon { color: T(color-orange--light); filter: drop-shadow(0 0 0.5em color-mix(in srgb, T(color-orange--light) 55%, transparent)); }
+.EBH .EBH__card:focus-visible .EBH__mark-tile,
+.EBH .EBH__card[aria-expanded="true"] .EBH__mark-tile { fill: T(color-orange--light); }
+.EBH .EBH__card:focus-visible .EBH__badge,
+.EBH .EBH__card[aria-expanded="true"] .EBH__badge { filter: drop-shadow(0 0 0.75em color-mix(in srgb, T(color-orange--light) 55%, transparent)); }
 
 /* no orphan words on cards and panels */
 .EBH .EBH__name, .EBH .EBH__panel-title { text-wrap: balance; }
