@@ -696,15 +696,15 @@
 
 /* ---- detail panel: progress bar + previous / next ---- */
 /* panel head: the item's mark or icon on an orange tile (it echoes the selected card), kicker above the title */
-.engine_blueprint_hero .engine_blueprint_hero__panel-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 14px; }
+.engine_blueprint_hero .engine_blueprint_hero__panel-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 16px; }
 .engine_blueprint_hero .engine_blueprint_hero__panel-tile {
   display: grid; place-items: center; width: 44px; height: 44px; border-radius: 5px;   /* 11% radius, as the service marks */
-  background: var(--equinet-color-orange--dark, #D04F14); color: var(--equinet-color-surface, #FFFFFF);
+  background: var(--equinet-color-black, #000000); color: var(--equinet-color-surface, #FFFFFF);
 }
 .engine_blueprint_hero .engine_blueprint_hero__panel-tile svg { width: 55%; height: 55%; }
 .engine_blueprint_hero .engine_blueprint_hero__panel-tile--mark { background: none; }
 .engine_blueprint_hero .engine_blueprint_hero__panel-tile--mark svg { width: 100%; height: 100%; }
-.engine_blueprint_hero .engine_blueprint_hero__panel-tile--mark .engine_blueprint_hero__mark-tile { fill: var(--equinet-color-orange--dark, #D04F14); }
+.engine_blueprint_hero .engine_blueprint_hero__panel-tile--mark .engine_blueprint_hero__mark-tile { fill: var(--equinet-color-black, #000000); }
 .engine_blueprint_hero .engine_blueprint_hero__panel-heading { min-width: 0; }
 .engine_blueprint_hero .engine_blueprint_hero__panel-heading .engine_blueprint_hero__kicker { font-size: 12px; line-height: 1.33; color: var(--equinet-color-body, #3B3F51); }
 .engine_blueprint_hero .engine_blueprint_hero__panel-heading .engine_blueprint_hero__panel-title { margin-top: 2px; }
@@ -714,8 +714,8 @@
 .engine_blueprint_hero .engine_blueprint_hero__pnode { flex: 0 0 auto; width: var(--engine_blueprint_hero-node); height: var(--engine_blueprint_hero-node); border-radius: 11%; }
 .engine_blueprint_hero .engine_blueprint_hero__pnode svg { display: block; width: 100%; height: 100%; }
 .engine_blueprint_hero .engine_blueprint_hero__pnode .engine_blueprint_hero__mark-tile { fill: var(--equinet-color-black, #000000); transition: fill var(--equinet-motion-duration--ui, 200ms) var(--equinet-motion-ease--ui, ease) var(--engine_blueprint_hero-d, 0ms); }   /* not reached yet */
-.engine_blueprint_hero .engine_blueprint_hero__pnode.is-reached .engine_blueprint_hero__mark-tile { fill: var(--equinet-color-orange--dark, #D04F14); }
-.engine_blueprint_hero .engine_blueprint_hero__pnode.is-current .engine_blueprint_hero__mark-tile { fill: var(--equinet-color-orange--dark, #D04F14); }
+.engine_blueprint_hero .engine_blueprint_hero__pnode.is-reached .engine_blueprint_hero__mark-tile { fill: var(--equinet-color-black, #000000); }
+.engine_blueprint_hero .engine_blueprint_hero__pnode.is-current .engine_blueprint_hero__mark-tile { fill: var(--equinet-color-black, #000000); }
 .engine_blueprint_hero .engine_blueprint_hero__pnode.is-current { outline: 2px solid var(--equinet-color-orange--dark, #D04F14); outline-offset: 2px; }   /* you are here */
 .engine_blueprint_hero .engine_blueprint_hero__pline { position: relative; flex: 1 1 0; min-width: 8px; height: 2px; margin: 0 6px; background: var(--equinet-color-border, #B1B7C8); }
 .engine_blueprint_hero .engine_blueprint_hero__pline::after { content: ""; position: absolute; inset: 0; background: var(--equinet-color-orange--dark, #D04F14); transform: scaleX(0); transform-origin: 0 50%; }
@@ -779,7 +779,7 @@
   .engine_blueprint_hero .engine_blueprint_hero__progress { --engine_blueprint_hero-node: max(22px, 1.5em); margin-top: 1em; }
   .engine_blueprint_hero .engine_blueprint_hero__progress + * { margin-top: 1em; }
   .engine_blueprint_hero .engine_blueprint_hero__pline { height: max(2px, 0.125em); margin: 0 0.375em; }
-  .engine_blueprint_hero .engine_blueprint_hero__panel-head { column-gap: 0.875em; }
+  .engine_blueprint_hero .engine_blueprint_hero__panel-head { column-gap: 1em; }
   .engine_blueprint_hero .engine_blueprint_hero__panel-tile { width: max(40px, 2.75em); height: max(40px, 2.75em); border-radius: max(4px, 0.3em); }
   .engine_blueprint_hero .engine_blueprint_hero__panel-heading .engine_blueprint_hero__kicker { font-size: clamp(12px, 0.8em, 14px); }
   .engine_blueprint_hero .engine_blueprint_hero__panel-heading .engine_blueprint_hero__panel-title { margin-top: 0.125em; }

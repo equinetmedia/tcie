@@ -696,15 +696,15 @@
 
 /* ---- detail panel: progress bar + previous / next ---- */
 /* panel head: the item's mark or icon on an orange tile (it echoes the selected card), kicker above the title */
-.EBH .EBH__panel-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 14px; }
+.EBH .EBH__panel-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 16px; }
 .EBH .EBH__panel-tile {
   display: grid; place-items: center; width: 44px; height: 44px; border-radius: 5px;   /* 11% radius, as the service marks */
-  background: T(color-orange--dark); color: T(color-surface);
+  background: T(color-black); color: T(color-surface);
 }
 .EBH .EBH__panel-tile svg { width: 55%; height: 55%; }
 .EBH .EBH__panel-tile--mark { background: none; }
 .EBH .EBH__panel-tile--mark svg { width: 100%; height: 100%; }
-.EBH .EBH__panel-tile--mark .EBH__mark-tile { fill: T(color-orange--dark); }
+.EBH .EBH__panel-tile--mark .EBH__mark-tile { fill: T(color-black); }
 .EBH .EBH__panel-heading { min-width: 0; }
 .EBH .EBH__panel-heading .EBH__kicker { font-size: 12px; line-height: 1.33; color: T(color-body); }
 .EBH .EBH__panel-heading .EBH__panel-title { margin-top: 2px; }
@@ -714,8 +714,8 @@
 .EBH .EBH__pnode { flex: 0 0 auto; width: var(--L-node); height: var(--L-node); border-radius: 11%; }
 .EBH .EBH__pnode svg { display: block; width: 100%; height: 100%; }
 .EBH .EBH__pnode .EBH__mark-tile { fill: T(color-black); transition: fill T(motion-duration--ui) T(motion-ease--ui) var(--L-d, 0ms); }   /* not reached yet */
-.EBH .EBH__pnode.is-reached .EBH__mark-tile { fill: T(color-orange--dark); }
-.EBH .EBH__pnode.is-current .EBH__mark-tile { fill: T(color-orange--dark); }
+.EBH .EBH__pnode.is-reached .EBH__mark-tile { fill: T(color-black); }
+.EBH .EBH__pnode.is-current .EBH__mark-tile { fill: T(color-black); }
 .EBH .EBH__pnode.is-current { outline: 2px solid T(color-orange--dark); outline-offset: 2px; }   /* you are here */
 .EBH .EBH__pline { position: relative; flex: 1 1 0; min-width: 8px; height: 2px; margin: 0 6px; background: T(color-border); }
 .EBH .EBH__pline::after { content: ""; position: absolute; inset: 0; background: T(color-orange--dark); transform: scaleX(0); transform-origin: 0 50%; }
@@ -779,7 +779,7 @@
   .EBH .EBH__progress { --L-node: max(22px, 1.5em); margin-top: 1em; }
   .EBH .EBH__progress + * { margin-top: 1em; }
   .EBH .EBH__pline { height: max(2px, 0.125em); margin: 0 0.375em; }
-  .EBH .EBH__panel-head { column-gap: 0.875em; }
+  .EBH .EBH__panel-head { column-gap: 1em; }
   .EBH .EBH__panel-tile { width: max(40px, 2.75em); height: max(40px, 2.75em); border-radius: max(4px, 0.3em); }
   .EBH .EBH__panel-heading .EBH__kicker { font-size: clamp(12px, 0.8em, 14px); }
   .EBH .EBH__panel-heading .EBH__panel-title { margin-top: 0.125em; }
