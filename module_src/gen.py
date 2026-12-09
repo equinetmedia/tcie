@@ -147,6 +147,7 @@ fields = [
       default=[dict(behind_items_name=b['name'], behind_items_description=b['desc'], behind_items_icon=b['icon'],
                     behind_items_detail=b['detail'], behind_items_link_text=b['link_text'], behind_items_link=link(b['link'])) for b in C.BEHIND]),
 
+ text('involves_label', 'Chips heading', 'What it involves', 'Small heading above the chips in each step’s detail panel.'),
  text('pager_prev_label', 'Previous step label', 'Previous', 'Button in each step’s detail panel; the step name is added after it.'),
  text('pager_next_label', 'Next step label', 'Next', 'Button in each step’s detail panel; the step name is added after it.'),
  text('detail_label', 'Detail panel label (screen readers)', 'Blueprint details', 'Not shown; names the detail panel for screen readers.'),

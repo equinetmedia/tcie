@@ -363,7 +363,7 @@
   color: T(color-heading);
 }
 .EBH .EBH__panel-lead { margin-top: 4px; font-size: 16px; line-height: 1.375; color: T(color-body); }
-.EBH .EBH__chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.EBH .EBH__chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .EBH .EBH__chip {
   display: inline-flex;
   align-items: center;
@@ -375,7 +375,7 @@
   line-height: 1.2;
   color: T(color-muted);
 }
-.EBH .EBH__rich { margin-top: 12px; font-size: 16px; line-height: 1.375; color: T(color-muted); }
+.EBH .EBH__rich { margin-top: 16px; font-size: 16px; line-height: 1.375; color: T(color-muted); }
 .EBH .EBH__rich > * + * { margin-top: 8px; }
 .EBH .EBH__rich ul { list-style: disc; padding-left: 1.25em; }
 .EBH .EBH__rich li { margin-top: 2px; }
@@ -596,11 +596,11 @@
 
   /* 4 · behind the Engine: compact rows; their one-liners live in the detail panel */
   .EBH .EBH__behind { padding: 1.25em 1.5em; }
-  .EBH .EBH__behind .EBH__eyebrow { margin-bottom: 1em; }
+  .EBH .EBH__behind .EBH__eyebrow { margin-bottom: 0.875em; }
   .EBH .EBH__behind-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5em; grid-auto-rows: 1fr; }   /* two columns, equal rows even when a label wraps */
   .EBH .EBH__behind-list > :only-child, .EBH .EBH__behind-list > :last-child:nth-child(odd) { grid-column: 1 / -1; }   /* odd count: the last card spans */
   .EBH .EBH__card--row { padding: 0.625em 0.75em; column-gap: 0.5em; grid-template-areas: "icon name more"; align-items: center; }
-  .EBH .EBH__behind .EBH__card--row { min-height: max(44px, 3em); }
+  .EBH .EBH__behind .EBH__card--row { min-height: max(36px, 2.75em); }   /* fine-pointer target; frees height for the detail panel */
   .EBH .EBH__card--row .EBH__icon { width: 1.375em; height: 1.375em; min-width: 18px; min-height: 18px; }
   .EBH .EBH__card--row .EBH__name { font-size: clamp(14px, 0.95em, 18px); line-height: 1.25; }   /* small → h6: two columns */
   .EBH .EBH__behind .EBH__card--row .EBH__more { display: none; }   /* two columns: room for the name, not the dots */
@@ -609,24 +609,36 @@
   .EBH .EBH__card--row .EBH__desc { display: none; }
 
   /* 5 · detail: fills the rest of the side column, scrolls inside if a long panel needs it */
-  .EBH__detail-slot { flex: 1 1 0; min-height: 0; display: flex; }
-  .EBH .EBH__detail { flex: 1 1 auto; min-height: 0; overflow: auto; padding: calc(1.25em + 3px) 1.25em 1.25em; }   /* equal all round, +3 for the band */
+  .EBH__detail-slot { flex: 1 1 0; min-height: 0; display: flex; container: ebh-detail / size; }
+  /* short panels (laptop heights): same content, tighter rhythm; the chips keep their place but lose the heading */
+  @container ebh-detail (max-height: 440px) {
+    .EBH .EBH__progress, .EBH .EBH__progress + *, .EBH .EBH__involves { margin-top: 0.75em; }
+    .EBH .EBH__progress { --L-node: 20px; }
+    .EBH .EBH__rich { line-height: 1.33; }
+    .EBH .EBH__rich li { margin-top: 0; }
+    .EBH .EBH__panel-link, .EBH .EBH__panel-link:link, .EBH .EBH__panel-link:visited, .EBH .EBH__panel-link:hover,
+    .EBH .EBH__panel-link:active, .EBH .EBH__panel-link:focus-visible { margin-top: 0.75em; }
+    .EBH .EBH__involves-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }   /* still names the list for screen readers */
+    .EBH .EBH__involves .EBH__chips { margin-top: 0; }
+    .EBH .EBH__panel > :nth-last-child(2):not(.EBH__panel-head) { margin-bottom: 1em; }
+  }
+  .EBH .EBH__detail { flex: 1 1 auto; min-height: 0; overflow: auto; padding: calc(1.25em + 3px) 1.5em 1.25em; }   /* 20 / 24 at 1:1, +3 for the band */
   .EBH .EBH__detail-prompt { font-size: max(16px, 1.25em); line-height: 1.3; }
   .EBH:not(.EBH--enhanced) .EBH__panel + .EBH__panel { margin-top: 1.5em; padding-top: 1.5em; }
   .EBH .EBH__kicker { font-size: clamp(12px, 0.85em, 14px); font-weight: T(fontweight-bold); line-height: 1.43; }   /* body-sm → small */
-  .EBH .EBH__panel-title { margin-top: 0.5em; font-size: clamp(20px, 1.5em, 24px); line-height: 1.25; }    /* h5 20 → h4 24 */
+  .EBH .EBH__panel-title { font-size: clamp(20px, 1.5em, 24px); line-height: 1.25; }    /* h5 20 → h4 24 */
   .EBH .EBH__panel-lead { margin-top: 0.25em; font-size: max(16px, 1.25em); line-height: 1.3; }     /* 20 / 26: h5 */
   .EBH .EBH__panel--part .EBH__panel-lead { display: none; }   /* the card beside the panel already shows this line */
-  .EBH .EBH__chips { gap: 0.375em; margin-top: 0.75em; }
+  .EBH .EBH__chips { gap: 0.375em; }
   .EBH .EBH__chip { min-height: 2em; padding: 0 0.625em; font-size: clamp(12px, 0.85em, 14px); }          /* body-sm → small: three chips stay on one row in the side column */
-  .EBH .EBH__rich { margin-top: 0.75em; font-size: clamp(16px, 1.1em, 20px); line-height: 1.375; }   /* body 16 → body-lg 20 */
+  .EBH .EBH__rich { margin-top: 1em; font-size: clamp(16px, 1.1em, 20px); line-height: 1.375; }   /* body 16 → body-lg 20 */
   .EBH .EBH__rich > * + * { margin-top: 0.5em; }
   .EBH .EBH__panel-link,
   .EBH .EBH__panel-link:link,
   .EBH .EBH__panel-link:visited,
   .EBH .EBH__panel-link:hover,
   .EBH .EBH__panel-link:active,
-  .EBH .EBH__panel-link:focus-visible { margin-top: 0.75em; font-size: clamp(16px, 1.1em, 18px); gap: 0.5em; }
+  .EBH .EBH__panel-link:focus-visible { margin-top: 1em; font-size: clamp(16px, 1.1em, 18px); gap: 0.5em; }
   .EBH .EBH__panel-link-icon { width: 1.125em; height: 1.125em; }
 }
 
@@ -684,26 +696,44 @@
 }
 
 /* ---- detail panel: progress bar + previous / next ---- */
-.EBH .EBH__pstep { display: flex; align-items: center; gap: 16px; }
-.EBH .EBH__pstep .EBH__kicker { flex: 0 0 auto; margin: 0; }
-.EBH .EBH__progress { --L-dot: 12px; flex: 1 1 auto; min-width: 0; display: flex; align-items: center; }
-.EBH .EBH__pdot {
-  flex: 0 0 auto; box-sizing: border-box;
-  width: var(--L-dot); height: var(--L-dot);
-  border-radius: 50%;
-  border: 2px solid T(color-diagram-line);
-  background: T(color-surface);
-  transition: background-color T(motion-duration--ui) T(motion-ease--ui), border-color T(motion-duration--ui) T(motion-ease--ui), box-shadow T(motion-duration--ui) T(motion-ease--ui);
+/* panel head: the item's mark or icon on an orange tile (it echoes the selected card), kicker above the title */
+.EBH .EBH__panel-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 14px; }
+.EBH .EBH__panel-tile {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 5px;   /* 11% radius, as the service marks */
+  background: T(color-orange--dark); color: T(color-surface);
 }
-.EBH .EBH__pline {
-  position: relative; flex: 1 1 0; min-width: 8px; height: 2px;
-  background: T(color-border);
-}
+.EBH .EBH__panel-tile svg { width: 55%; height: 55%; }
+.EBH .EBH__panel-tile--mark { background: none; }
+.EBH .EBH__panel-tile--mark svg { width: 100%; height: 100%; }
+.EBH .EBH__panel-tile--mark .EBH__mark-tile { fill: T(color-orange--dark); }
+.EBH .EBH__panel-heading { min-width: 0; }
+.EBH .EBH__panel-heading .EBH__kicker { font-size: 12px; line-height: 1.33; color: T(color-body); }
+.EBH .EBH__panel-heading .EBH__panel-title { margin-top: 2px; }
+
+/* step track: five service marks on one line */
+.EBH .EBH__progress { --L-node: 24px; display: flex; align-items: center; margin-top: 20px; }
+.EBH .EBH__pnode { flex: 0 0 auto; width: var(--L-node); height: var(--L-node); border-radius: 11%; }
+.EBH .EBH__pnode svg { display: block; width: 100%; height: 100%; }
+.EBH .EBH__pnode .EBH__mark-tile { fill: T(color-charade-300); transition: fill T(motion-duration--ui) T(motion-ease--ui) var(--L-d, 0ms); }   /* not reached yet */
+.EBH .EBH__pnode.is-reached .EBH__mark-tile { fill: T(color-orange--dark); }
+.EBH .EBH__pnode.is-current .EBH__mark-tile { fill: T(color-orange--dark); }
+.EBH .EBH__pnode.is-current { outline: 2px solid T(color-orange--dark); outline-offset: 2px; }   /* you are here */
+.EBH .EBH__pline { position: relative; flex: 1 1 0; min-width: 8px; height: 2px; margin: 0 6px; background: T(color-border); }
 .EBH .EBH__pline::after { content: ""; position: absolute; inset: 0; background: T(color-orange--dark); transform: scaleX(0); transform-origin: 0 50%; }
 .EBH .EBH__pline.is-reached::after { transform: none; }
-.EBH .EBH__pdot.is-reached { background: T(color-orange--dark); border-color: T(color-orange--dark); }
-.EBH .EBH__pdot.is-current { box-shadow: 0 0 0 3px T(color-orange--pale), 0 0 0 4px T(color-orange--dark); }   /* "you are here" ring */
-.EBH .EBH__pstep + .EBH__panel-title { margin-top: 16px; }
+.EBH .EBH__progress + * { margin-top: 20px; }
+
+/* "what it involves": a labelled set of chips under the description */
+.EBH .EBH__involves { margin-top: 20px; }
+.EBH .EBH__involves-label { font-size: 12px; font-weight: T(fontweight-bold); line-height: 1.33; letter-spacing: 0.14em; text-transform: uppercase; color: T(color-body); }
+.EBH .EBH__involves .EBH__chips { margin-top: 8px; }
+
+/* the panel is a column: content at the top, Previous / Next pinned to the bottom of the card */
+.EBH .EBH__panel { display: flex; flex-direction: column; }
+.EBH .EBH__panel > * { flex: 0 0 auto; }
+.EBH .EBH__panel > .EBH__panel-link { align-self: flex-start; }
+.EBH .EBH__panel > .EBH__pager { margin-top: auto; }
+.EBH .EBH__panel > :nth-last-child(2):not(.EBH__panel-head) { margin-bottom: 24px; }   /* the least room above the pager */
 .EBH .EBH__pager {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -747,10 +777,19 @@
 .EBH .EBH__pager-name { font-size: 16px; font-weight: T(fontweight-semibold); line-height: 1.25; white-space: nowrap; color: T(color-navy); }
 .EBH .EBH__pager-icon { flex: 0 0 auto; width: 18px; height: 18px; transition: transform T(motion-duration) T(motion-ease); }
 @media (min-width: 1280px) {
-  .EBH .EBH__pstep { gap: 1em; }
-  .EBH .EBH__progress { --L-dot: max(12px, 0.875em); }
-  .EBH .EBH__pline { height: max(2px, 0.125em); }
-  .EBH .EBH__pstep + .EBH__panel-title { margin-top: 0.75em; }
+  .EBH .EBH__progress { --L-node: max(22px, 1.5em); margin-top: 1em; }
+  .EBH .EBH__progress + * { margin-top: 1em; }
+  .EBH .EBH__pline { height: max(2px, 0.125em); margin: 0 0.375em; }
+  .EBH .EBH__panel-head { column-gap: 0.875em; }
+  .EBH .EBH__panel-tile { width: max(40px, 2.75em); height: max(40px, 2.75em); border-radius: max(4px, 0.3em); }
+  .EBH .EBH__panel-heading .EBH__kicker { font-size: clamp(12px, 0.8em, 14px); }
+  .EBH .EBH__panel-heading .EBH__panel-title { margin-top: 0.125em; }
+  .EBH .EBH__involves { margin-top: 1em; }
+  .EBH .EBH__involves-label { font-size: clamp(12px, 0.8em, 14px); }
+  .EBH .EBH__involves .EBH__chips { margin-top: 0.5em; }
+  .EBH .EBH__panel > :nth-last-child(2):not(.EBH__panel-head) { margin-bottom: 1.25em; }
+  .EBH .EBH__detail { display: flex; flex-direction: column; }
+  .EBH .EBH__panel { flex: 1 0 auto; }
   .EBH .EBH__pager { gap: 0.75em; margin-top: 1em; padding-top: 0.75em;
                     position: sticky; bottom: -1.25em; z-index: 2; padding-bottom: 1.25em; margin-bottom: -1.25em;   /* pinned to the panel's foot while the text scrolls */
                     background: T(color-surface); }
@@ -785,7 +824,7 @@
   .EBH .EBH__detail.is-entering,
   .EBH .EBH__zone.is-entering { animation: engine_blueprint_hero-rise T(motion-duration) T(motion-ease--enter) both; }
   .EBH .EBH__pline.is-reached::after { animation: engine_blueprint_hero-fill T(motion-duration--wipe) T(motion-ease--enter) var(--L-d, 0ms) both; }
-  .EBH .EBH__pdot.is-reached { animation: engine_blueprint_hero-pop T(motion-duration) T(motion-ease--enter) var(--L-d, 0ms) both; }
+  .EBH .EBH__pnode.is-reached, .EBH .EBH__pnode.is-current { animation: engine_blueprint_hero-pop T(motion-duration) T(motion-ease--enter) var(--L-d, 0ms) both; }
   @keyframes engine_blueprint_hero-fill { from { transform: scaleX(0); } to { transform: none; } }
   @keyframes engine_blueprint_hero-pop { from { transform: scale(0.4); } to { transform: none; } }
 

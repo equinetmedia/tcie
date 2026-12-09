@@ -61,11 +61,11 @@
     steps.forEach(function (btn, i) {
       var panel = panelFor(btn);
       if (!panel) return;
-      var kicker = panel.querySelector('.' + P + '__kicker');
-      var bar = document.createElement('span');
+      /* step track: the five service marks joined by a line. Steps already passed are orange, this step is ringed */
+      var head = panel.querySelector('.' + P + '__panel-head');
+      var bar = document.createElement('div');
       bar.className = P + '__progress';
       bar.setAttribute('aria-hidden', 'true');
-      /* one continuous track: node, line, node, line … Everything up to this step is filled; this step's node carries a halo */
       for (var s = 0; s < steps.length; s++) {
         if (s > 0) {
           var ln = document.createElement('span');
@@ -73,19 +73,14 @@
           ln.style.setProperty('--' + P + '-d', ((s - 1) * stagger) + 'ms');
           bar.appendChild(ln);
         }
-        var dot = document.createElement('span');
-        dot.className = P + '__pdot' + (s <= i ? ' is-reached' : '') + (s === i ? ' is-current' : '');
-        dot.style.setProperty('--' + P + '-d', (s * stagger) + 'ms');
-        bar.appendChild(dot);
+        var node = document.createElement('span');
+        node.className = P + '__pnode' + (s < i ? ' is-reached' : '') + (s === i ? ' is-current' : '');
+        node.style.setProperty('--' + P + '-d', (s * stagger) + 'ms');
+        var mk = steps[s].querySelector('.' + P + '__badge svg');
+        if (mk) node.appendChild(mk.cloneNode(true));
+        bar.appendChild(node);
       }
-      /* eyebrow: "STEP 2 OF 5" and the track share one row, so the process reads as a single line */
-      if (kicker) {
-        var row = document.createElement('div');
-        row.className = P + '__pstep';
-        kicker.insertAdjacentElement('beforebegin', row);
-        row.appendChild(kicker);
-        row.appendChild(bar);
-      }
+      if (head) head.insertAdjacentElement('afterend', bar);
       if (!tpl || !tpl.content) return;
       var pager = tpl.content.firstElementChild.cloneNode(true);
       var prev = pager.querySelector('[data-ebh-go="-1"]');

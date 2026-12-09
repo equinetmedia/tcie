@@ -358,7 +358,7 @@
             "steps_chips_label": "Written findings"
           }
         ],
-        "steps_detail": "<p>A 90-minute workshop that gives leadership one shared view of where the commercial system limits growth. A short survey comes first; a written summary of findings and the most sensible next step follows. £3,500 + VAT, credited if you go on to build the Engine.</p>",
+        "steps_detail": "<p>A 90-minute workshop that gives leadership one shared view of where the commercial system limits growth. A short survey comes first and a written summary of findings follows. £3,500 + VAT, credited if you build the Engine.</p>",
         "steps_link_text": "Explore the Commercial Diagnostic",
         "steps_link": {
           "url": {
@@ -1116,6 +1116,13 @@
         }
       }
     ]
+  },
+  {
+    "name": "involves_label",
+    "label": "Chips heading",
+    "type": "text",
+    "default": "What it involves",
+    "help_text": "Small heading above the chips in each step’s detail panel."
   },
   {
     "name": "pager_prev_label",

@@ -27,9 +27,8 @@ CONTEXT = [
 
 STEPS = [
  dict(name='Commercial Diagnostic', icon='diagnostic', tagline='A shared view of what limits growth', chips=['90-minute workshop', 'Written findings'],
-      detail='<p>A 90-minute workshop that gives leadership one shared view of where the commercial system limits growth. A short '
-             'survey comes first; a written summary of findings and the most sensible next step follows. £3,500 + VAT, credited '
-             'if you go on to build the Engine.</p>',
+      detail='<p>A 90-minute workshop that gives leadership one shared view of where the commercial system limits growth. '
+             'A short survey comes first and a written summary of findings follows. £3,500 + VAT, credited if you build the Engine.</p>',
       link='https://www.equinetmedia.com/commercial-diagnostic', link_text='Explore the Commercial Diagnostic'),
  dict(name='Commercial Positioning', icon='positioning', tagline='The case for choosing you', chips=['Value case', 'Proof points'],
       detail='<p>Facilitated sessions in four parts (where you stand, who you are for, why you are chosen, how it gets used) turn '

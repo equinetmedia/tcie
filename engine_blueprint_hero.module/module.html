@@ -177,8 +177,13 @@
             {% for item in module.context_items %}
             {% set key = uid ~ '-context-' ~ loop.index %}
             <div class="engine_blueprint_hero__panel engine_blueprint_hero__panel--part" id="{{ key }}" role="region" aria-labelledby="{{ key }}-title">
-              <p class="engine_blueprint_hero__kicker">{{ views.view_tabs_context }}</p>
-              <{{ sub }} class="engine_blueprint_hero__panel-title" id="{{ key }}-title">{{ item.context_items_name }}</{{ sub }}>
+              <div class="engine_blueprint_hero__panel-head">
+                <span class="engine_blueprint_hero__panel-tile" aria-hidden="true">{{ ebh_icon(item.context_items_icon) }}</span>
+                <div class="engine_blueprint_hero__panel-heading">
+                  <p class="engine_blueprint_hero__kicker">{{ views.view_tabs_context }}</p>
+                  <{{ sub }} class="engine_blueprint_hero__panel-title" id="{{ key }}-title">{{ item.context_items_name }}</{{ sub }}>
+                </div>
+              </div>
               <p class="engine_blueprint_hero__panel-lead">{{ item.context_items_description }}</p>
               <div class="engine_blueprint_hero__rich">{{ item.context_items_detail }}</div>
             </div>
@@ -187,15 +192,23 @@
             {% for step in module.steps %}
             {% set key = uid ~ '-step-' ~ loop.index %}
             <div class="engine_blueprint_hero__panel engine_blueprint_hero__panel--part" id="{{ key }}" role="region" aria-labelledby="{{ key }}-title">
-              <p class="engine_blueprint_hero__kicker">Step {{ loop.index }} of {{ n_steps }}</p>
-              <{{ sub }} class="engine_blueprint_hero__panel-title" id="{{ key }}-title">{{ step.steps_name }}</{{ sub }}>
+              <div class="engine_blueprint_hero__panel-head">
+                <span class="engine_blueprint_hero__panel-tile engine_blueprint_hero__panel-tile--mark" aria-hidden="true">{{ ebh_mark(step.steps_icon) }}</span>
+                <div class="engine_blueprint_hero__panel-heading">
+                  <p class="engine_blueprint_hero__kicker">Step {{ loop.index }} of {{ n_steps }}</p>
+                  <{{ sub }} class="engine_blueprint_hero__panel-title" id="{{ key }}-title">{{ step.steps_name }}</{{ sub }}>
+                </div>
+              </div>
               <p class="engine_blueprint_hero__panel-lead">{{ step.steps_tagline }}</p>
-              {% if step.steps_chips|length %}
-              <ul class="engine_blueprint_hero__chips" role="list">
-                {% for chip in step.steps_chips %}<li class="engine_blueprint_hero__chip">{{ chip.steps_chips_label }}</li>{% endfor %}
-              </ul>
-              {% endif %}
               <div class="engine_blueprint_hero__rich">{{ step.steps_detail }}</div>
+              {% if step.steps_chips|length %}
+              <div class="engine_blueprint_hero__involves">
+                <p class="engine_blueprint_hero__involves-label" id="{{ key }}-involves">{{ module.involves_label }}</p>
+                <ul class="engine_blueprint_hero__chips" role="list" aria-labelledby="{{ key }}-involves">
+                  {% for chip in step.steps_chips %}<li class="engine_blueprint_hero__chip">{{ chip.steps_chips_label }}</li>{% endfor %}
+                </ul>
+              </div>
+              {% endif %}
               {% if step.steps_link.url.href and step.steps_link_text %}
               {% set ln = step.steps_link %}
               <a class="engine_blueprint_hero__panel-link" href="{{ ln.url.href }}"{% if ln.open_in_new_tab %} target="_blank"{% endif %}{% if ln.open_in_new_tab and ln.no_follow %} rel="noopener nofollow"{% elif ln.open_in_new_tab %} rel="noopener"{% elif ln.no_follow %} rel="nofollow"{% endif %}><span class="engine_blueprint_hero__panel-link-label">{{ step.steps_link_text }}</span><span class="engine_blueprint_hero__panel-link-icon" aria-hidden="true">{{ ebh_icon('arrow-right') }}</span></a>
@@ -212,8 +225,13 @@
             {% for b in module.platform_items %}
             {% set key = uid ~ '-platform-' ~ loop.index %}
             <div class="engine_blueprint_hero__panel" id="{{ key }}" role="region" aria-labelledby="{{ key }}-title">
-              <p class="engine_blueprint_hero__kicker">{{ module.platform_label }}</p>
-              <{{ sub }} class="engine_blueprint_hero__panel-title" id="{{ key }}-title">{{ b.platform_items_name }}</{{ sub }}>
+              <div class="engine_blueprint_hero__panel-head">
+                <span class="engine_blueprint_hero__panel-tile" aria-hidden="true">{{ ebh_icon(b.platform_items_icon) }}</span>
+                <div class="engine_blueprint_hero__panel-heading">
+                  <p class="engine_blueprint_hero__kicker">{{ module.platform_label }}</p>
+                  <{{ sub }} class="engine_blueprint_hero__panel-title" id="{{ key }}-title">{{ b.platform_items_name }}</{{ sub }}>
+                </div>
+              </div>
               <p class="engine_blueprint_hero__panel-lead">{{ b.platform_items_description }}</p>
               <div class="engine_blueprint_hero__rich">{{ b.platform_items_detail }}</div>
               {% if b.platform_items_link.url.href and b.platform_items_link_text %}
@@ -226,8 +244,13 @@
             {% for b in module.behind_items %}
             {% set key = uid ~ '-behind-' ~ loop.index %}
             <div class="engine_blueprint_hero__panel" id="{{ key }}" role="region" aria-labelledby="{{ key }}-title">
-              <p class="engine_blueprint_hero__kicker">{{ module.behind_label }}</p>
-              <{{ sub }} class="engine_blueprint_hero__panel-title" id="{{ key }}-title">{{ b.behind_items_name }}</{{ sub }}>
+              <div class="engine_blueprint_hero__panel-head">
+                <span class="engine_blueprint_hero__panel-tile" aria-hidden="true">{{ ebh_icon(b.behind_items_icon) }}</span>
+                <div class="engine_blueprint_hero__panel-heading">
+                  <p class="engine_blueprint_hero__kicker">{{ module.behind_label }}</p>
+                  <{{ sub }} class="engine_blueprint_hero__panel-title" id="{{ key }}-title">{{ b.behind_items_name }}</{{ sub }}>
+                </div>
+              </div>
               <p class="engine_blueprint_hero__panel-lead">{{ b.behind_items_description }}</p>
               <div class="engine_blueprint_hero__rich">{{ b.behind_items_detail }}</div>
               {% if b.behind_items_link.url.href and b.behind_items_link_text %}
