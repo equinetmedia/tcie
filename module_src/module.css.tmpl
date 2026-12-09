@@ -611,18 +611,20 @@
   /* 5 · detail: fills the rest of the side column, scrolls inside if a long panel needs it */
   .EBH__detail-slot { flex: 1 1 0; min-height: 0; display: flex; container: ebh-detail / size; }
   /* short panels (laptop heights): same content, tighter rhythm; the chips keep their place but lose the heading */
-  @container ebh-detail (max-height: 440px) {
-    .EBH .EBH__progress, .EBH .EBH__progress + *, .EBH .EBH__involves { margin-top: 0.75em; }
-    .EBH .EBH__progress { --L-node: 20px; }
-    .EBH .EBH__rich { line-height: 1.33; }
-    .EBH .EBH__rich li { margin-top: 0; }
-    .EBH .EBH__panel-link, .EBH .EBH__panel-link:link, .EBH .EBH__panel-link:visited, .EBH .EBH__panel-link:hover,
-    .EBH .EBH__panel-link:active, .EBH .EBH__panel-link:focus-visible { margin-top: 0.75em; }
-    .EBH .EBH__involves-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }   /* still names the list for screen readers */
-    .EBH .EBH__involves .EBH__chips { margin-top: 0; }
-    .EBH .EBH__panel > :nth-last-child(2):not(.EBH__panel-head) { margin-bottom: 1em; }
+  @container ebh-detail (max-height: 680px) {
+    .EBH .EBH__detail .EBH__progress, .EBH .EBH__detail .EBH__progress + *, .EBH .EBH__detail .EBH__rich, .EBH .EBH__detail .EBH__involves { margin-top: 0.75em; }
+    .EBH .EBH__detail .EBH__progress { --L-node: 20px; }
+    .EBH .EBH__detail .EBH__rich { line-height: 1.33; }
+    .EBH .EBH__detail .EBH__rich li { margin-top: 0; }
+    .EBH .EBH__detail .EBH__panel-link, .EBH .EBH__detail .EBH__panel-link:link, .EBH .EBH__detail .EBH__panel-link:visited, .EBH .EBH__detail .EBH__panel-link:hover,
+    .EBH .EBH__detail .EBH__panel-link:active, .EBH .EBH__detail .EBH__panel-link:focus-visible { margin-top: 0.75em; }
+    .EBH .EBH__detail .EBH__involves-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }   /* still names the list for screen readers */
+    .EBH .EBH__detail .EBH__involves .EBH__chips { margin-top: 0; }
+    .EBH .EBH__detail .EBH__panel > :nth-last-child(2):not(.EBH__panel-head) { margin-bottom: 1em; }
+    .EBH .EBH__detail-slot .EBH__detail { padding: calc(1.25em + 3px) 1.75em 1.25em; }
+    .EBH .EBH__detail .EBH__pager { margin-top: 1em; bottom: -1.25em; padding-bottom: 1.25em; margin-bottom: -1.25em; }
   }
-  .EBH .EBH__detail { flex: 1 1 auto; min-height: 0; overflow: auto; padding: calc(1.25em + 3px) 1.5em 1.25em; }   /* 20 / 24 at 1:1, +3 for the band */
+  .EBH .EBH__detail { flex: 1 1 auto; min-height: 0; overflow: auto; padding: calc(1.75em + 3px) 2em 1.75em; }   /* 28 / 32 at 1:1, +3 for the band: generous clear space */
   .EBH .EBH__detail-prompt { font-size: max(16px, 1.25em); line-height: 1.3; }
   .EBH:not(.EBH--enhanced) .EBH__panel + .EBH__panel { margin-top: 1.5em; padding-top: 1.5em; }
   .EBH .EBH__kicker { font-size: max(10px, 0.782em); font-weight: T(fontweight-bold); line-height: 1.43; }   /* body-sm → small */
@@ -631,14 +633,14 @@
   .EBH .EBH__panel--part .EBH__panel-lead { display: none; }   /* the card beside the panel already shows this line */
   .EBH .EBH__chips { gap: 0.375em; }
   .EBH .EBH__chip { min-height: 2em; padding: 0 0.625em; font-size: max(10px, 0.782em); }          /* body-sm → small: three chips stay on one row in the side column */
-  .EBH .EBH__rich { margin-top: 1em; font-size: max(11px, 1.012em); line-height: 1.375; }   /* body 16 → body-lg 20 */
+  .EBH .EBH__rich { margin-top: 1.25em; font-size: max(11px, 1.012em); line-height: 1.5; }   /* body 16 → body-lg 20 */
   .EBH .EBH__rich > * + * { margin-top: 0.5em; }
   .EBH .EBH__panel-link,
   .EBH .EBH__panel-link:link,
   .EBH .EBH__panel-link:visited,
   .EBH .EBH__panel-link:hover,
   .EBH .EBH__panel-link:active,
-  .EBH .EBH__panel-link:focus-visible { margin-top: 1em; font-size: max(11px, 1.012em); gap: 0.5em; }
+  .EBH .EBH__panel-link:focus-visible { margin-top: 1.25em; font-size: max(11px, 1.012em); gap: 0.5em; }
   .EBH .EBH__panel-link-icon { width: 1.125em; height: 1.125em; }
 }
 
@@ -715,7 +717,7 @@
 .EBH .EBH__pnode svg { display: block; width: 100%; height: 100%; }
 .EBH .EBH__pnode .EBH__mark-tile { fill: T(color-black); transition: fill T(motion-duration--ui) T(motion-ease--ui) var(--L-d, 0ms); }   /* not reached yet */
 .EBH .EBH__pnode.is-reached .EBH__mark-tile { fill: T(color-black); }
-.EBH .EBH__pnode.is-current .EBH__mark-tile { fill: T(color-black); }
+.EBH .EBH__pnode.is-current .EBH__mark-tile { fill: T(color-orange); }   /* active step: amber tile */
 .EBH .EBH__pnode.is-current { outline: 2px solid T(color-orange--dark); outline-offset: 2px; }   /* you are here */
 .EBH .EBH__pline { position: relative; flex: 1 1 0; min-width: 8px; height: 2px; margin: 0 6px; background: T(color-border); }
 .EBH .EBH__pline::after { content: ""; position: absolute; inset: 0; background: T(color-orange--dark); transform: scaleX(0); transform-origin: 0 50%; }
@@ -776,21 +778,21 @@
 .EBH .EBH__pager-name { font-size: 16px; font-weight: T(fontweight-semibold); line-height: 1.25; white-space: nowrap; color: T(color-navy); }
 .EBH .EBH__pager-icon { flex: 0 0 auto; width: 18px; height: 18px; transition: transform T(motion-duration) T(motion-ease); }
 @media (min-width: 1280px) {
-  .EBH .EBH__progress { --L-node: max(22px, 1.5em); margin-top: 1em; }
-  .EBH .EBH__progress + * { margin-top: 1em; }
-  .EBH .EBH__pline { height: max(2px, 0.125em); margin: 0 0.375em; }
-  .EBH .EBH__panel-head { column-gap: 1em; }
+  .EBH .EBH__progress { --L-node: max(22px, 1.5em); margin-top: 1.25em; }
+  .EBH .EBH__progress + * { margin-top: 1.25em; }
+  .EBH .EBH__pline { height: max(2px, 0.125em); margin: 0 0.5em; }
+  .EBH .EBH__panel-head { column-gap: 1.125em; }
   .EBH .EBH__panel-tile { width: max(40px, 2.75em); height: max(40px, 2.75em); border-radius: max(4px, 0.3em); }
   .EBH .EBH__panel-heading .EBH__kicker { font-size: max(10px, 0.736em); }
   .EBH .EBH__panel-heading .EBH__panel-title { margin-top: 0.125em; }
-  .EBH .EBH__involves { margin-top: 1em; }
+  .EBH .EBH__involves { margin-top: 1.25em; }
   .EBH .EBH__involves-label { font-size: max(10px, 0.736em); }
-  .EBH .EBH__involves .EBH__chips { margin-top: 0.5em; }
-  .EBH .EBH__panel > :nth-last-child(2):not(.EBH__panel-head) { margin-bottom: 1.25em; }
+  .EBH .EBH__involves .EBH__chips { margin-top: 0.75em; }
+  .EBH .EBH__panel > :nth-last-child(2):not(.EBH__panel-head) { margin-bottom: 1.5em; }
   .EBH .EBH__detail { display: flex; flex-direction: column; }
   .EBH .EBH__panel { flex: 1 0 auto; }
-  .EBH .EBH__pager { gap: 0.75em; margin-top: 1em; padding-top: 0.75em;
-                    position: sticky; bottom: -1.25em; z-index: 2; padding-bottom: 1.25em; margin-bottom: -1.25em;   /* pinned to the panel's foot while the text scrolls */
+  .EBH .EBH__pager { gap: 0.75em; margin-top: 1.5em; padding-top: 1em;
+                    position: sticky; bottom: -1.75em; z-index: 2; padding-bottom: 1.75em; margin-bottom: -1.75em;   /* pinned to the panel's foot while the text scrolls */
                     background: T(color-surface); }
   .EBH .EBH__pager::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 1.5em; pointer-events: none;
                              background: linear-gradient(to top, T(color-surface), transparent); }   /* cut-off lines fade, never slice */

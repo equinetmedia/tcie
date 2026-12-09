@@ -611,18 +611,20 @@
   /* 5 · detail: fills the rest of the side column, scrolls inside if a long panel needs it */
   .engine_blueprint_hero__detail-slot { flex: 1 1 0; min-height: 0; display: flex; container: ebh-detail / size; }
   /* short panels (laptop heights): same content, tighter rhythm; the chips keep their place but lose the heading */
-  @container ebh-detail (max-height: 440px) {
-    .engine_blueprint_hero .engine_blueprint_hero__progress, .engine_blueprint_hero .engine_blueprint_hero__progress + *, .engine_blueprint_hero .engine_blueprint_hero__involves { margin-top: 0.75em; }
-    .engine_blueprint_hero .engine_blueprint_hero__progress { --engine_blueprint_hero-node: 20px; }
-    .engine_blueprint_hero .engine_blueprint_hero__rich { line-height: 1.33; }
-    .engine_blueprint_hero .engine_blueprint_hero__rich li { margin-top: 0; }
-    .engine_blueprint_hero .engine_blueprint_hero__panel-link, .engine_blueprint_hero .engine_blueprint_hero__panel-link:link, .engine_blueprint_hero .engine_blueprint_hero__panel-link:visited, .engine_blueprint_hero .engine_blueprint_hero__panel-link:hover,
-    .engine_blueprint_hero .engine_blueprint_hero__panel-link:active, .engine_blueprint_hero .engine_blueprint_hero__panel-link:focus-visible { margin-top: 0.75em; }
-    .engine_blueprint_hero .engine_blueprint_hero__involves-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }   /* still names the list for screen readers */
-    .engine_blueprint_hero .engine_blueprint_hero__involves .engine_blueprint_hero__chips { margin-top: 0; }
-    .engine_blueprint_hero .engine_blueprint_hero__panel > :nth-last-child(2):not(.engine_blueprint_hero__panel-head) { margin-bottom: 1em; }
+  @container ebh-detail (max-height: 680px) {
+    .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__progress, .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__progress + *, .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__rich, .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__involves { margin-top: 0.75em; }
+    .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__progress { --engine_blueprint_hero-node: 20px; }
+    .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__rich { line-height: 1.33; }
+    .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__rich li { margin-top: 0; }
+    .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel-link, .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel-link:link, .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel-link:visited, .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel-link:hover,
+    .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel-link:active, .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel-link:focus-visible { margin-top: 0.75em; }
+    .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__involves-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }   /* still names the list for screen readers */
+    .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__involves .engine_blueprint_hero__chips { margin-top: 0; }
+    .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__panel > :nth-last-child(2):not(.engine_blueprint_hero__panel-head) { margin-bottom: 1em; }
+    .engine_blueprint_hero .engine_blueprint_hero__detail-slot .engine_blueprint_hero__detail { padding: calc(1.25em + 3px) 1.75em 1.25em; }
+    .engine_blueprint_hero .engine_blueprint_hero__detail .engine_blueprint_hero__pager { margin-top: 1em; bottom: -1.25em; padding-bottom: 1.25em; margin-bottom: -1.25em; }
   }
-  .engine_blueprint_hero .engine_blueprint_hero__detail { flex: 1 1 auto; min-height: 0; overflow: auto; padding: calc(1.25em + 3px) 1.5em 1.25em; }   /* 20 / 24 at 1:1, +3 for the band */
+  .engine_blueprint_hero .engine_blueprint_hero__detail { flex: 1 1 auto; min-height: 0; overflow: auto; padding: calc(1.75em + 3px) 2em 1.75em; }   /* 28 / 32 at 1:1, +3 for the band: generous clear space */
   .engine_blueprint_hero .engine_blueprint_hero__detail-prompt { font-size: max(16px, 1.25em); line-height: 1.3; }
   .engine_blueprint_hero:not(.engine_blueprint_hero--enhanced) .engine_blueprint_hero__panel + .engine_blueprint_hero__panel { margin-top: 1.5em; padding-top: 1.5em; }
   .engine_blueprint_hero .engine_blueprint_hero__kicker { font-size: max(10px, 0.782em); font-weight: var(--equinet-fontweight-bold, 700); line-height: 1.43; }   /* body-sm → small */
@@ -631,14 +633,14 @@
   .engine_blueprint_hero .engine_blueprint_hero__panel--part .engine_blueprint_hero__panel-lead { display: none; }   /* the card beside the panel already shows this line */
   .engine_blueprint_hero .engine_blueprint_hero__chips { gap: 0.375em; }
   .engine_blueprint_hero .engine_blueprint_hero__chip { min-height: 2em; padding: 0 0.625em; font-size: max(10px, 0.782em); }          /* body-sm → small: three chips stay on one row in the side column */
-  .engine_blueprint_hero .engine_blueprint_hero__rich { margin-top: 1em; font-size: max(11px, 1.012em); line-height: 1.375; }   /* body 16 → body-lg 20 */
+  .engine_blueprint_hero .engine_blueprint_hero__rich { margin-top: 1.25em; font-size: max(11px, 1.012em); line-height: 1.5; }   /* body 16 → body-lg 20 */
   .engine_blueprint_hero .engine_blueprint_hero__rich > * + * { margin-top: 0.5em; }
   .engine_blueprint_hero .engine_blueprint_hero__panel-link,
   .engine_blueprint_hero .engine_blueprint_hero__panel-link:link,
   .engine_blueprint_hero .engine_blueprint_hero__panel-link:visited,
   .engine_blueprint_hero .engine_blueprint_hero__panel-link:hover,
   .engine_blueprint_hero .engine_blueprint_hero__panel-link:active,
-  .engine_blueprint_hero .engine_blueprint_hero__panel-link:focus-visible { margin-top: 1em; font-size: max(11px, 1.012em); gap: 0.5em; }
+  .engine_blueprint_hero .engine_blueprint_hero__panel-link:focus-visible { margin-top: 1.25em; font-size: max(11px, 1.012em); gap: 0.5em; }
   .engine_blueprint_hero .engine_blueprint_hero__panel-link-icon { width: 1.125em; height: 1.125em; }
 }
 
@@ -715,7 +717,7 @@
 .engine_blueprint_hero .engine_blueprint_hero__pnode svg { display: block; width: 100%; height: 100%; }
 .engine_blueprint_hero .engine_blueprint_hero__pnode .engine_blueprint_hero__mark-tile { fill: var(--equinet-color-black, #000000); transition: fill var(--equinet-motion-duration--ui, 200ms) var(--equinet-motion-ease--ui, ease) var(--engine_blueprint_hero-d, 0ms); }   /* not reached yet */
 .engine_blueprint_hero .engine_blueprint_hero__pnode.is-reached .engine_blueprint_hero__mark-tile { fill: var(--equinet-color-black, #000000); }
-.engine_blueprint_hero .engine_blueprint_hero__pnode.is-current .engine_blueprint_hero__mark-tile { fill: var(--equinet-color-black, #000000); }
+.engine_blueprint_hero .engine_blueprint_hero__pnode.is-current .engine_blueprint_hero__mark-tile { fill: var(--equinet-color-orange, #E06730); }   /* active step: amber tile */
 .engine_blueprint_hero .engine_blueprint_hero__pnode.is-current { outline: 2px solid var(--equinet-color-orange--dark, #D04F14); outline-offset: 2px; }   /* you are here */
 .engine_blueprint_hero .engine_blueprint_hero__pline { position: relative; flex: 1 1 0; min-width: 8px; height: 2px; margin: 0 6px; background: var(--equinet-color-border, #B1B7C8); }
 .engine_blueprint_hero .engine_blueprint_hero__pline::after { content: ""; position: absolute; inset: 0; background: var(--equinet-color-orange--dark, #D04F14); transform: scaleX(0); transform-origin: 0 50%; }
@@ -776,21 +778,21 @@
 .engine_blueprint_hero .engine_blueprint_hero__pager-name { font-size: 16px; font-weight: var(--equinet-fontweight-semibold, 600); line-height: 1.25; white-space: nowrap; color: var(--equinet-color-navy, #00426C); }
 .engine_blueprint_hero .engine_blueprint_hero__pager-icon { flex: 0 0 auto; width: 18px; height: 18px; transition: transform var(--equinet-motion-duration, 0.3s) var(--equinet-motion-ease, ease-in-out); }
 @media (min-width: 1280px) {
-  .engine_blueprint_hero .engine_blueprint_hero__progress { --engine_blueprint_hero-node: max(22px, 1.5em); margin-top: 1em; }
-  .engine_blueprint_hero .engine_blueprint_hero__progress + * { margin-top: 1em; }
-  .engine_blueprint_hero .engine_blueprint_hero__pline { height: max(2px, 0.125em); margin: 0 0.375em; }
-  .engine_blueprint_hero .engine_blueprint_hero__panel-head { column-gap: 1em; }
+  .engine_blueprint_hero .engine_blueprint_hero__progress { --engine_blueprint_hero-node: max(22px, 1.5em); margin-top: 1.25em; }
+  .engine_blueprint_hero .engine_blueprint_hero__progress + * { margin-top: 1.25em; }
+  .engine_blueprint_hero .engine_blueprint_hero__pline { height: max(2px, 0.125em); margin: 0 0.5em; }
+  .engine_blueprint_hero .engine_blueprint_hero__panel-head { column-gap: 1.125em; }
   .engine_blueprint_hero .engine_blueprint_hero__panel-tile { width: max(40px, 2.75em); height: max(40px, 2.75em); border-radius: max(4px, 0.3em); }
   .engine_blueprint_hero .engine_blueprint_hero__panel-heading .engine_blueprint_hero__kicker { font-size: max(10px, 0.736em); }
   .engine_blueprint_hero .engine_blueprint_hero__panel-heading .engine_blueprint_hero__panel-title { margin-top: 0.125em; }
-  .engine_blueprint_hero .engine_blueprint_hero__involves { margin-top: 1em; }
+  .engine_blueprint_hero .engine_blueprint_hero__involves { margin-top: 1.25em; }
   .engine_blueprint_hero .engine_blueprint_hero__involves-label { font-size: max(10px, 0.736em); }
-  .engine_blueprint_hero .engine_blueprint_hero__involves .engine_blueprint_hero__chips { margin-top: 0.5em; }
-  .engine_blueprint_hero .engine_blueprint_hero__panel > :nth-last-child(2):not(.engine_blueprint_hero__panel-head) { margin-bottom: 1.25em; }
+  .engine_blueprint_hero .engine_blueprint_hero__involves .engine_blueprint_hero__chips { margin-top: 0.75em; }
+  .engine_blueprint_hero .engine_blueprint_hero__panel > :nth-last-child(2):not(.engine_blueprint_hero__panel-head) { margin-bottom: 1.5em; }
   .engine_blueprint_hero .engine_blueprint_hero__detail { display: flex; flex-direction: column; }
   .engine_blueprint_hero .engine_blueprint_hero__panel { flex: 1 0 auto; }
-  .engine_blueprint_hero .engine_blueprint_hero__pager { gap: 0.75em; margin-top: 1em; padding-top: 0.75em;
-                    position: sticky; bottom: -1.25em; z-index: 2; padding-bottom: 1.25em; margin-bottom: -1.25em;   /* pinned to the panel's foot while the text scrolls */
+  .engine_blueprint_hero .engine_blueprint_hero__pager { gap: 0.75em; margin-top: 1.5em; padding-top: 1em;
+                    position: sticky; bottom: -1.75em; z-index: 2; padding-bottom: 1.75em; margin-bottom: -1.75em;   /* pinned to the panel's foot while the text scrolls */
                     background: var(--equinet-color-surface, #FFFFFF); }
   .engine_blueprint_hero .engine_blueprint_hero__pager::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 1.5em; pointer-events: none;
                              background: linear-gradient(to top, var(--equinet-color-surface, #FFFFFF), transparent); }   /* cut-off lines fade, never slice */
