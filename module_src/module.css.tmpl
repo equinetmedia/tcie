@@ -143,7 +143,7 @@
   font-family: T(font-body);
   text-align: left;
   cursor: pointer;
-  transition: box-shadow T(motion-duration) T(motion-ease), border-color T(motion-duration) T(motion-ease);
+  transition: box-shadow T(motion-duration) T(motion-ease), border-color T(motion-duration) T(motion-ease), background-color T(motion-duration--ui) T(motion-ease--ui);
 }
 .EBH .EBH__card--focus {
   /* focus box: orange--pale, 1px dashed orange--dark drawn as 4 repeating gradients so the dash matches 22 22 */
@@ -771,7 +771,8 @@
   @media (min-width: 1280px) and (hover: hover) and (pointer: fine) {
     .EBH .EBH__card:not(.EBH__card--focus) {
       transition: transform T(motion-duration--slow) T(motion-ease),           /* settle back: 0.6s */
-                  box-shadow T(motion-duration) T(motion-ease), border-color T(motion-duration) T(motion-ease);
+                  box-shadow T(motion-duration) T(motion-ease), border-color T(motion-duration) T(motion-ease),
+                  background-color T(motion-duration--ui) T(motion-ease--ui);
     }
     .EBH .EBH__card:not(.EBH__card--focus):hover,
     .EBH .EBH__card:not(.EBH__card--focus):focus-visible {
@@ -820,6 +821,36 @@
   .EBH .EBH__card, .EBH .EBH__engine, .EBH .EBH__detail { border: 1px solid CanvasText; }
   .EBH .EBH__card[aria-expanded="true"] { outline: 3px solid Highlight; }
 }
+
+/* ---- step card, hover / keyboard focus: the card goes night, the mark glows orange, the title turns orange ----
+   (reference: dark card, orange tile with glow, orange title, a hairline, white description). Layout never changes. */
+.EBH .EBH__card--step .EBH__name,
+.EBH .EBH__card--step .EBH__desc,
+.EBH .EBH__card--step .EBH__stepno,
+.EBH .EBH__card--step .EBH__badge { transition: color T(motion-duration--ui) T(motion-ease--ui), filter T(motion-duration--ui) T(motion-ease--ui); }
+.EBH .EBH__card--step .EBH__desc { position: relative; }
+.EBH .EBH__card--step .EBH__desc::before {
+  content: ""; position: absolute; left: 0; right: 0; top: -0.25em; height: 1px;   /* centred in the gap under the title */
+  background: T(color-night-600); opacity: 0; transition: opacity T(motion-duration--ui) T(motion-ease--ui);
+}
+@media (hover: hover) and (pointer: fine) {
+  .EBH .EBH__card--step:hover { background: T(color-night-default); border-color: T(color-night-default); }
+  .EBH .EBH__card--step:hover .EBH__name { color: T(color-orange--light); }                /* 6.1:1 on night */
+  .EBH .EBH__card--step:hover .EBH__desc { color: T(color-surface); }                      /* 15.9:1 */
+  .EBH .EBH__card--step:hover .EBH__desc::before { opacity: 1; }
+  .EBH .EBH__card--step:hover .EBH__stepno { color: T(color-night-500); }                  /* 6.0:1 */
+  .EBH .EBH__card--step:hover .EBH__more { color: T(color-orange--light); }
+  .EBH .EBH__card--step:hover .EBH__mark-tile { fill: T(color-orange--light); }
+  .EBH .EBH__card--step:hover .EBH__badge { filter: drop-shadow(0 0 0.75em color-mix(in srgb, T(color-orange--light) 55%, transparent)); }
+}
+.EBH .EBH__card--step:focus-visible { background: T(color-night-default); border-color: T(color-night-default); }
+.EBH .EBH__card--step:focus-visible .EBH__name,
+.EBH .EBH__card--step:focus-visible .EBH__more { color: T(color-orange--light); }
+.EBH .EBH__card--step:focus-visible .EBH__desc { color: T(color-surface); }
+.EBH .EBH__card--step:focus-visible .EBH__desc::before { opacity: 1; }
+.EBH .EBH__card--step:focus-visible .EBH__stepno { color: T(color-night-500); }
+.EBH .EBH__card--step:focus-visible .EBH__mark-tile { fill: T(color-orange--light); }
+.EBH .EBH__card--step:focus-visible .EBH__badge { filter: drop-shadow(0 0 0.75em color-mix(in srgb, T(color-orange--light) 55%, transparent)); }
 
 /* no orphan words on cards and panels */
 .EBH .EBH__name, .EBH .EBH__panel-title { text-wrap: balance; }
