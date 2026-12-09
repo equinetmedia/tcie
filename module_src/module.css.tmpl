@@ -202,7 +202,7 @@
 @media (max-width: 1279px) { .EBH .EBH__card--step .EBH__stepno { margin-bottom: -8px; } }   /* caption hugs its title (4px); the 12px gap is for the hairline */
 .EBH .EBH__badge { grid-area: badge; display: block; width: 40px; height: 40px; }
 .EBH .EBH__badge svg { display: block; width: 100%; height: 100%; }
-.EBH .EBH__mark-tile  { fill: T(color-night-default); transition: fill T(motion-duration--ui) T(motion-ease--ui) var(--L-d, 0ms); }   /* the mark's tile */
+.EBH .EBH__mark-tile  { fill: T(color-black); transition: fill T(motion-duration--ui) T(motion-ease--ui) var(--L-d, 0ms); }   /* the mark's tile */
 .EBH .EBH__mark-glyph { fill: T(color-surface); }                                                                                       /* the mark's white glyph */
 .EBH .EBH__stepno {
   grid-area: stepno;
@@ -687,7 +687,6 @@
 .EBH .EBH__dotted.is-reached::before {
   background: repeating-linear-gradient(90deg, T(color-orange--dark) 0 0.25em, transparent 0 0.5em);
 }
-.EBH .EBH__card--step.is-reached .EBH__mark-tile { fill: T(color-orange--dark); }   /* on the signal path the tile turns orange, as in the Engine hero */
 .EBH .EBH__outcome { transition: box-shadow T(motion-duration--ui) T(motion-ease--ui) var(--L-d, 0ms); }
 .EBH .EBH__outcome.is-reached { box-shadow: inset 0 0 0 2px T(color-orange--light), T(shadow-card--hover); }  /* 4.15:1 on navy */
 @media (min-width: 1280px) {
@@ -714,7 +713,7 @@
 .EBH .EBH__progress { --L-node: 24px; display: flex; align-items: center; margin-top: 20px; }
 .EBH .EBH__pnode { flex: 0 0 auto; width: var(--L-node); height: var(--L-node); border-radius: 11%; }
 .EBH .EBH__pnode svg { display: block; width: 100%; height: 100%; }
-.EBH .EBH__pnode .EBH__mark-tile { fill: T(color-charade-300); transition: fill T(motion-duration--ui) T(motion-ease--ui) var(--L-d, 0ms); }   /* not reached yet */
+.EBH .EBH__pnode .EBH__mark-tile { fill: T(color-black); transition: fill T(motion-duration--ui) T(motion-ease--ui) var(--L-d, 0ms); }   /* not reached yet */
 .EBH .EBH__pnode.is-reached .EBH__mark-tile { fill: T(color-orange--dark); }
 .EBH .EBH__pnode.is-current .EBH__mark-tile { fill: T(color-orange--dark); }
 .EBH .EBH__pnode.is-current { outline: 2px solid T(color-orange--dark); outline-offset: 2px; }   /* you are here */
