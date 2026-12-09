@@ -1,0 +1,213 @@
+{{ require_css(get_asset_url("/modules/tokens.css")) }}
+{#
+  engine_blueprint_hero — an interactive blueprint of The Commercial Intelligence Engine, built as a full-viewport hero.
+
+  Layouts (module.css):
+    >= 1280px  the blueprint: context row → five chained steps → outcomes, with "Behind the Engine" and a detail panel
+               beside it. The whole composition scales with the viewport (em units on the frame) so it fills the screen.
+    768–1279px step explorer: section tabs (Context / The Engine / Outcomes / Behind it); details sit beside the list.
+    <= 767px   step explorer: the steps form a vertical rail; tapping one opens its detail directly under it.
+  Every card that reveals something is a <button aria-expanded aria-controls> pointing at a panel in the detail region.
+  With JavaScript off, every panel and every section stays visible.
+
+  Icons: exact Lucide vectors from the Equinet design-system repo (assets/icons/lucide/), inlined. Editors choose an icon
+  from a fixed list; the vectors themselves are not editor-swappable.
+#}
+{% macro ebh_icon(icon_name) %}@@ICON_MACRO@@{% endmacro %}
+{% macro ebh_mark(mark_name) %}@@MARK_MACRO@@{% endmacro %}
+{% macro ebh_flow(kind) %}<span class="engine_blueprint_hero__{{ kind }}" aria-hidden="true"><span class="engine_blueprint_hero__c-tab"></span><span class="engine_blueprint_hero__c-line"></span><span class="engine_blueprint_hero__c-arrow"></span><span class="engine_blueprint_hero__c-dot"></span></span>{% endmacro %}
+
+{% set uid = 'ebh-' ~ (name|default('preview')) %}
+{% set lvl = module.blueprint_title_heading_level|default('h2') %}
+{% set sublevels = {'h1': 'h2', 'h2': 'h3', 'h3': 'h4', 'h4': 'h5', 'h5': 'h6', 'h6': 'h6'} %}
+{% set sub = sublevels[lvl] %}
+{% set bg = module.styles.background_color %}
+{% set pad = module.styles.section_padding.padding %}
+{% set n_steps = module.steps|length %}
+{% set n_out = module.outcomes|length %}
+{% set default_open = module.default_open_step|default('1') %}
+{% set views = module.view_tabs %}
+
+<section class="engine_blueprint_hero{% if module.styles.fill_viewport %} engine_blueprint_hero--fill{% endif %}"
+  id="{{ uid }}"
+  data-ebh-default="{% if default_open != '0' and default_open|int <= n_steps %}{{ uid }}-step-{{ default_open }}{% endif %}"
+  {% if module.show_blueprint_title %}aria-labelledby="{{ uid }}-title"{% else %}aria-label="{{ module.blueprint_title }}"{% endif %}
+  style="background-color: rgba({{ bg.color|convert_rgb }}, {{ bg.opacity / 100 }}); --engine_blueprint_hero-pad-top: {{ pad.top.value }}{{ pad.top.units }}; --engine_blueprint_hero-pad-right: {{ pad.right.value }}{{ pad.right.units }}; --engine_blueprint_hero-pad-bottom: {{ pad.bottom.value }}{{ pad.bottom.units }}; --engine_blueprint_hero-pad-left: {{ pad.left.value }}{{ pad.left.units }}; --engine_blueprint_hero-offset: {{ module.styles.viewport_offset|default(0) }}px;">
+  <div class="engine_blueprint_hero__frame">
+
+    {% if module.show_blueprint_title or module.blueprint_hint %}
+    <div class="engine_blueprint_hero__head">
+      {% if module.show_blueprint_title %}<{{ lvl }} class="engine_blueprint_hero__title" id="{{ uid }}-title">{{ module.blueprint_title }}</{{ lvl }}>{% endif %}
+      {% if module.blueprint_hint %}<p class="engine_blueprint_hero__hint">{{ module.blueprint_hint }}</p>{% endif %}
+    </div>
+    {% endif %}
+
+    {# Section tabs: tablet and phone only. Hidden until module.js enables them, so no-JS readers see every section. #}
+    <div class="engine_blueprint_hero__views" role="tablist" aria-label="{{ views.view_tabs_label }}" hidden>
+      {% for v in [['context', views.view_tabs_context], ['engine', views.view_tabs_engine], ['outcomes', views.view_tabs_outcomes], ['behind', views.view_tabs_behind]] %}
+      <button type="button" role="tab" class="engine_blueprint_hero__view" id="{{ uid }}-tab-{{ v[0] }}"
+        aria-controls="{{ uid }}-zone-{{ v[0] }}" aria-selected="{% if v[0] == 'engine' %}true{% else %}false{% endif %}"
+        tabindex="{% if v[0] == 'engine' %}0{% else %}-1{% endif %}" data-ebh-view="{{ v[0] }}">{{ v[1] }}</button>
+      {% endfor %}
+    </div>
+
+    <div class="engine_blueprint_hero__layout">
+      <div class="engine_blueprint_hero__board">
+
+        {# 1 · Context: the two context cards relate (dotted) to the shared problem, which flows into the Engine #}
+        <div class="engine_blueprint_hero__zone engine_blueprint_hero__zone--context" id="{{ uid }}-zone-context"
+          data-ebh-zone="context" data-ebh-label="{{ views.view_tabs_context }}" role="group" aria-label="{{ views.view_tabs_context }}">
+          <ul class="engine_blueprint_hero__context" role="list">
+            {% for item in module.context_items %}
+            {% set key = uid ~ '-context-' ~ loop.index %}
+            <li class="engine_blueprint_hero__context-item{% if item.context_items_is_problem %} engine_blueprint_hero__context-item--problem{% endif %}">
+              <button type="button" class="engine_blueprint_hero__card engine_blueprint_hero__card--{% if item.context_items_is_problem %}focus{% else %}plain{% endif %}"
+                id="{{ key }}-btn" aria-expanded="false" aria-controls="{{ key }}" data-ebh-item>
+                <span class="engine_blueprint_hero__icon" aria-hidden="true">{{ ebh_icon(item.context_items_icon) }}</span>
+                <span class="engine_blueprint_hero__name">{{ item.context_items_name }}</span>
+                <span class="engine_blueprint_hero__more" aria-hidden="true"></span>
+                <span class="engine_blueprint_hero__desc">{{ item.context_items_description }}</span>
+              </button>
+              {% if item.context_items_is_problem %}{{ ebh_flow('flow') }}{% else %}<span class="engine_blueprint_hero__dotted" aria-hidden="true"><span class="engine_blueprint_hero__c-tab"></span></span>{% endif %}
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        {# 2 · The Engine: a dashed container holding the chained steps #}
+        <div class="engine_blueprint_hero__zone engine_blueprint_hero__zone--engine" id="{{ uid }}-zone-engine"
+          data-ebh-zone="engine" data-ebh-label="{{ views.view_tabs_engine }}" role="group" aria-label="{{ views.view_tabs_engine }}">
+          <div class="engine_blueprint_hero__engine">
+            <p class="engine_blueprint_hero__eyebrow"><span class="engine_blueprint_hero__tile" aria-hidden="true">{{ ebh_icon('cog') }}</span><span>{{ module.engine_label }}</span></p>
+            <ol class="engine_blueprint_hero__steps" role="list" style="--engine_blueprint_hero-n: {{ n_steps }};">
+              {% for step in module.steps %}
+              {% set key = uid ~ '-step-' ~ loop.index %}
+              <li class="engine_blueprint_hero__step">
+                <button type="button" class="engine_blueprint_hero__card engine_blueprint_hero__card--step"
+                  id="{{ key }}-btn" aria-expanded="false" aria-controls="{{ key }}" data-ebh-item>
+                  <span class="engine_blueprint_hero__badge" aria-hidden="true">{{ ebh_mark(step.steps_icon) }}</span>
+                  <span class="engine_blueprint_hero__stepno" aria-hidden="true">Step {{ loop.index }}</span>
+                  <span class="engine_blueprint_hero__more" aria-hidden="true"></span>
+                  <span class="engine_blueprint_hero__name"><span class="engine_blueprint_hero__sr">Step {{ loop.index }}: </span>{{ step.steps_name }}</span>
+                  <span class="engine_blueprint_hero__desc">{{ step.steps_tagline }}</span>
+                </button>
+                {% if not loop.last %}{{ ebh_flow('chain') }}{% endif %}
+              </li>
+              {% endfor %}
+            </ol>
+          </div>
+          {# fan-out from the Engine to each outcome: one shared tab, one arrowhead and node dot per outcome #}
+          <span class="engine_blueprint_hero__fan{% if n_out == 1 %} engine_blueprint_hero__fan--single{% endif %}" aria-hidden="true">
+            <span class="engine_blueprint_hero__c-tab"></span>
+            <span class="engine_blueprint_hero__fan-stem"></span>
+            {% if n_out > 1 %}
+            <span class="engine_blueprint_hero__fan-bus" style="left: calc((100% - {{ n_out - 1 }} * 3em) / {{ n_out }} * 0.5); right: calc((100% - {{ n_out - 1 }} * 3em) / {{ n_out }} * 0.5);"></span>
+            {% endif %}
+            {% for o in module.outcomes %}
+            {% set k = loop.index0 %}
+            <span class="engine_blueprint_hero__fan-drop{% if loop.first or loop.last %} engine_blueprint_hero__fan-drop--end{% endif %}" style="left: calc((100% - {{ n_out - 1 }} * 3em) / {{ n_out }} * {{ k + 0.5 }} + {{ k }} * 3em);"><span class="engine_blueprint_hero__c-line"></span><span class="engine_blueprint_hero__c-arrow"></span><span class="engine_blueprint_hero__c-dot"></span></span>
+            {% endfor %}
+          </span>
+        </div>
+
+        {# 3 · Outcomes: parallel navy outcome boxes #}
+        <div class="engine_blueprint_hero__zone engine_blueprint_hero__zone--outcomes" id="{{ uid }}-zone-outcomes"
+          data-ebh-zone="outcomes" data-ebh-label="{{ views.view_tabs_outcomes }}" role="group" aria-label="{{ views.view_tabs_outcomes }}">
+          <ul class="engine_blueprint_hero__outcomes" role="list" style="--engine_blueprint_hero-n-out: {{ n_out }};">
+            {% for o in module.outcomes %}
+            <li class="engine_blueprint_hero__outcome">
+              <span class="engine_blueprint_hero__icon" aria-hidden="true">{{ ebh_icon(o.outcomes_icon) }}</span>
+              <span class="engine_blueprint_hero__name">{{ o.outcomes_name }}</span>
+              <span class="engine_blueprint_hero__desc">{{ o.outcomes_description }}</span>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+
+      </div>
+
+      <div class="engine_blueprint_hero__side">
+        {# 4 · Behind the Engine #}
+        {% if module.behind_items|length %}
+        <div class="engine_blueprint_hero__zone engine_blueprint_hero__zone--behind" id="{{ uid }}-zone-behind"
+          data-ebh-zone="behind" data-ebh-label="{{ views.view_tabs_behind }}" role="group" aria-label="{{ views.view_tabs_behind }}">
+          <div class="engine_blueprint_hero__behind">
+            <p class="engine_blueprint_hero__eyebrow"><span class="engine_blueprint_hero__tile" aria-hidden="true">{{ ebh_icon('layers') }}</span><span>{{ module.behind_label }}</span></p>
+            <ul class="engine_blueprint_hero__behind-list" role="list">
+              {% for b in module.behind_items %}
+              {% set key = uid ~ '-behind-' ~ loop.index %}
+              <li class="engine_blueprint_hero__behind-item">
+                <button type="button" class="engine_blueprint_hero__card engine_blueprint_hero__card--row"
+                  id="{{ key }}-btn" aria-expanded="false" aria-controls="{{ key }}" data-ebh-item>
+                  <span class="engine_blueprint_hero__icon" aria-hidden="true">{{ ebh_icon(b.behind_items_icon) }}</span>
+                  <span class="engine_blueprint_hero__name">{{ b.behind_items_name }}</span>
+                  <span class="engine_blueprint_hero__more" aria-hidden="true"></span>
+                  <span class="engine_blueprint_hero__desc">{{ b.behind_items_description }}</span>
+                </button>
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+        {% endif %}
+
+        {# 5 · Detail region: one panel per selectable part. module.js shows the selected one; without JS all show. #}
+        <div class="engine_blueprint_hero__detail-slot">
+          <div class="engine_blueprint_hero__detail" id="{{ uid }}-detail" aria-live="polite" tabindex="0" role="region" aria-label="{{ module.detail_label }}">
+            <p class="engine_blueprint_hero__detail-prompt" hidden>{{ module.detail_prompt }}</p>
+
+            {% for item in module.context_items %}
+            {% set key = uid ~ '-context-' ~ loop.index %}
+            <div class="engine_blueprint_hero__panel engine_blueprint_hero__panel--part" id="{{ key }}" role="region" aria-labelledby="{{ key }}-title">
+              <p class="engine_blueprint_hero__kicker">{{ views.view_tabs_context }}</p>
+              <{{ sub }} class="engine_blueprint_hero__panel-title" id="{{ key }}-title">{{ item.context_items_name }}</{{ sub }}>
+              <p class="engine_blueprint_hero__panel-lead">{{ item.context_items_description }}</p>
+              <div class="engine_blueprint_hero__rich">{{ item.context_items_detail }}</div>
+            </div>
+            {% endfor %}
+
+            {% for step in module.steps %}
+            {% set key = uid ~ '-step-' ~ loop.index %}
+            <div class="engine_blueprint_hero__panel engine_blueprint_hero__panel--part" id="{{ key }}" role="region" aria-labelledby="{{ key }}-title">
+              <p class="engine_blueprint_hero__kicker">Step {{ loop.index }} of {{ n_steps }}</p>
+              <{{ sub }} class="engine_blueprint_hero__panel-title" id="{{ key }}-title">{{ step.steps_name }}</{{ sub }}>
+              <p class="engine_blueprint_hero__panel-lead">{{ step.steps_tagline }}</p>
+              {% if step.steps_chips|length %}
+              <ul class="engine_blueprint_hero__chips" role="list">
+                {% for chip in step.steps_chips %}<li class="engine_blueprint_hero__chip">{{ chip.steps_chips_label }}</li>{% endfor %}
+              </ul>
+              {% endif %}
+              <div class="engine_blueprint_hero__rich">{{ step.steps_detail }}</div>
+              {% if step.steps_link.url.href and step.steps_link_text %}
+              {% set ln = step.steps_link %}
+              <a class="engine_blueprint_hero__panel-link" href="{{ ln.url.href }}"{% if ln.open_in_new_tab %} target="_blank"{% endif %}{% if ln.open_in_new_tab and ln.no_follow %} rel="noopener nofollow"{% elif ln.open_in_new_tab %} rel="noopener"{% elif ln.no_follow %} rel="nofollow"{% endif %}><span class="engine_blueprint_hero__panel-link-label">{{ step.steps_link_text }}</span><span class="engine_blueprint_hero__panel-link-icon" aria-hidden="true">{{ ebh_icon('arrow-right') }}</span></a>
+              {% endif %}
+            </div>
+            {% endfor %}
+
+            {# Previous / Next for step panels: module.js clones this into each step panel and fills in the step names #}
+            <template class="engine_blueprint_hero__pager-tpl"><div class="engine_blueprint_hero__pager">
+              <button type="button" class="engine_blueprint_hero__pager-btn engine_blueprint_hero__pager-btn--prev" data-ebh-go="-1"><span class="engine_blueprint_hero__pager-icon" aria-hidden="true">{{ ebh_icon('arrow-left') }}</span><span class="engine_blueprint_hero__pager-text"><span class="engine_blueprint_hero__pager-dir">{{ module.pager_prev_label }}</span><span class="engine_blueprint_hero__pager-name"></span></span></button>
+              <button type="button" class="engine_blueprint_hero__pager-btn engine_blueprint_hero__pager-btn--next" data-ebh-go="1"><span class="engine_blueprint_hero__pager-text"><span class="engine_blueprint_hero__pager-dir">{{ module.pager_next_label }}</span><span class="engine_blueprint_hero__pager-name"></span></span><span class="engine_blueprint_hero__pager-icon" aria-hidden="true">{{ ebh_icon('arrow-right') }}</span></button>
+            </div></template>
+
+            {% for b in module.behind_items %}
+            {% set key = uid ~ '-behind-' ~ loop.index %}
+            <div class="engine_blueprint_hero__panel" id="{{ key }}" role="region" aria-labelledby="{{ key }}-title">
+              <p class="engine_blueprint_hero__kicker">{{ module.behind_label }}</p>
+              <{{ sub }} class="engine_blueprint_hero__panel-title" id="{{ key }}-title">{{ b.behind_items_name }}</{{ sub }}>
+              <p class="engine_blueprint_hero__panel-lead">{{ b.behind_items_description }}</p>
+              <div class="engine_blueprint_hero__rich">{{ b.behind_items_detail }}</div>
+              {% if b.behind_items_link.url.href and b.behind_items_link_text %}
+              {% set ln = b.behind_items_link %}
+              <a class="engine_blueprint_hero__panel-link" href="{{ ln.url.href }}"{% if ln.open_in_new_tab %} target="_blank"{% endif %}{% if ln.open_in_new_tab and ln.no_follow %} rel="noopener nofollow"{% elif ln.open_in_new_tab %} rel="noopener"{% elif ln.no_follow %} rel="nofollow"{% endif %}><span class="engine_blueprint_hero__panel-link-label">{{ b.behind_items_link_text }}</span><span class="engine_blueprint_hero__panel-link-icon" aria-hidden="true">{{ ebh_icon('arrow-right') }}</span></a>
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+    {% if module.source_note %}<p class="engine_blueprint_hero__source">{{ module.source_note }}</p>{% endif %}
+  </div>
+</section>

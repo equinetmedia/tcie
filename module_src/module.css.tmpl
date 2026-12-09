@@ -1,0 +1,811 @@
+/* ==========================================================================================================
+   engine_blueprint_hero — interactive blueprint of The Commercial Intelligence Engine (full-viewport hero)
+
+   Source of every measurement: the eqg infographic style measured from the Equinet design system's
+   assets/infographics/ (1200 px reference set, 2026-12-01) and skills/equinet-infographic/references/
+   visual-language.md. Desktop sizes are written in em on the frame; at a 1920 x 1080 viewport 1em = 16px, so
+   1.5em = 24px (--equinet-fontsize-h4), 2em = 32px (h3), 2.25em = 36px (section-heading), 1.25em = 20px (h5),
+   exactly the reference set's type scale at 1:1.
+   Every colour, shadow, radius and motion value reads tokens.css (/modules/tokens.css) with its value as fallback.
+   Breakpoints (literals, never tokens): <= 767 phone explorer · 768–1279 tablet explorer · >= 1280 blueprint.
+   1280 rather than 1024: below it five steps in a row leave text columns too narrow to read (eqg min column 240).
+   ========================================================================================================== */
+
+.EBH {
+  container-type: inline-size;                      /* cqi on the frame = this section's width, scrollbar excluded */
+  position: relative;
+  box-sizing: border-box;
+  padding: var(--L-pad-top, 0px) var(--L-pad-right, 0px) var(--L-pad-bottom, 0px) var(--L-pad-left, 0px);
+  font-family: T(font-body);
+  color: T(color-body);
+  -webkit-font-smoothing: antialiased;
+}
+.EBH *, .EBH *::before, .EBH *::after { box-sizing: border-box; }
+.EBH [hidden] { display: none !important; }
+.EBH .EBH__sr {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ---- theme resets: the portal theme styles p, headings, lists and buttons globally ---- */
+.EBH p, .EBH h1, .EBH h2, .EBH h3, .EBH h4, .EBH h5, .EBH h6 { margin: 0; text-transform: none; }
+@property --L-lead { syntax: '<length>'; inherits: true; initial-value: 0px; }   /* leading icon / badge box, resolved at the card */
+@property --L-name { syntax: '<length>'; inherits: true; initial-value: 0px; }   /* card name font size, resolved at the card */
+@property --L-bw   { syntax: '<length>'; inherits: true; initial-value: 0px; }   /* badge stroke, resolved at the card */
+
+.EBH ul, .EBH ol { list-style: none; margin: 0; padding: 0; }
+.EBH li { margin: 0; padding: 0; }
+.EBH li::before, .EBH li::marker { content: none; }
+.EBH svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+/* ---- module-local scale (explorer defaults; the blueprint redefines them in em) ---- */
+.EBH__frame {
+  --L-gap-v: 40px;                                  /* explorer rail gap carrying a connector (phone flow 56 → 40 in a list) */
+  --L-tab-l: 21px;  --L-tab-t: 8px;                 /* port tab, phone: 21 x 8 (visual-language.md) */
+  --L-line: 2.5px;                                  /* connector line, phone */
+  --L-arrow-l: 11px; --L-arrow-w: 13px;             /* arrowhead, phone: 11 long x 13 wide */
+  --L-dot: 16px;                                    /* node dot, phone: r 8 */
+  --L-dash: 12px;                                   /* dashed outline, phone: 12 12 */
+  font-size: 16px;                                  /* --equinet-fontsize-body */
+  display: flex;
+  flex-direction: column;
+  gap: 16px;                                        /* --equinet-space-sm */
+  padding: 24px 16px 32px;                          /* phone: space-md top, space-sm sides, space-lg bottom */
+}
+.EBH--fill .EBH__frame {
+  min-height: calc(100vh - var(--L-offset, 0px));
+  min-height: calc(100svh - var(--L-offset, 0px)); /* fills the device: viewport minus a fixed site header */
+}
+
+/* ---- head ---- */
+.EBH .EBH__title {
+  font-family: T(font-body);
+  font-size: 20px;                                  /* phone title: --equinet-fontsize-h5 */
+  font-weight: T(fontweight-semibold);
+  line-height: 1.3;                                 /* 26 / 20, eqg phone title line box */
+  letter-spacing: T(letterspacing-card-heading);
+  color: T(color-heading);
+  text-wrap: balance;
+}
+.EBH .EBH__hint {
+  margin-top: 4px;
+  font-size: 14px;                                  /* --equinet-fontsize-small */
+  line-height: 1.43;                                /* 20 / 14 */
+  color: T(color-body);
+}
+
+/* ---- section tabs (tablet + phone, only when module.js is running) ---- */
+.EBH__views {
+  position: relative;
+  display: flex;
+  gap: 8px;                                         /* --equinet-space-2xs */
+  overflow-x: auto;
+  padding: 4px;                                     /* room for the focus ring inside the scroller */
+  margin: -4px;
+  scrollbar-width: none;
+}
+.EBH .EBH__view {
+  all: unset;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;                                 /* touch target */
+  padding: 0 16px;                                  /* --equinet-space-sm */
+  border: 1px solid T(color-border);
+  border-radius: T(radius-card);
+  background: T(color-surface);
+  color: T(color-heading);
+  font-family: T(font-body);
+  font-size: 16px;
+  font-weight: T(fontweight-semibold);
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color T(motion-duration--ui) T(motion-ease--ui), color T(motion-duration--ui) T(motion-ease--ui);
+}
+.EBH .EBH__view[aria-selected="true"] {
+  background: T(color-navy);
+  border-color: T(color-navy);
+  color: T(color-surface);
+}
+.EBH .EBH__view:focus-visible { outline: 3px solid T(color-navy); outline-offset: 3px; }
+
+/* ---- layout: explorer is a single flowing column (board and side dissolve into it) ---- */
+.EBH__layout { display: flex; flex-direction: column; gap: 24px; flex: 1 1 auto; }
+.EBH__board, .EBH__side { display: contents; }
+.EBH__zone { min-width: 0; }
+.EBH__zone--behind { order: 4; }
+.EBH__detail-slot { order: 5; }
+.EBH__source { order: 6; }
+
+/* ==== cards ============================================================================================== */
+.EBH .EBH__card {
+  all: unset;
+  box-sizing: border-box;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "icon name more" ". desc desc";
+  column-gap: 12px;                                 /* --equinet-space-xs */
+  row-gap: 4px;
+  align-items: center;
+  width: 100%;
+  padding: 20px;                                    /* phone card padding (visual-language.md) */
+  -webkit-tap-highlight-color: transparent;         /* the selected ring is the feedback; no browser wash */
+  border: 1px solid T(color-border);
+  border-radius: T(radius-card);
+  background-color: T(color-surface);
+  background-image: linear-gradient(180deg, T(color-surface--alt), T(color-surface));
+  box-shadow: T(shadow-card--hover);
+  color: T(color-heading);
+  font-family: T(font-body);
+  text-align: left;
+  cursor: pointer;
+  transition: box-shadow T(motion-duration) T(motion-ease), border-color T(motion-duration) T(motion-ease);
+}
+.EBH .EBH__card--focus {
+  /* focus box: orange--pale, 1px dashed orange--dark drawn as 4 repeating gradients so the dash matches 22 22 */
+  border-color: transparent;
+  background-color: T(color-orange--pale);
+  background-image:
+    repeating-linear-gradient(90deg, T(color-orange--dark) 0 var(--L-dash), transparent 0 calc(var(--L-dash) * 2)),
+    repeating-linear-gradient(90deg, T(color-orange--dark) 0 var(--L-dash), transparent 0 calc(var(--L-dash) * 2)),
+    repeating-linear-gradient(180deg, T(color-orange--dark) 0 var(--L-dash), transparent 0 calc(var(--L-dash) * 2)),
+    repeating-linear-gradient(180deg, T(color-orange--dark) 0 var(--L-dash), transparent 0 calc(var(--L-dash) * 2));
+  background-size: 100% 1px, 100% 1px, 1px 100%, 1px 100%;
+  background-position: 0 0, 0 100%, 0 0, 100% 0;
+  background-repeat: no-repeat;
+  background-origin: border-box;
+  box-shadow: none;                                 /* focus boxes are flat */
+}
+.EBH .EBH__card--row { box-shadow: T(shadow-card); }
+
+.EBH .EBH__card:hover { border-color: T(color-diagram-line); }
+.EBH .EBH__card--focus:hover { border-color: transparent; box-shadow: inset 0 0 0 1px T(color-orange--dark); }
+.EBH .EBH__card[aria-expanded="true"] { box-shadow: inset 0 0 0 2px T(color-orange--dark), T(shadow-card--hover); border-color: T(color-orange--dark); }
+.EBH .EBH__card--focus[aria-expanded="true"] { box-shadow: inset 0 0 0 2px T(color-orange--dark); }
+.EBH .EBH__card--row[aria-expanded="true"] { box-shadow: inset 0 0 0 2px T(color-orange--dark), T(shadow-card); }
+.EBH .EBH__card:focus-visible { outline: 3px solid T(color-navy); outline-offset: 3px; }  /* navy ring: README rule */
+
+.EBH .EBH__icon { grid-area: icon; width: 28px; height: 28px; color: T(color-orange); }   /* phone icon 28 */
+.EBH .EBH__card--focus .EBH__icon { color: T(color-orange--dark); }
+.EBH .EBH__name {
+  grid-area: name;
+  font-size: 18px;                                  /* phone box name: --equinet-fontsize-h6 */
+  font-weight: T(fontweight-semibold);
+  line-height: 1.2222;                              /* 22 / 18 */
+  letter-spacing: T(letterspacing-card-heading);
+  color: T(color-heading);
+}
+.EBH .EBH__desc {
+  grid-area: desc;
+  font-size: 16px;                                  /* phone description: --equinet-fontsize-body */
+  line-height: 1.375;                               /* 22 / 16 */
+  color: T(color-muted);
+}
+/* "•••": the reference set's "more" mark, drawn only on parts that open something */
+.EBH .EBH__more {
+  grid-area: more;
+  align-self: start;
+  width: 18px; height: 8px;
+  margin-top: 10px;                                 /* (28 icon - 8 dots) / 2: dots centre on the icon */
+  color: T(color-muted);
+  background: radial-gradient(circle, currentColor 0 2px, transparent 2.4px) 0 50% / 6px 100% repeat-x;
+  transition: color T(motion-duration--ui) T(motion-ease--ui);
+}
+.EBH .EBH__card:hover .EBH__more, .EBH .EBH__card[aria-expanded="true"] .EBH__more { color: T(color-orange--dark); }
+
+/* step tile: the step's icon on a soft rounded tile (fills orange when the signal path reaches it); the number is a caption beside it */
+.EBH .EBH__card--step .EBH__more { margin-top: 16px; }   /* (40 mark - 8 dots) / 2 */
+.EBH .EBH__badge { grid-area: badge; display: block; width: 40px; height: 40px; }
+.EBH .EBH__badge svg { display: block; width: 100%; height: 100%; }
+.EBH .EBH__mark-tile  { fill: T(color-night-default); transition: fill T(motion-duration--ui) T(motion-ease--ui) var(--L-d, 0ms); }   /* the mark's tile */
+.EBH .EBH__mark-glyph { fill: T(color-surface); }                                                                                       /* the mark's white glyph */
+.EBH .EBH__stepno {
+  grid-area: stepno;
+  align-self: end;
+  font-size: 12px;                                  /* --equinet-fontsize-kicker */
+  font-weight: T(fontweight-bold);
+  line-height: 1.33;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: T(color-muted);
+}
+
+/* ==== connectors: port tab on the source edge → line → arrowhead → node dot on the target edge ================ */
+.EBH .EBH__flow, .EBH .EBH__chain, .EBH .EBH__fan-drop {
+  position: absolute;
+  z-index: 3;
+  width: 0;
+  pointer-events: none;
+}
+.EBH .EBH__c-tab, .EBH .EBH__c-line, .EBH .EBH__c-arrow, .EBH .EBH__c-dot { position: absolute; display: block; }
+.EBH .EBH__c-tab { background: T(color-diagram-line); border-radius: 1px; }
+.EBH .EBH__c-line { background: T(color-charade-300); }
+.EBH .EBH__c-arrow { background: T(color-charade-300); }
+.EBH .EBH__c-dot { background: T(color-diagram-line); border-radius: 50%; width: var(--L-dot); height: var(--L-dot); }
+
+/* vertical connector (default): box is 0 wide, var(--L-gap-v) tall, hanging below its source */
+.EBH .EBH__flow, .EBH .EBH__chain { top: 100%; left: 50%; height: var(--L-gap-v); }
+.EBH .EBH__flow .EBH__c-tab, .EBH .EBH__chain .EBH__c-tab {
+  width: var(--L-tab-l); height: var(--L-tab-t);
+  left: calc(var(--L-tab-l) / -2); top: calc(var(--L-tab-t) / -2);
+}
+.EBH .EBH__flow .EBH__c-line, .EBH .EBH__chain .EBH__c-line, .EBH .EBH__fan-drop .EBH__c-line {
+  width: var(--L-line);
+  left: calc(var(--L-line) / -2);
+  top: 0;
+  bottom: calc(var(--L-dot) / 2 + 2px + var(--L-arrow-l) - 1px);
+}
+.EBH .EBH__flow .EBH__c-arrow, .EBH .EBH__chain .EBH__c-arrow, .EBH .EBH__fan-drop .EBH__c-arrow {
+  width: var(--L-arrow-w); height: var(--L-arrow-l);
+  left: calc(var(--L-arrow-w) / -2);
+  bottom: calc(var(--L-dot) / 2 + 2px);             /* tip stops 2px short of the dot */
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.EBH .EBH__flow .EBH__c-dot, .EBH .EBH__chain .EBH__c-dot, .EBH .EBH__fan-drop .EBH__c-dot {
+  left: calc(var(--L-dot) / -2);
+  bottom: calc(var(--L-dot) / -2);                  /* centred on the target edge */
+}
+
+/* explorer: only the step rail keeps connectors */
+.EBH .EBH__flow, .EBH .EBH__dotted, .EBH .EBH__fan { display: none; }
+
+/* ==== zones ============================================================================================= */
+.EBH .EBH__context { display: grid; gap: 16px; }
+
+.EBH .EBH__engine {
+  position: relative;
+  padding: 16px;                                    /* phone container padding */
+  border-radius: T(radius-card);
+  background-color: T(color-diagram-tint--pale);
+  background-image:
+    repeating-linear-gradient(90deg, T(color-diagram-line) 0 var(--L-dash), transparent 0 calc(var(--L-dash) * 2)),
+    repeating-linear-gradient(90deg, T(color-diagram-line) 0 var(--L-dash), transparent 0 calc(var(--L-dash) * 2)),
+    repeating-linear-gradient(180deg, T(color-diagram-line) 0 var(--L-dash), transparent 0 calc(var(--L-dash) * 2)),
+    repeating-linear-gradient(180deg, T(color-diagram-line) 0 var(--L-dash), transparent 0 calc(var(--L-dash) * 2));
+  background-size: 100% 1px, 100% 1px, 1px 100%, 1px 100%;
+  background-position: 0 0, 0 100%, 0 0, 100% 0;
+  background-repeat: no-repeat;
+}
+.EBH .EBH__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;                                        /* --equinet-space-xs */
+  margin-bottom: 16px;
+  font-size: 14px;                                  /* phone eyebrow: --equinet-fontsize-small */
+  font-weight: T(fontweight-bold);                  /* phone eyebrow 700 */
+  line-height: 1.43;
+  letter-spacing: 0.14em;                           /* no token: logged in assets/infographics/README.md */
+  text-transform: uppercase;
+  color: T(color-heading);
+}
+.EBH .EBH__tile {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 40px; height: 40px;
+  border-radius: 5px;                               /* 9 at 80px, scaled (radius = 0.11 x tile) */
+  background: T(color-night-default);
+  color: T(color-surface);
+}
+.EBH .EBH__tile svg { width: 50%; height: 50%; }
+
+.EBH .EBH__steps { display: flex; flex-direction: column; gap: var(--L-gap-v); }
+.EBH .EBH__step { position: relative; }
+.EBH .EBH__card--step { grid-template-areas: "badge stepno more" "badge name more" ". desc desc"; align-items: start; }
+.EBH .EBH__card--step .EBH__name { align-self: start; }
+
+.EBH .EBH__outcomes { display: grid; gap: 16px; }
+.EBH .EBH__outcome {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "icon name" ". desc";
+  column-gap: 12px;
+  row-gap: 4px;
+  align-items: center;
+  padding: 20px;
+  border-radius: T(radius-card);
+  background: T(color-navy);
+  box-shadow: T(shadow-card--hover);
+}
+.EBH .EBH__outcome .EBH__icon { color: T(color-orange--light); }       /* 4.15:1 on navy, graphic */
+.EBH .EBH__outcome .EBH__name { color: T(color-surface); }             /* 10.52:1 */
+.EBH .EBH__outcome .EBH__desc { color: T(color-diagram-tint--pale); }  /* 9.00:1 */
+
+.EBH .EBH__behind {
+  padding: 16px;
+  border: 1px solid T(color-border);
+  border-radius: T(radius-card);
+  background: T(color-charade-50);
+}
+.EBH .EBH__behind-list { display: grid; gap: 12px; }
+
+.EBH .EBH__source { font-size: 14px; line-height: 1.43; color: T(color-body); }
+
+/* ==== detail ============================================================================================ */
+.EBH .EBH__detail {
+  padding: 20px;
+  border: 1px solid T(color-border);
+  border-radius: T(radius-card);
+  background: T(color-surface);
+  box-shadow: T(shadow-card);
+}
+.EBH .EBH__detail { border-top: 3px solid T(color-orange--dark); }   /* same orange as the selected card: the panel belongs to it */
+.EBH .EBH__detail:focus-visible { outline: 3px solid T(color-navy); outline-offset: 3px; }  /* scrolls on desktop: keyboard reachable */
+.EBH .EBH__detail-prompt { font-size: 16px; line-height: 1.375; color: T(color-muted); }
+/* without JS every panel shows: separate them. With JS only one shows, so no separator */
+.EBH:not(.EBH--enhanced) .EBH__panel + .EBH__panel { margin-top: 24px; padding-top: 24px; border-top: 1px solid T(color-border); }
+.EBH .EBH__kicker {
+  font-size: 14px;
+  font-weight: T(fontweight-bold);
+  line-height: 1.43;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: T(color-heading);
+}
+.EBH .EBH__panel-title {
+  margin-top: 4px;
+  font-family: T(font-body);
+  font-size: 20px;                                  /* --equinet-fontsize-h5 */
+  font-weight: T(fontweight-semibold);
+  line-height: 1.3;
+  letter-spacing: T(letterspacing-card-heading);
+  color: T(color-heading);
+}
+.EBH .EBH__panel-lead { margin-top: 4px; font-size: 16px; line-height: 1.375; color: T(color-body); }
+.EBH .EBH__chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.EBH .EBH__chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 29px;                                 /* phone chip: 14 x 2.05 */
+  padding: 0 11px;                                  /* 14 x 0.8 */
+  border: 1px solid T(color-border);
+  border-radius: 7.5px;                             /* chip radius from the reference set */
+  font-size: 14px;
+  line-height: 1.2;
+  color: T(color-muted);
+}
+.EBH .EBH__rich { margin-top: 12px; font-size: 16px; line-height: 1.375; color: T(color-muted); }
+.EBH .EBH__rich > * + * { margin-top: 8px; }
+.EBH .EBH__rich ul { list-style: disc; padding-left: 1.25em; }
+.EBH .EBH__rich li { margin-top: 2px; }
+.EBH .EBH__rich li::marker { content: normal; color: T(color-diagram-line); }
+
+/* textual link: theme-hardened across every state (navy label, arrow slides on hover) */
+.EBH .EBH__panel-link,
+.EBH .EBH__panel-link:link,
+.EBH .EBH__panel-link:visited,
+.EBH .EBH__panel-link:hover,
+.EBH .EBH__panel-link:active,
+.EBH .EBH__panel-link:focus-visible {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  min-height: 24px;
+  font-size: 16px;
+  font-weight: T(fontweight-semibold);
+  line-height: 1.375;
+  color: T(color-navy) !important;
+  text-decoration: none !important;
+  background: none !important;
+}
+.EBH .EBH__panel-link-label, .EBH .EBH__panel-link-icon { color: inherit; }
+.EBH .EBH__panel-link:hover .EBH__panel-link-label { text-decoration: underline !important; text-underline-offset: 3px; }
+.EBH .EBH__panel-link:focus-visible { outline: 3px solid T(color-navy); outline-offset: 3px; }
+.EBH .EBH__panel-link-icon {
+  display: inline-block; width: 18px; height: 18px;
+  transition: transform T(motion-duration) T(motion-ease);
+}
+.EBH .EBH__panel-link:hover .EBH__panel-link-icon, .EBH .EBH__panel-link:focus-visible .EBH__panel-link-icon { transform: translateX(8px); }
+
+/* ---- phone (≤ 767): the selected part's detail opens inline, under the part (module.js moves it) ---- */
+@media (max-width: 767px) {
+  .EBH .EBH__frame {
+    padding-top: min(var(--L-pad-top, 0px), 24px);
+  }
+  .EBH { padding: min(var(--L-pad-top, 0px), 24px) min(var(--L-pad-right, 0px), 16px) min(var(--L-pad-bottom, 0px), 24px) min(var(--L-pad-left, 0px), 16px); }
+  .EBH--enhanced:not(.EBH--has-selection) .EBH__detail-slot { display: none; }
+  .EBH .EBH__card + .EBH__detail { margin-top: 12px; position: relative; z-index: 2; }
+  .EBH__views { gap: 6px; }
+  .EBH .EBH__view { flex: 1 1 auto; justify-content: center; padding: 0 10px; font-size: 14px; }   /* 4 tabs in 328px */
+  .EBH--enhanced .EBH__detail-prompt { display: none; }
+}
+
+/* ---- tablet (768–1279): section on the left, detail on the right ---- */
+@media (min-width: 768px) and (max-width: 1279px) {
+  .EBH .EBH__frame { padding: 32px; gap: 24px; }    /* --equinet-space-lg */
+  .EBH .EBH__title { font-size: 24px; line-height: 1.25; }   /* --equinet-fontsize-h4 */
+  .EBH .EBH__hint { font-size: 16px; line-height: 1.375; }
+  .EBH__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+    grid-auto-flow: row;
+    column-gap: 32px;
+    row-gap: 24px;
+    align-items: start;
+  }
+  .EBH__zone, .EBH__source { grid-column: 1; }
+  .EBH__detail-slot { grid-column: 2; grid-row: 1 / span 5; position: sticky; top: 24px; align-self: start; }
+  .EBH[data-ebh-view="outcomes"] .EBH__detail-slot { display: none; }
+  .EBH[data-ebh-view="outcomes"] .EBH__zone--outcomes { grid-column: 1 / -1; }
+  .EBH .EBH__detail { padding: 24px; }
+}
+
+/* ==========================================================================================================
+   ≥ 1280: the blueprint. The frame's font-size scales with the viewport so the whole composition (designed at
+   120em x ~67em = 1920 x 1072 at 16px) fills the screen: limited by width or by height, whichever runs out first,
+   never below 10px or above 24px (1.5x, for 2560 / 2880 wide screens). Text that would fall under 14px (16px for
+   names) is held there with max().
+   ========================================================================================================== */
+@media (min-width: 1280px) {
+  .EBH .EBH__frame {
+    --L-gap-v: 5em;                                 /* 80: gap carrying a connector (2xl + lg), the reference set's 72–88 */
+    --L-gap-h: 3.5em;
+    --L-gap-ctx: 5em;                               /* 80: gap carrying a dotted link (2xl + lg) */
+    --L-tab-l: 1.875em; --L-tab-t: 0.6875em;        /* tab 30 x 11 */
+    --L-line: max(2px, 0.21875em);                  /* 3.5 */
+    --L-arrow-l: 0.9375em; --L-arrow-w: 1.125em;    /* arrowhead 15 x 18 */
+    --L-dot: 1.375em;                               /* node dot r 11 */
+    --L-dash: 1.375em;                              /* dash 22 22 */
+    font-size: clamp(10px, min(calc(100vw / 120), calc((100vh - var(--L-offset, 0px)) / 67)), 24px);
+    font-size: clamp(10px, min(calc(100cqi / 120), calc((100svh - var(--L-offset, 0px)) / 67)), 24px);
+    width: 100%;
+    max-width: 120em;
+    margin-inline: auto;
+    justify-content: center;
+    gap: 3em;                                       /* title → content: 48 = --equinet-space-2xl */
+    padding: 3em;                                   /* 48 = --equinet-space-2xl at 1:1 */
+  }
+  .EBH__views { display: none !important; }
+
+  .EBH .EBH__head { display: flex; align-items: baseline; justify-content: space-between; gap: 2em; }
+  .EBH .EBH__title { font-size: 2.25em; line-height: 1.2222; }        /* 36 / 44: --equinet-fontsize-section-heading */
+  .EBH .EBH__hint { margin: 0; font-size: clamp(16px, 1.1em, 20px); line-height: 1.375; white-space: nowrap; }   /* body → body-lg */
+
+  .EBH__layout { display: grid; grid-template-columns: minmax(0, 1fr) 27.5em; column-gap: 3em; flex: 0 0 auto; }
+  .EBH__board { display: flex; flex-direction: column; min-width: 0; }
+  .EBH__side { display: flex; flex-direction: column; gap: 1.5em; min-width: 0; contain: size; }  /* height = the board's */
+
+  /* cards at 1:1 desktop type */
+  .EBH .EBH__card { height: 100%; padding: 1.5em; column-gap: 0.75em; row-gap: 0.5em; grid-template-areas: "icon name more" "desc desc desc"; }
+  .EBH .EBH__card, .EBH .EBH__outcome { --L-lead: 2.25em; --L-name: clamp(18px, 1.25em, 24px); }  /* leading icon 36; name h6 18 → card-heading 24 */
+  .EBH .EBH__card--step { --L-lead: max(32px, 2.5em); }   /* service mark 40 at 1:1 */
+  .EBH .EBH__icon { width: var(--L-lead); height: var(--L-lead); }                       /* 36 */
+  .EBH .EBH__name { font-size: var(--L-name); line-height: 1.25; }                       /* 24 / 30: card-heading (compact name) */
+  .EBH .EBH__desc { font-size: clamp(16px, 1.1em, 20px); line-height: 1.375; }   /* body 16 → body-lg 20 */
+  .EBH .EBH__card--step .EBH__desc { font-size: clamp(14px, 1.1em, 18px); }      /* small 14 → h6 18: narrow step cards */
+  .EBH .EBH__card .EBH__more { width: 1.25em; height: 0.5em; margin-top: calc((var(--L-lead) - 0.5em) / 2); background-size: 0.42em 100%;
+                    background-image: radial-gradient(circle, currentColor 0 0.1625em, transparent 0.19em); }
+  .EBH .EBH__badge { width: var(--L-lead); height: var(--L-lead); }
+  .EBH .EBH__stepno { align-self: center; font-size: clamp(12px, 0.85em, 14px); }
+
+  /* row-alignment contract: sibling cards share one title line and one description line (name zone = two lines,
+     first line centred on the 36 icon), so nothing floats when a title wraps or a description is longer */
+  .EBH .EBH__context .EBH__card, .EBH .EBH__outcome { align-items: start; align-content: start; }
+  .EBH .EBH__context .EBH__name, .EBH .EBH__outcome .EBH__name {
+    --L-np: max(0px, calc((var(--L-lead) - 1.25 * var(--L-name)) / 2));
+    padding-top: var(--L-np);
+    min-height: calc(var(--L-np) + var(--L-nl, 2) * 1.25 * var(--L-name));   /* name zone: 1 line in context, 2 in outcomes */
+  }
+  .EBH .EBH__context .EBH__card { --L-nl: 1; }
+  .EBH .EBH__outcome { --L-nl: 2; }
+  .EBH .EBH__context .EBH__desc, .EBH .EBH__outcome .EBH__desc { align-self: start; }
+
+  /* 1 · context row with dotted links into the problem */
+  .EBH .EBH__zone--context { margin-bottom: var(--L-gap-v); }
+  .EBH .EBH__context { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--L-gap-ctx); }
+  .EBH .EBH__context-item { position: relative; }
+  .EBH .EBH__flow { display: block; }
+  .EBH .EBH__dotted {
+    display: block;
+    position: absolute;
+    z-index: 3;
+    top: 50%;
+    left: 100%;                                     /* before the problem: tab on this card's right edge */
+    width: var(--L-gap-ctx);
+    height: 0;
+    pointer-events: none;
+  }
+  .EBH .EBH__dotted::before {                       /* dotted line, 3px, 4 4 */
+    content: "";
+    position: absolute;
+    left: 0; right: 0;
+    top: calc(max(2px, 0.1875em) / -2);
+    height: max(2px, 0.1875em);
+    background: repeating-linear-gradient(90deg, T(color-charade-300) 0 0.25em, transparent 0 0.5em);
+  }
+  .EBH .EBH__dotted .EBH__c-tab {
+    width: var(--L-tab-t); height: var(--L-tab-l);
+    top: calc(var(--L-tab-l) / -2); left: calc(var(--L-tab-t) / -2);
+  }
+  .EBH .EBH__context-item--problem ~ .EBH__context-item .EBH__dotted { left: auto; right: 100%; }   /* after it: left edge */
+  .EBH .EBH__context-item--problem ~ .EBH__context-item .EBH__dotted .EBH__c-tab { left: auto; right: calc(var(--L-tab-t) / -2); }
+
+  /* 2 · the Engine: steps in a row, chained left to right */
+  .EBH .EBH__engine { padding: 2em; }
+  .EBH .EBH__eyebrow { gap: 1em; margin-bottom: 1.5em; font-size: clamp(14px, 1.05em, 18px); font-weight: T(fontweight-semibold); line-height: 1.3; }   /* small → h6 */
+  .EBH .EBH__tile { width: 2em; height: 2em; border-radius: 0.25em; }   /* 40 tile at the 20px eyebrow, radius 0.11 x tile */
+  .EBH .EBH__steps {
+    display: grid;
+    grid-template-columns: repeat(var(--L-n, 5), minmax(0, 1fr));
+    column-gap: var(--L-gap-h);
+  }
+  .EBH .EBH__card--step {
+    padding: 1.25em;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "badge stepno more" "name name name" "desc desc desc";
+    grid-template-rows: auto auto 1fr;
+    row-gap: 0.75em;
+    align-items: start;
+  }
+  .EBH .EBH__card--step .EBH__name { min-height: 2.5em; }    /* zone for two lines: names share a baseline row */
+  .EBH .EBH__card--step .EBH__desc { align-self: start; }
+  .EBH .EBH__chain { top: 50%; left: 100%; width: var(--L-gap-h); height: 0; }
+  .EBH .EBH__chain .EBH__c-tab { width: var(--L-tab-t); height: var(--L-tab-l); left: calc(var(--L-tab-t) / -2); top: calc(var(--L-tab-l) / -2); }
+  .EBH .EBH__chain .EBH__c-line { height: var(--L-line); width: auto; top: calc(var(--L-line) / -2); left: 0; bottom: auto;
+                                    right: calc(var(--L-dot) / 2 + 2px + var(--L-arrow-l) - 1px); }
+  .EBH .EBH__chain .EBH__c-arrow { width: var(--L-arrow-l); height: var(--L-arrow-w); top: calc(var(--L-arrow-w) / -2); left: auto; bottom: auto;
+                                     right: calc(var(--L-dot) / 2 + 2px); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+  .EBH .EBH__chain .EBH__c-dot { top: calc(var(--L-dot) / -2); right: calc(var(--L-dot) / -2); left: auto; bottom: auto; }
+
+  /* fan-out from the Engine to the outcomes */
+  .EBH .EBH__fan { display: block; position: relative; height: var(--L-gap-v); pointer-events: none; }
+  .EBH .EBH__fan > .EBH__c-tab { z-index: 3; width: var(--L-tab-l); height: var(--L-tab-t); left: calc(50% - var(--L-tab-l) / 2); top: calc(var(--L-tab-t) / -2); }
+  .EBH .EBH__fan-stem { position: absolute; left: calc(50% - var(--L-line) / 2); width: var(--L-line); top: 0; height: calc(50% + var(--L-line) / 2);
+                          background: T(color-charade-300); }
+  .EBH .EBH__fan-bus {
+    position: absolute;
+    top: 50%;
+    bottom: calc(var(--L-dot) / 2 + 2px + var(--L-arrow-l) - 1px);
+    margin-inline: calc(var(--L-line) / -2);
+    border: var(--L-line) solid T(color-charade-300);
+    border-bottom: 0;
+    border-radius: 1.25em 1.25em 0 0;               /* elbow r 20 */
+  }
+  .EBH .EBH__fan-drop { top: 50%; bottom: 0; }
+  .EBH .EBH__fan-drop--end .EBH__c-line { display: none; }   /* the bus's own sides draw the end drops */
+  .EBH .EBH__fan--single .EBH__fan-stem { display: none; }
+  .EBH .EBH__fan--single .EBH__fan-drop { top: 0; }
+  .EBH .EBH__fan--single .EBH__fan-drop--end .EBH__c-line { display: block; }
+
+  /* 3 · outcomes */
+  .EBH .EBH__outcomes { grid-template-columns: repeat(var(--L-n-out, 3), minmax(0, 1fr)); column-gap: 3em; }
+  .EBH .EBH__outcome { padding: 1.5em; column-gap: 0.75em; row-gap: 0.5em; grid-template-areas: "icon name" "desc desc"; }
+  .EBH .EBH__source { margin-top: -1.5em; font-size: clamp(14px, 0.95em, 16px); line-height: 1.375; }   /* footnote under both columns */
+
+  /* 4 · behind the Engine: compact rows; their one-liners live in the detail panel */
+  .EBH .EBH__behind { padding: 1.25em 1.5em; }
+  .EBH .EBH__behind .EBH__eyebrow { margin-bottom: 1em; }
+  .EBH .EBH__behind-list { gap: 0.625em; grid-auto-rows: 1fr; }   /* equal rows even when a label wraps */
+  .EBH .EBH__card--row { padding: 0.75em 1.25em; grid-template-areas: "icon name more"; align-items: center; }
+  .EBH .EBH__card--row .EBH__icon { width: 1.75em; height: 1.75em; }
+  .EBH .EBH__card--row .EBH__name { font-size: clamp(16px, 1.1em, 20px); line-height: 1.3; }
+  .EBH .EBH__card--row .EBH__more { margin-top: 0; align-self: center; }
+  .EBH .EBH__card--row .EBH__desc { display: none; }
+
+  /* 5 · detail: fills the rest of the side column, scrolls inside if a long panel needs it */
+  .EBH__detail-slot { flex: 1 1 0; min-height: 0; display: flex; }
+  .EBH .EBH__detail { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 1.25em 2em; }   /* 20 / 32 */
+  .EBH .EBH__detail-prompt { font-size: max(16px, 1.25em); line-height: 1.3; }
+  .EBH:not(.EBH--enhanced) .EBH__panel + .EBH__panel { margin-top: 1.5em; padding-top: 1.5em; }
+  .EBH .EBH__kicker { font-size: clamp(12px, 0.85em, 14px); font-weight: T(fontweight-bold); line-height: 1.43; }   /* body-sm → small */
+  .EBH .EBH__panel-title { margin-top: 0.5em; font-size: clamp(20px, 1.5em, 24px); line-height: 1.25; }    /* h5 20 → h4 24 */
+  .EBH .EBH__panel-lead { margin-top: 0.25em; font-size: max(16px, 1.25em); line-height: 1.3; }     /* 20 / 26: h5 */
+  .EBH .EBH__panel--part .EBH__panel-lead { display: none; }   /* the card beside the panel already shows this line */
+  .EBH .EBH__chips { gap: 0.5em; margin-top: 1em; }
+  .EBH .EBH__chip { min-height: 2em; padding: 0 0.75em; font-size: clamp(14px, 0.9em, 16px); }          /* small → body */
+  .EBH .EBH__rich { margin-top: 0.75em; font-size: clamp(16px, 1.1em, 20px); line-height: 1.375; }   /* body 16 → body-lg 20 */
+  .EBH .EBH__rich > * + * { margin-top: 0.5em; }
+  .EBH .EBH__panel-link,
+  .EBH .EBH__panel-link:link,
+  .EBH .EBH__panel-link:visited,
+  .EBH .EBH__panel-link:hover,
+  .EBH .EBH__panel-link:active,
+  .EBH .EBH__panel-link:focus-visible { margin-top: 0.75em; font-size: clamp(16px, 1.1em, 18px); gap: 0.5em; }
+  .EBH .EBH__panel-link-icon { width: 1.125em; height: 1.125em; }
+}
+
+/* ≥ 1280 but short (laptops with browser chrome, ~600–760px tall): tighter vertical rhythm so the blueprint still
+   fits one screen. Gaps fall back to 56 (--equinet-space-3xl) and 32; text floors at 14/16px, so the em frame is sized against ~69em. */
+@media (min-width: 1280px) and (max-height: 780px) {
+  .EBH .EBH__frame {
+    --L-gap-v: 3.5em;
+    font-size: clamp(9px, min(calc(100vw / 120), calc((100vh - var(--L-offset, 0px)) / 67)), 24px);
+    font-size: clamp(9px, min(calc(100cqi / 120), calc((100svh - var(--L-offset, 0px)) / 67)), 24px);
+    gap: 2em;
+    padding-block: 2em;
+  }
+  .EBH .EBH__source { margin-top: -1em; }
+}
+
+/* ==========================================================================================================
+   INTERACTION STATES + MOTION
+   Durations are tokens only: 0.3s ease-in-out (anything that moves), 200ms ease (colour), 0.6s (a card settling back),
+   0.45s (a wipe: the signal drawing along a connector). Entrance stagger: --equinet-motion-stagger, 480ms total cap.
+   ========================================================================================================== */
+
+/* ---- signal path: the route lit through the Engine up to the selected part (state, so it holds without motion) ---- */
+.EBH .EBH__c-line { overflow: hidden; }
+.EBH .EBH__c-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: T(color-orange--dark);              /* 4.01:1 on the surface: meets 3:1 for a meaningful graphic */
+  transform: scaleY(0);
+  transform-origin: 50% 0;                        /* grows from the source tab */
+  transition: transform T(motion-duration--ui) T(motion-ease--ui);
+}
+.EBH .is-reached .EBH__c-line::after {
+  transform: none;
+  transition: transform T(motion-duration--wipe) T(motion-ease--enter) var(--L-d, 0ms);
+}
+.EBH .EBH__c-arrow, .EBH .EBH__fan-stem { transition: background-color T(motion-duration--ui) T(motion-ease--ui); }
+.EBH .is-reached .EBH__c-arrow {
+  background: T(color-orange--dark);
+  transition-delay: calc(var(--L-d, 0ms) + 0.3s);   /* lands as the line arrives */
+}
+.EBH .EBH__fan.is-reached .EBH__fan-stem { background: T(color-orange--dark); transition-delay: var(--L-d, 0ms); }
+.EBH .EBH__fan-bus { transition: border-color T(motion-duration--ui) T(motion-ease--ui); }
+.EBH .EBH__fan.is-reached .EBH__fan-bus { border-color: T(color-orange--dark); transition-delay: calc(var(--L-d, 0ms) + 0.15s); }
+.EBH .EBH__dotted.is-reached::before {
+  background: repeating-linear-gradient(90deg, T(color-orange--dark) 0 0.25em, transparent 0 0.5em);
+}
+.EBH .EBH__card--step.is-reached .EBH__mark-tile { fill: T(color-orange--dark); }   /* on the signal path the tile turns orange, as in the Engine hero */
+.EBH .EBH__outcome { transition: box-shadow T(motion-duration--ui) T(motion-ease--ui) var(--L-d, 0ms); }
+.EBH .EBH__outcome.is-reached { box-shadow: inset 0 0 0 2px T(color-orange--light), T(shadow-card--hover); }  /* 4.15:1 on navy */
+@media (min-width: 1280px) {
+  .EBH .EBH__chain .EBH__c-line::after { transform: scaleX(0); transform-origin: 0 50%; }
+  .EBH .EBH__chain.is-reached .EBH__c-line::after { transform: none; }
+}
+
+/* ---- detail panel: progress bar + previous / next ---- */
+.EBH .EBH__progress { display: flex; gap: 4px; margin-top: 8px; }
+.EBH .EBH__progress > span {
+  flex: 1 1 0;
+  height: 4px;
+  border-radius: 2px;
+  background: T(color-diagram-tint--pale);
+  box-shadow: inset 0 0 0 1px T(color-border);
+}
+.EBH .EBH__progress > span.is-reached { background: T(color-orange--dark); box-shadow: none; }
+.EBH .EBH__pager {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;                                      /* --equinet-space-xs */
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid T(color-border);
+}
+.EBH .EBH__pager-btn {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;                               /* comfortable target (Fitts): both buttons the same size, side by side */
+  padding: 6px 12px;
+  border: 1px solid T(color-border);
+  border-radius: T(radius-card);
+  background: T(color-surface);
+  color: T(color-navy);
+  font-family: T(font-body);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color T(motion-duration--ui) T(motion-ease--ui), border-color T(motion-duration--ui) T(motion-ease--ui);
+}
+.EBH .EBH__pager-btn--prev { grid-column: 1; }
+.EBH .EBH__pager-btn--next { grid-column: 2; justify-content: space-between; }   /* arrow at the outer edge: the direction is felt before it is read */
+.EBH .EBH__pager-btn:hover { background: T(color-charade-50); border-color: T(color-navy); }
+.EBH .EBH__pager-btn:focus-visible { outline: 3px solid T(color-navy); outline-offset: 2px; }
+.EBH .EBH__pager-text { display: flex; flex-direction: column; min-width: 0; }
+.EBH .EBH__pager-dir {
+  font-size: 12px;
+  font-weight: T(fontweight-bold);
+  line-height: 1.33;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: T(color-muted);
+}
+.EBH .EBH__pager-name { font-size: 16px; font-weight: T(fontweight-semibold); line-height: 1.25; white-space: nowrap; color: T(color-navy); }
+.EBH .EBH__pager-icon { flex: 0 0 auto; width: 18px; height: 18px; transition: transform T(motion-duration) T(motion-ease); }
+@media (min-width: 1280px) {
+  .EBH .EBH__progress { gap: 0.25em; margin-top: 0.5em; }
+  .EBH .EBH__progress > span { height: 0.25em; min-height: 3px; }
+  .EBH .EBH__pager { gap: 0.75em; margin-top: 0.75em; padding-top: 0.625em;
+                    position: sticky; bottom: -1.25em; z-index: 2; padding-bottom: 1.25em; margin-bottom: -1.25em;   /* pinned to the panel's foot while the text scrolls */
+                    background: T(color-surface); }
+  .EBH .EBH__pager::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 1.5em; pointer-events: none;
+                             background: linear-gradient(to top, T(color-surface), transparent); }   /* cut-off lines fade, never slice */
+  .EBH .EBH__pager-btn { min-height: max(48px, 3.25em); padding: 0.375em 0.75em; }
+  .EBH .EBH__pager-dir { font-size: clamp(12px, 0.8em, 14px); }
+  .EBH .EBH__pager-name { font-size: clamp(16px, 1.1em, 18px); }
+  .EBH .EBH__pager-icon { width: 1.125em; height: 1.125em; }
+}
+
+/* ---- section tabs: a navy indicator slides to the selected tab (module.js adds --sliding once it exists) ---- */
+.EBH .EBH__views-indicator {
+  position: absolute;
+  top: 0; left: 0;
+  z-index: 0;
+  border-radius: T(radius-card);
+  background: T(color-navy);
+  pointer-events: none;
+  transition: transform T(motion-duration) T(motion-ease), width T(motion-duration) T(motion-ease);
+}
+.EBH .EBH__views--sliding .EBH__view { position: relative; z-index: 1; background: transparent; }
+.EBH .EBH__views--sliding .EBH__view[aria-selected="true"] { background: transparent; border-color: T(color-navy); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---- one-shot content transitions ---- */
+  @keyframes engine_blueprint_hero-rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: none; }
+  }
+  .EBH .EBH__panel.is-entering,
+  .EBH .EBH__detail.is-entering,
+  .EBH .EBH__zone.is-entering { animation: engine_blueprint_hero-rise T(motion-duration) T(motion-ease--enter) both; }
+  .EBH .EBH__progress > span.is-reached { animation: engine_blueprint_hero-fill T(motion-duration--wipe) T(motion-ease--enter) var(--L-d, 0ms) both; transform-origin: 0 50%; }
+  @keyframes engine_blueprint_hero-fill { from { transform: scaleX(0); } to { transform: none; } }
+
+  /* ---- pointer response: only on things that act, fine pointers, desktop blueprint; focus gets the same lift ---- */
+  @media (min-width: 1280px) and (hover: hover) and (pointer: fine) {
+    .EBH .EBH__card:not(.EBH__card--focus) {
+      transition: transform T(motion-duration--slow) T(motion-ease),           /* settle back: 0.6s */
+                  box-shadow T(motion-duration) T(motion-ease), border-color T(motion-duration) T(motion-ease);
+    }
+    .EBH .EBH__card:not(.EBH__card--focus):hover,
+    .EBH .EBH__card:not(.EBH__card--focus):focus-visible {
+      transform: translateY(-6px);                  /* canonical card lift */
+      transition-duration: T(motion-duration), T(motion-duration), T(motion-duration);
+    }
+  }
+  .EBH .EBH__pager-btn--next:hover .EBH__pager-icon, .EBH .EBH__pager-btn--next:focus-visible .EBH__pager-icon { transform: translateX(4px); }
+  .EBH .EBH__pager-btn--prev:hover .EBH__pager-icon, .EBH .EBH__pager-btn--prev:focus-visible .EBH__pager-icon { transform: translateX(-4px); }
+
+  /* ---- entrance: armed by module.js only (no JS = static and complete); plays once ---- */
+  .EBH--armed [data-ebh-enter] {
+    transition: opacity T(motion-duration) T(motion-ease--enter) var(--L-enter-d, 0ms),
+                transform T(motion-duration) T(motion-ease--enter) var(--L-enter-d, 0ms) !important;
+  }
+  .EBH--armed:not(.EBH--play) [data-ebh-enter="rise"] { opacity: 0; transform: translateY(12px); }
+  .EBH--armed:not(.EBH--play) [data-ebh-enter="fade"] { opacity: 0; }
+  .EBH--armed:not(.EBH--play) [data-ebh-enter="draw"] { opacity: 0; }
+  /* connectors draw on from their source tab */
+  .EBH--armed [data-ebh-enter="draw"] .EBH__c-line,
+  .EBH--armed [data-ebh-enter="draw"] .EBH__fan-stem,
+  .EBH--armed [data-ebh-enter="draw"] .EBH__fan-bus,
+  .EBH--armed [data-ebh-enter="draw"]::before {
+    transition: transform T(motion-duration--wipe) T(motion-ease--enter) var(--L-enter-d, 0ms) !important;
+  }
+  .EBH--armed:not(.EBH--play) [data-ebh-enter="draw"] .EBH__c-line,
+  .EBH--armed:not(.EBH--play) [data-ebh-enter="draw"] .EBH__fan-stem { transform: scaleY(0); transform-origin: 50% 0; }
+  .EBH--armed:not(.EBH--play) [data-ebh-enter="draw"] .EBH__fan-bus { transform: scaleX(0); transform-origin: 50% 0; }
+  .EBH--armed:not(.EBH--play) [data-ebh-enter="draw"]::before { transform: scaleX(0); transform-origin: 0 50%; }
+}
+/* arming: transitions off while the hidden state is applied, so nothing animates INTO it (motion.js rule) */
+.EBH.EBH--arming, .EBH.EBH--arming *, .EBH.EBH--arming *::before, .EBH.EBH--armed.EBH--arming [data-ebh-enter],
+.EBH.EBH--armed.EBH--arming [data-ebh-enter] * { transition: none !important; }
+
+@media (prefers-reduced-motion: no-preference) and (min-width: 1280px) {
+  .EBH--armed:not(.EBH--play) .EBH__chain[data-ebh-enter="draw"] .EBH__c-line { transform: scaleX(0); transform-origin: 0 50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .EBH *, .EBH *::before, .EBH *::after { transition: none !important; animation: none !important; }
+  .EBH .EBH__card:hover, .EBH .EBH__card:focus-visible { transform: none !important; }   /* both halves: kill any lift */
+  .EBH .EBH__panel-link:hover .EBH__panel-link-icon, .EBH .EBH__panel-link:focus-visible .EBH__panel-link-icon { transform: none; }
+}
+
+@media (forced-colors: active) {
+  .EBH .EBH__card, .EBH .EBH__engine, .EBH .EBH__detail { border: 1px solid CanvasText; }
+  .EBH .EBH__card[aria-expanded="true"] { outline: 3px solid Highlight; }
+}
+
+/* no orphan words on cards and panels */
+.EBH .EBH__name, .EBH .EBH__panel-title { text-wrap: balance; }
+.EBH .EBH__desc, .EBH .EBH__rich p { text-wrap: pretty; }

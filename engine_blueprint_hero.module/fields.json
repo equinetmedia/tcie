@@ -1,0 +1,979 @@
+[
+  {
+    "name": "blueprint_title",
+    "label": "Blueprint title",
+    "type": "text",
+    "default": "How the Commercial Intelligence Engine connects the site",
+    "help_text": "Names the blueprint. Shown above it and used as the section’s accessible name."
+  },
+  {
+    "name": "blueprint_title_heading_level",
+    "label": "Title heading level",
+    "type": "choice",
+    "display": "select",
+    "choices": [
+      [
+        "h1",
+        "H1"
+      ],
+      [
+        "h2",
+        "H2"
+      ],
+      [
+        "h3",
+        "H3"
+      ],
+      [
+        "h4",
+        "H4"
+      ],
+      [
+        "h5",
+        "H5"
+      ],
+      [
+        "h6",
+        "H6"
+      ]
+    ],
+    "default": "h2",
+    "help_text": "H2 by default. Choose H1 only if this hero is the page’s main heading and no other H1 is on the page. Panel titles use the next level down."
+  },
+  {
+    "name": "show_blueprint_title",
+    "label": "Show the title",
+    "type": "boolean",
+    "display": "toggle",
+    "default": true,
+    "help_text": "When off, the title is still used as the accessible name of the section."
+  },
+  {
+    "name": "blueprint_hint",
+    "label": "Instruction line",
+    "type": "text",
+    "default": "Select any part of the blueprint to explore it",
+    "help_text": "Short line telling visitors the blueprint is interactive. Leave empty to hide it."
+  },
+  {
+    "name": "context_items",
+    "label": "Context row",
+    "type": "group",
+    "occurrence": {
+      "min": 3,
+      "max": 3,
+      "sorting_label_field": null,
+      "default": 3
+    },
+    "help_text": "Exactly three cards. Mark one as the problem: it is drawn as the orange focus box, the others link to it, and it flows into the Engine.",
+    "children": [
+      {
+        "name": "context_items_name",
+        "label": "Name",
+        "type": "text",
+        "default": "",
+        "help_text": "Card heading. Keep to one line (about 20 characters) so the three cards share a title line."
+      },
+      {
+        "name": "context_items_description",
+        "label": "One-line description",
+        "type": "text",
+        "default": "",
+        "help_text": "Shown on the card and as the lead line of its detail panel."
+      },
+      {
+        "name": "context_items_icon",
+        "label": "Icon",
+        "type": "choice",
+        "display": "select",
+        "choices": [
+          [
+            "trending-up",
+            "Trending up"
+          ],
+          [
+            "circle-alert",
+            "Circle alert"
+          ],
+          [
+            "factory",
+            "Factory"
+          ],
+          [
+            "signpost",
+            "Signpost"
+          ],
+          [
+            "history",
+            "History"
+          ],
+          [
+            "users",
+            "Users"
+          ],
+          [
+            "award",
+            "Award"
+          ],
+          [
+            "scale",
+            "Scale"
+          ],
+          [
+            "chart-line",
+            "Chart line"
+          ],
+          [
+            "library-big",
+            "Library big"
+          ],
+          [
+            "target",
+            "Target"
+          ],
+          [
+            "database",
+            "Database"
+          ],
+          [
+            "megaphone",
+            "Megaphone"
+          ],
+          [
+            "layers",
+            "Layers"
+          ],
+          [
+            "cog",
+            "Cog"
+          ],
+          [
+            "shield-check",
+            "Shield check"
+          ],
+          [
+            "lightbulb",
+            "Lightbulb"
+          ],
+          [
+            "compass",
+            "Compass"
+          ]
+        ],
+        "default": "trending-up",
+        "help_text": "Lucide icon from the Equinet design system, drawn inline (not an icon font)."
+      },
+      {
+        "name": "context_items_is_problem",
+        "label": "This is the problem (focus box)",
+        "type": "boolean",
+        "display": "toggle",
+        "default": false,
+        "help_text": "Turn on for one card only, normally the middle one."
+      },
+      {
+        "name": "context_items_detail",
+        "label": "Detail panel text",
+        "type": "richtext",
+        "default": "",
+        "help_text": "Opens in the detail panel when the card is selected."
+      }
+    ],
+    "default": [
+      {
+        "context_items_name": "Market demand",
+        "context_items_description": "All three sectors are forecast to grow",
+        "context_items_icon": "trending-up",
+        "context_items_is_problem": false,
+        "context_items_detail": "<p>Electronics, life sciences and packaging contract manufacturing are all forecast to grow, with the CAGRs listed on the Equinet home page running from 5.3% (co-packing) to 8.1% (CMO).</p>"
+      },
+      {
+        "context_items_name": "One shared problem",
+        "context_items_description": "Suppliers look alike, so price decides",
+        "context_items_icon": "circle-alert",
+        "context_items_is_problem": true,
+        "context_items_detail": "<p>Regulators and production environments differ across electronics, life sciences and packaging, but the commercial challenge does not. Buyers see similar accreditations, tolerances and capability statements, the real differentiators often sit behind customer NDAs, and price becomes the deciding factor.</p>"
+      },
+      {
+        "context_items_name": "Commercial friction",
+        "context_items_description": "A measured plant, a front office run on judgement",
+        "context_items_icon": "factory",
+        "context_items_is_problem": false,
+        "context_items_detail": "<p>The plant runs on measurement, process control and quality gates. The commercial front office usually runs on judgement and experience. The report <em>Beyond the Shop Floor</em> covers why buyers cannot tell contract manufacturers apart and what the front office can learn from production.</p>"
+      }
+    ]
+  },
+  {
+    "name": "engine_label",
+    "label": "Engine label",
+    "type": "text",
+    "default": "The Commercial Intelligence Engine",
+    "help_text": "Eyebrow on the dashed Engine container."
+  },
+  {
+    "name": "steps",
+    "label": "Engine steps",
+    "type": "group",
+    "occurrence": {
+      "min": 3,
+      "max": 6,
+      "sorting_label_field": null,
+      "default": 5
+    },
+    "help_text": "Each step builds on the one before it. Three to six steps; five fit the design best.",
+    "children": [
+      {
+        "name": "steps_name",
+        "label": "Step name",
+        "type": "text",
+        "default": "",
+        "help_text": "Two short words fit the card best, e.g. \"Commercial Data\"."
+      },
+      {
+        "name": "steps_tagline",
+        "label": "Tagline",
+        "type": "text",
+        "default": "",
+        "help_text": "One line under the name; also the lead line of the detail panel."
+      },
+      {
+        "name": "steps_icon",
+        "label": "Service mark",
+        "type": "choice",
+        "display": "select",
+        "default": "diagnostic",
+        "choices": [
+          [
+            "diagnostic",
+            "Commercial Diagnostic"
+          ],
+          [
+            "positioning",
+            "Commercial Positioning"
+          ],
+          [
+            "systems",
+            "Commercial Systems"
+          ],
+          [
+            "data",
+            "Commercial Data"
+          ],
+          [
+            "amplification",
+            "Market Amplification"
+          ]
+        ],
+        "help_text": "The Equinet service mark for this step (dark tile, white glyph), from the design system. Defaults match the step order."
+      },
+      {
+        "name": "steps_chips",
+        "label": "What the step involves (chips)",
+        "type": "group",
+        "occurrence": {
+          "min": 0,
+          "max": 6,
+          "sorting_label_field": null,
+          "default": 2
+        },
+        "help_text": "Short labels shown as chips in the detail panel.",
+        "children": [
+          {
+            "name": "steps_chips_label",
+            "label": "Chip label",
+            "type": "text",
+            "default": "",
+            "help_text": "One to three words."
+          }
+        ],
+        "default": [
+          {
+            "steps_chips_label": "Chip"
+          },
+          {
+            "steps_chips_label": "Chip"
+          }
+        ]
+      },
+      {
+        "name": "steps_detail",
+        "label": "Detail panel text",
+        "type": "richtext",
+        "default": "",
+        "help_text": "What the step is, what it produces and how it feeds the next step."
+      },
+      {
+        "name": "steps_link_text",
+        "label": "Link text",
+        "type": "text",
+        "default": "",
+        "help_text": "Link at the end of the detail panel. Leave empty to hide the link."
+      },
+      {
+        "name": "steps_link",
+        "label": "Link",
+        "type": "link",
+        "default": {
+          "url": {
+            "content_id": null,
+            "type": "EXTERNAL",
+            "href": ""
+          },
+          "open_in_new_tab": false,
+          "no_follow": false
+        },
+        "supported_types": [
+          "EXTERNAL",
+          "CONTENT"
+        ],
+        "help_text": "Usually the step’s own page."
+      }
+    ],
+    "default": [
+      {
+        "steps_name": "Commercial Diagnostic",
+        "steps_tagline": "What limits your growth",
+        "steps_icon": "diagnostic",
+        "steps_chips": [
+          {
+            "steps_chips_label": "90-minute workshop"
+          },
+          {
+            "steps_chips_label": "Written findings"
+          }
+        ],
+        "steps_detail": "<p>A 90-minute workshop for leadership teams who need a clearer view of what limits growth. A short survey comes first, and a concise written summary of findings and the most sensible next step follows.</p>",
+        "steps_link_text": "Explore the Commercial Diagnostic",
+        "steps_link": {
+          "url": {
+            "content_id": null,
+            "type": "EXTERNAL",
+            "href": "https://www.equinetmedia.com/commercial-diagnostic"
+          },
+          "open_in_new_tab": false,
+          "no_follow": false
+        }
+      },
+      {
+        "steps_name": "Commercial Positioning",
+        "steps_tagline": "The case for choosing you",
+        "steps_icon": "positioning",
+        "steps_chips": [
+          {
+            "steps_chips_label": "Value proposition"
+          },
+          {
+            "steps_chips_label": "Proof points"
+          }
+        ],
+        "steps_detail": "<p>Five or six facilitated sessions document why customers choose you, who you are for, and your technical and regulatory boundaries. The output is the positioning the Step 3 knowledge base is built from.</p>",
+        "steps_link_text": "Explore Commercial Positioning",
+        "steps_link": {
+          "url": {
+            "content_id": null,
+            "type": "EXTERNAL",
+            "href": "https://www.equinetmedia.com/commercial-positioning"
+          },
+          "open_in_new_tab": false,
+          "no_follow": false
+        }
+      },
+      {
+        "steps_name": "Commercial Systems",
+        "steps_tagline": "True to how you win business",
+        "steps_icon": "systems",
+        "steps_chips": [
+          {
+            "steps_chips_label": "Knowledge base"
+          },
+          {
+            "steps_chips_label": "Content system"
+          },
+          {
+            "steps_chips_label": "Orchestration"
+          }
+        ],
+        "steps_detail": "<p>A governed knowledge base of verified positioning, a content system for each buyer persona and sector, and an orchestration layer linking them, with every output governed before release.</p>",
+        "steps_link_text": "Explore Commercial Systems",
+        "steps_link": {
+          "url": {
+            "content_id": null,
+            "type": "EXTERNAL",
+            "href": "https://www.equinetmedia.com/commercial-systems"
+          },
+          "open_in_new_tab": false,
+          "no_follow": false
+        }
+      },
+      {
+        "steps_name": "Commercial Data",
+        "steps_tagline": "One source of qualified data",
+        "steps_icon": "data",
+        "steps_chips": [
+          {
+            "steps_chips_label": "Market map"
+          },
+          {
+            "steps_chips_label": "Buying signals"
+          }
+        ],
+        "steps_detail": "<p>An audited, standardised CRM; your market mapped into a named list of accounts worth pursuing now, each enriched; and buying signals tracked, scored and segmented in HubSpot.</p>",
+        "steps_link_text": "Explore Commercial Data",
+        "steps_link": {
+          "url": {
+            "content_id": null,
+            "type": "EXTERNAL",
+            "href": "https://www.equinetmedia.com/commercial-data"
+          },
+          "open_in_new_tab": false,
+          "no_follow": false
+        }
+      },
+      {
+        "steps_name": "Market Amplification",
+        "steps_tagline": "Known before the shortlist",
+        "steps_icon": "amplification",
+        "steps_chips": [
+          {
+            "steps_chips_label": "ABM"
+          },
+          {
+            "steps_chips_label": "Advertising"
+          },
+          {
+            "steps_chips_label": "AEO"
+          }
+        ],
+        "steps_detail": "<p>Account-based marketing, advertising and answer engine optimisation keep you known when your market is not buying and in front of the right accounts when it is.</p>",
+        "steps_link_text": "Explore Market Amplification",
+        "steps_link": {
+          "url": {
+            "content_id": null,
+            "type": "EXTERNAL",
+            "href": "https://www.equinetmedia.com/market-amplification"
+          },
+          "open_in_new_tab": false,
+          "no_follow": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "default_open_step",
+    "label": "Step open on load",
+    "type": "choice",
+    "display": "select",
+    "choices": [
+      [
+        "0",
+        "None (show the instruction)"
+      ],
+      [
+        "1",
+        "Step 1"
+      ],
+      [
+        "2",
+        "Step 2"
+      ],
+      [
+        "3",
+        "Step 3"
+      ],
+      [
+        "4",
+        "Step 4"
+      ],
+      [
+        "5",
+        "Step 5"
+      ],
+      [
+        "6",
+        "Step 6"
+      ]
+    ],
+    "default": "1",
+    "help_text": "Desktop and tablet open this step’s detail when the page loads. Phones always start closed."
+  },
+  {
+    "name": "outcomes",
+    "label": "Outcomes",
+    "type": "group",
+    "occurrence": {
+      "min": 1,
+      "max": 4,
+      "sorting_label_field": null,
+      "default": 3
+    },
+    "help_text": "The navy outcome boxes the Engine fans out to. Keep them parallel: one kind of outcome.",
+    "children": [
+      {
+        "name": "outcomes_name",
+        "label": "Outcome",
+        "type": "text",
+        "default": "",
+        "help_text": "Short outcome heading."
+      },
+      {
+        "name": "outcomes_description",
+        "label": "Description",
+        "type": "text",
+        "default": "",
+        "help_text": "One short line."
+      },
+      {
+        "name": "outcomes_icon",
+        "label": "Icon",
+        "type": "choice",
+        "display": "select",
+        "choices": [
+          [
+            "trending-up",
+            "Trending up"
+          ],
+          [
+            "circle-alert",
+            "Circle alert"
+          ],
+          [
+            "factory",
+            "Factory"
+          ],
+          [
+            "signpost",
+            "Signpost"
+          ],
+          [
+            "history",
+            "History"
+          ],
+          [
+            "users",
+            "Users"
+          ],
+          [
+            "award",
+            "Award"
+          ],
+          [
+            "scale",
+            "Scale"
+          ],
+          [
+            "chart-line",
+            "Chart line"
+          ],
+          [
+            "library-big",
+            "Library big"
+          ],
+          [
+            "target",
+            "Target"
+          ],
+          [
+            "database",
+            "Database"
+          ],
+          [
+            "megaphone",
+            "Megaphone"
+          ],
+          [
+            "layers",
+            "Layers"
+          ],
+          [
+            "cog",
+            "Cog"
+          ],
+          [
+            "shield-check",
+            "Shield check"
+          ],
+          [
+            "lightbulb",
+            "Lightbulb"
+          ],
+          [
+            "compass",
+            "Compass"
+          ]
+        ],
+        "default": "scale",
+        "help_text": "Lucide icon from the Equinet design system, drawn inline (not an icon font)."
+      }
+    ],
+    "default": [
+      {
+        "outcomes_name": "Compete on more than price",
+        "outcomes_description": "Your case put in front of buyers before they compare",
+        "outcomes_icon": "scale"
+      },
+      {
+        "outcomes_name": "Plan against a pipeline the board trusts",
+        "outcomes_description": "One shared source of qualified data",
+        "outcomes_icon": "chart-line"
+      },
+      {
+        "outcomes_name": "Keep your expertise when people leave",
+        "outcomes_description": "Held in a governed knowledge base",
+        "outcomes_icon": "library-big"
+      }
+    ]
+  },
+  {
+    "name": "behind_label",
+    "label": "Supporting group label",
+    "type": "text",
+    "default": "Behind the Engine",
+    "help_text": "Eyebrow on the group beside the blueprint."
+  },
+  {
+    "name": "behind_items",
+    "label": "Supporting cards",
+    "type": "group",
+    "occurrence": {
+      "min": 0,
+      "max": 6,
+      "sorting_label_field": null,
+      "default": 4
+    },
+    "help_text": "Where to start, the story, the team and proof. Each opens its own detail panel.",
+    "children": [
+      {
+        "name": "behind_items_name",
+        "label": "Name",
+        "type": "text",
+        "default": "",
+        "help_text": "Card heading."
+      },
+      {
+        "name": "behind_items_description",
+        "label": "One-line description",
+        "type": "text",
+        "default": "",
+        "help_text": "Shown on phones and tablets, and as the lead line of the detail panel."
+      },
+      {
+        "name": "behind_items_icon",
+        "label": "Icon",
+        "type": "choice",
+        "display": "select",
+        "choices": [
+          [
+            "trending-up",
+            "Trending up"
+          ],
+          [
+            "circle-alert",
+            "Circle alert"
+          ],
+          [
+            "factory",
+            "Factory"
+          ],
+          [
+            "signpost",
+            "Signpost"
+          ],
+          [
+            "history",
+            "History"
+          ],
+          [
+            "users",
+            "Users"
+          ],
+          [
+            "award",
+            "Award"
+          ],
+          [
+            "scale",
+            "Scale"
+          ],
+          [
+            "chart-line",
+            "Chart line"
+          ],
+          [
+            "library-big",
+            "Library big"
+          ],
+          [
+            "target",
+            "Target"
+          ],
+          [
+            "database",
+            "Database"
+          ],
+          [
+            "megaphone",
+            "Megaphone"
+          ],
+          [
+            "layers",
+            "Layers"
+          ],
+          [
+            "cog",
+            "Cog"
+          ],
+          [
+            "shield-check",
+            "Shield check"
+          ],
+          [
+            "lightbulb",
+            "Lightbulb"
+          ],
+          [
+            "compass",
+            "Compass"
+          ]
+        ],
+        "default": "signpost",
+        "help_text": "Lucide icon from the Equinet design system, drawn inline (not an icon font)."
+      },
+      {
+        "name": "behind_items_detail",
+        "label": "Detail panel text",
+        "type": "richtext",
+        "default": "",
+        "help_text": "Opens in the detail panel when the card is selected."
+      },
+      {
+        "name": "behind_items_link_text",
+        "label": "Link text",
+        "type": "text",
+        "default": "",
+        "help_text": "Leave empty to hide the link."
+      },
+      {
+        "name": "behind_items_link",
+        "label": "Link",
+        "type": "link",
+        "default": {
+          "url": {
+            "content_id": null,
+            "type": "EXTERNAL",
+            "href": ""
+          },
+          "open_in_new_tab": false,
+          "no_follow": false
+        },
+        "supported_types": [
+          "EXTERNAL",
+          "CONTENT"
+        ]
+      }
+    ],
+    "default": [
+      {
+        "behind_items_name": "Start with the Walkthrough",
+        "behind_items_description": "45 minutes, then a written report",
+        "behind_items_icon": "signpost",
+        "behind_items_detail": "<p>A 45-minute call for the CEO, Commercial Director or Marketing Lead (one person is enough). It covers your business and all five Engine steps, and nothing is quoted on the call. A written report follows within one business day, marking each step and its parts as in place, partial or absent.</p>",
+        "behind_items_link_text": "Book an Engine Walkthrough",
+        "behind_items_link": {
+          "url": {
+            "content_id": null,
+            "type": "EXTERNAL",
+            "href": "https://www.equinetmedia.com/book-an-engine-walkthrough"
+          },
+          "open_in_new_tab": false,
+          "no_follow": false
+        }
+      },
+      {
+        "behind_items_name": "The story behind it",
+        "behind_items_description": "HubSpot partner since 2011; 100+ leadership workshops",
+        "behind_items_icon": "history",
+        "behind_items_detail": "<p>Equinet has been a HubSpot Solutions Partner since 2011 and has worked with contract manufacturers since 2013. The Engine's first two steps come from 15 years of positioning work with leadership teams, and Equinet has run 100+ leadership workshops. The Engine launched in October 2026.</p>",
+        "behind_items_link_text": "",
+        "behind_items_link": {
+          "url": {
+            "content_id": null,
+            "type": "EXTERNAL",
+            "href": ""
+          },
+          "open_in_new_tab": false,
+          "no_follow": false
+        }
+      },
+      {
+        "behind_items_name": "The Engine Team",
+        "behind_items_description": "Eight specialists, each mapped to a part of the Engine",
+        "behind_items_icon": "users",
+        "behind_items_detail": "<ul><li>Jeremy Knight, Architect (the Engine)</li><li>Eric Swain, Diagnostic and Positioning</li><li>Lucy James, Integrator (orchestration)</li><li>Amandine Delbergue, Calibrator (connected data loop)</li><li>Katie Hughes, Custodian (knowledge base)</li><li>Megan Clack, Editor (content system)</li><li>Paul vd Merwe, Interpreter (visual language)</li><li>Ben Luckman, Technician (infrastructure)</li></ul>",
+        "behind_items_link_text": "",
+        "behind_items_link": {
+          "url": {
+            "content_id": null,
+            "type": "EXTERNAL",
+            "href": ""
+          },
+          "open_in_new_tab": false,
+          "no_follow": false
+        }
+      },
+      {
+        "behind_items_name": "Proof: JJS Manufacturing",
+        "behind_items_description": "15–25 new business opportunities a month",
+        "behind_items_icon": "award",
+        "behind_items_detail": "<p>In 2013 Equinet built a HubSpot-based system to give JJS Manufacturing a steady flow of qualified enquiries, cited as 15–25 new business opportunities a month. Turnover doubled over the next eight years, ESCATEC acquired the business in 2021, and Equinet still works with the team.</p>",
+        "behind_items_link_text": "",
+        "behind_items_link": {
+          "url": {
+            "content_id": null,
+            "type": "EXTERNAL",
+            "href": ""
+          },
+          "open_in_new_tab": false,
+          "no_follow": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "pager_prev_label",
+    "label": "Previous step label",
+    "type": "text",
+    "default": "Previous",
+    "help_text": "Button in each step’s detail panel; the step name is added after it."
+  },
+  {
+    "name": "pager_next_label",
+    "label": "Next step label",
+    "type": "text",
+    "default": "Next",
+    "help_text": "Button in each step’s detail panel; the step name is added after it."
+  },
+  {
+    "name": "detail_label",
+    "label": "Detail panel label (screen readers)",
+    "type": "text",
+    "default": "Blueprint details",
+    "help_text": "Not shown; names the detail panel for screen readers."
+  },
+  {
+    "name": "detail_prompt",
+    "label": "Detail panel prompt",
+    "type": "text",
+    "default": "Select any part of the blueprint to see what it does and how it connects to the Engine.",
+    "help_text": "Shown in the detail panel while nothing is selected."
+  },
+  {
+    "name": "view_tabs",
+    "label": "Section tabs (tablet and phone)",
+    "type": "group",
+    "help_text": "Below 1280px the blueprint becomes an explorer with one tab per section.",
+    "children": [
+      {
+        "name": "view_tabs_label",
+        "label": "Tab list label (screen readers)",
+        "type": "text",
+        "default": "Blueprint sections",
+        "help_text": "Not shown; read out by screen readers."
+      },
+      {
+        "name": "view_tabs_context",
+        "label": "Context tab",
+        "type": "text",
+        "default": "Context"
+      },
+      {
+        "name": "view_tabs_engine",
+        "label": "Engine tab",
+        "type": "text",
+        "default": "Engine"
+      },
+      {
+        "name": "view_tabs_outcomes",
+        "label": "Outcomes tab",
+        "type": "text",
+        "default": "Outcomes"
+      },
+      {
+        "name": "view_tabs_behind",
+        "label": "Supporting tab",
+        "type": "text",
+        "default": "Behind it"
+      }
+    ]
+  },
+  {
+    "name": "source_note",
+    "label": "Closing line",
+    "type": "text",
+    "default": "Campaigns end. Systems compound.",
+    "help_text": "Small line under the outcomes. Leave empty to hide it."
+  },
+  {
+    "name": "styles",
+    "label": "Styles",
+    "type": "group",
+    "tab": "STYLE",
+    "children": [
+      {
+        "name": "background_color",
+        "label": "Background",
+        "type": "color",
+        "default": {
+          "color": "#F6F5F5",
+          "opacity": 100
+        },
+        "help_text": "Defaults to the page surface (--equinet-color-surface--alt). Contrast is checked on surface, surface--alt and charade-50; not for dark backgrounds."
+      },
+      {
+        "name": "fill_viewport",
+        "label": "Fill the screen height",
+        "type": "boolean",
+        "display": "toggle",
+        "default": true,
+        "help_text": "The hero is at least as tall as the browser window (minus the header offset below)."
+      },
+      {
+        "name": "viewport_offset",
+        "label": "Fixed site header height",
+        "type": "number",
+        "display": "slider",
+        "min": 0,
+        "max": 200,
+        "step": 1,
+        "suffix": "px",
+        "default": 0,
+        "help_text": "If the site header is fixed over the page, enter its height so the blueprint fills the space below it."
+      },
+      {
+        "name": "section_padding",
+        "label": "Section padding",
+        "type": "spacing",
+        "default": {
+          "padding": {
+            "top": {
+              "value": 0,
+              "units": "px"
+            },
+            "right": {
+              "value": 0,
+              "units": "px"
+            },
+            "bottom": {
+              "value": 0,
+              "units": "px"
+            },
+            "left": {
+              "value": 0,
+              "units": "px"
+            }
+          }
+        },
+        "help_text": "Extra space outside the blueprint. The blueprint keeps its own scaled margins; phones cap this at 24px top and bottom, 16px sides."
+      }
+    ]
+  }
+]
