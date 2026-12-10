@@ -1,0 +1,941 @@
+/* ==========================================================================================================
+   website_blueprint_hero — interactive blueprint: how the connected website draws on the Engine (full-viewport hero)
+
+   Source of every measurement: the eqg infographic style measured from the Equinet design system's
+   assets/infographics/ (1200 px reference set, 2026-12-01) and skills/equinet-infographic/references/
+   visual-language.md. Desktop sizes are written in em on the frame; at a 1920 x 1080 viewport 1em = 16px, so
+   1.5em = 24px (--equinet-fontsize-h4), 2em = 32px (h3), 2.25em = 36px (section-heading), 1.25em = 20px (h5),
+   exactly the reference set's type scale at 1:1.
+   Every colour, shadow, radius and motion value reads tokens.css (/modules/tokens.css) with its value as fallback.
+   Breakpoints (literals, never tokens): <= 767 phone explorer · 768–1279 tablet explorer · >= 1280 blueprint.
+   1280 rather than 1024: below it five steps in a row leave text columns too narrow to read (eqg min column 240).
+   ========================================================================================================== */
+
+.website_blueprint_hero {
+  container-type: inline-size;                      /* cqi on the frame = this section's width, scrollbar excluded */
+  position: relative;
+  box-sizing: border-box;
+  padding: var(--website_blueprint_hero-pad-top, 0px) var(--website_blueprint_hero-pad-right, 0px) var(--website_blueprint_hero-pad-bottom, 0px) var(--website_blueprint_hero-pad-left, 0px);
+  /* Source Sans Pro by brief. tokens.css's --equinet-font-body leads with Myriad Pro, so the stack names Source Sans Pro
+     first and falls back to the token that serves Source Sans 3 (the renamed Source Sans Pro, imported by tokens.css). */
+  --website_blueprint_hero-font: 'Source Sans Pro', var(--equinet-font-heading-light, 'Source Sans 3', sans-serif);
+  font-family: var(--website_blueprint_hero-font);
+  color: var(--equinet-color-body, #3B3F51);
+  -webkit-font-smoothing: antialiased;
+}
+.website_blueprint_hero *, .website_blueprint_hero *::before, .website_blueprint_hero *::after { box-sizing: border-box; }
+.website_blueprint_hero [hidden] { display: none !important; }
+.website_blueprint_hero .website_blueprint_hero__sr {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ---- theme resets: the portal theme styles p, headings, lists and buttons globally ---- */
+.website_blueprint_hero p, .website_blueprint_hero h1, .website_blueprint_hero h2, .website_blueprint_hero h3, .website_blueprint_hero h4, .website_blueprint_hero h5, .website_blueprint_hero h6 { margin: 0; text-transform: none; }
+@property --website_blueprint_hero-lead { syntax: '<length>'; inherits: true; initial-value: 0px; }   /* leading icon / badge box, resolved at the card */
+@property --website_blueprint_hero-rg { syntax: '<length>'; inherits: true; initial-value: 12px; }   /* card title-to-description gap; the hairline sits in its middle */
+@property --website_blueprint_hero-name { syntax: '<length>'; inherits: true; initial-value: 0px; }   /* card name font size, resolved at the card */
+@property --website_blueprint_hero-bw   { syntax: '<length>'; inherits: true; initial-value: 0px; }   /* badge stroke, resolved at the card */
+
+.website_blueprint_hero ul, .website_blueprint_hero ol { list-style: none; margin: 0; padding: 0; }
+.website_blueprint_hero li { margin: 0; padding: 0; }
+.website_blueprint_hero li::before, .website_blueprint_hero li::marker { content: none; }
+.website_blueprint_hero svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+/* ---- module-local scale (explorer defaults; the blueprint redefines them in em) ---- */
+.website_blueprint_hero__frame {
+  --website_blueprint_hero-gap-v: 40px;                                  /* explorer rail gap carrying a connector (phone flow 56 → 40 in a list) */
+  --website_blueprint_hero-tab-l: 21px;  --website_blueprint_hero-tab-t: 8px;                 /* port tab, phone: 21 x 8 (visual-language.md) */
+  --website_blueprint_hero-line: 2.5px;                                  /* connector line, phone */
+  --website_blueprint_hero-arrow-l: 11px; --website_blueprint_hero-arrow-w: 13px;             /* arrowhead, phone: 11 long x 13 wide */
+  --website_blueprint_hero-dot: 16px;                                    /* node dot, phone: r 8 */
+  --website_blueprint_hero-dash: 12px;                                   /* dashed outline, phone: 12 12 */
+  font-size: 16px;                                  /* --equinet-fontsize-body */
+  display: flex;
+  flex-direction: column;
+  gap: 16px;                                        /* --equinet-space-sm */
+  padding: 24px 16px 32px;                          /* phone: space-md top, space-sm sides, space-lg bottom */
+}
+.website_blueprint_hero--fill .website_blueprint_hero__frame {
+  min-height: calc(100vh - var(--website_blueprint_hero-offset, 0px));
+  min-height: calc(100svh - var(--website_blueprint_hero-offset, 0px)); /* fills the device: viewport minus a fixed site header */
+}
+
+/* ---- head ---- */
+.website_blueprint_hero .website_blueprint_hero__title {
+  font-family: var(--website_blueprint_hero-font);
+  font-size: 20px;                                  /* phone title: --equinet-fontsize-h5 */
+  font-weight: var(--equinet-fontweight-semibold, 600);
+  line-height: 1.3;                                 /* 26 / 20, eqg phone title line box */
+  letter-spacing: var(--equinet-letterspacing-card-heading, -0.01em);
+  color: var(--equinet-color-heading, #242630);
+  text-wrap: balance;
+}
+.website_blueprint_hero .website_blueprint_hero__hint {
+  margin-top: 4px;
+  font-size: 14px;                                  /* --equinet-fontsize-small */
+  line-height: 1.43;                                /* 20 / 14 */
+  color: var(--equinet-color-body, #3B3F51);
+}
+
+/* ---- section tabs (tablet + phone, only when module.js is running) ---- */
+.website_blueprint_hero__views {
+  position: relative;
+  display: flex;
+  gap: 8px;                                         /* --equinet-space-2xs */
+  overflow-x: auto;
+  padding: 4px;                                     /* room for the focus ring inside the scroller */
+  margin: -4px;
+  scrollbar-width: none;
+}
+.website_blueprint_hero .website_blueprint_hero__view {
+  all: unset;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;                                 /* touch target */
+  padding: 0 16px;                                  /* --equinet-space-sm */
+  border: 1px solid var(--equinet-color-border, #B1B7C8);
+  border-radius: var(--equinet-radius-card, 7px);
+  background: var(--equinet-color-surface, #FFFFFF);
+  color: var(--equinet-color-heading, #242630);
+  font-family: var(--website_blueprint_hero-font);
+  font-size: 16px;
+  font-weight: var(--equinet-fontweight-semibold, 600);
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--equinet-motion-duration--ui, 200ms) var(--equinet-motion-ease--ui, ease), color var(--equinet-motion-duration--ui, 200ms) var(--equinet-motion-ease--ui, ease);
+}
+.website_blueprint_hero .website_blueprint_hero__view[aria-selected="true"] {
+  background: var(--equinet-color-navy, #00426C);
+  border-color: var(--equinet-color-navy, #00426C);
+  color: var(--equinet-color-surface, #FFFFFF);
+}
+.website_blueprint_hero .website_blueprint_hero__view:focus-visible { outline: 3px solid var(--equinet-color-navy, #00426C); outline-offset: 3px; }
+
+/* ---- layout: explorer is a single flowing column (board and side dissolve into it) ---- */
+.website_blueprint_hero__layout { display: flex; flex-direction: column; gap: 24px; flex: 1 1 auto; }
+.website_blueprint_hero__board, .website_blueprint_hero__side { display: contents; }
+.website_blueprint_hero__zone { min-width: 0; }
+.website_blueprint_hero__zone--behind { order: 4; }
+.website_blueprint_hero__detail-slot { order: 5; }
+.website_blueprint_hero__source { order: 6; }
+
+/* ==== cards ============================================================================================== */
+.website_blueprint_hero .website_blueprint_hero__card {
+  all: unset;
+  box-sizing: border-box;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "icon name more" ". desc desc";
+  column-gap: 12px;                                 /* --equinet-space-xs */
+  --website_blueprint_hero-rg: 12px; row-gap: var(--website_blueprint_hero-rg);   /* room for the hairline: 6 / 1 / 6 */
+  align-items: center;
+  width: 100%;
+  padding: 20px;                                    /* phone card padding (visual-language.md) */
+  -webkit-tap-highlight-color: transparent;         /* the selected ring is the feedback; no browser wash */
+  border: 1px solid var(--equinet-color-border, #B1B7C8);
+  border-radius: var(--equinet-radius-card, 7px);
+  background-color: var(--equinet-color-surface, #FFFFFF);
+  background-image: linear-gradient(180deg, var(--equinet-color-surface--alt, #F6F5F5), var(--equinet-color-surface, #FFFFFF));
+  box-shadow: var(--equinet-shadow-card--hover, -4px 34px 34px rgba(0, 0, 0, 0.07));
+  color: var(--equinet-color-heading, #242630);
+  font-family: var(--website_blueprint_hero-font);
+  text-align: left;
+  cursor: pointer;
+  transition: box-shadow var(--equinet-motion-duration, 0.3s) var(--equinet-motion-ease, ease-in-out), border-color var(--equinet-motion-duration, 0.3s) var(--equinet-motion-ease, ease-in-out), background-color var(--equinet-motion-duration--ui, 200ms) var(--equinet-motion-ease--ui, ease);
+}
+.website_blueprint_hero .website_blueprint_hero__card--focus {
+  /* focus box: orange--pale, 1px dashed orange--dark drawn as 4 repeating gradients so the dash matches 22 22 */
+  border-color: transparent;
+  background-color: var(--equinet-color-orange--pale, #FCE9E0);
+  background-image:
+    repeating-linear-gradient(90deg, var(--equinet-color-orange--dark, #D04F14) 0 var(--website_blueprint_hero-dash), transparent 0 calc(var(--website_blueprint_hero-dash) * 2)),
+    repeating-linear-gradient(90deg, var(--equinet-color-orange--dark, #D04F14) 0 var(--website_blueprint_hero-dash), transparent 0 calc(var(--website_blueprint_hero-dash) * 2)),
+    repeating-linear-gradient(180deg, var(--equinet-color-orange--dark, #D04F14) 0 var(--website_blueprint_hero-dash), transparent 0 calc(var(--website_blueprint_hero-dash) * 2)),
+    repeating-linear-gradient(180deg, var(--equinet-color-orange--dark, #D04F14) 0 var(--website_blueprint_hero-dash), transparent 0 calc(var(--website_blueprint_hero-dash) * 2));
+  background-size: 100% 1px, 100% 1px, 1px 100%, 1px 100%;
+  background-position: 0 0, 0 100%, 0 0, 100% 0;
+  background-repeat: no-repeat;
+  background-origin: border-box;
+  box-shadow: none;                                 /* focus boxes are flat */
+}
+.website_blueprint_hero .website_blueprint_hero__card--row { box-shadow: var(--equinet-shadow-card, 1px 1px 5px 0px rgba(0, 0, 0, 0.13)); }
+
+.website_blueprint_hero .website_blueprint_hero__card:hover { border-color: var(--equinet-color-diagram-line, #68728F); }
+.website_blueprint_hero .website_blueprint_hero__card--focus:hover { border-color: transparent; box-shadow: inset 0 0 0 1px var(--equinet-color-orange--dark, #D04F14); }
+.website_blueprint_hero .website_blueprint_hero__card:is([aria-expanded="true"], .is-selected) { box-shadow: inset 0 0 0 2px var(--equinet-color-orange--dark, #D04F14), var(--equinet-shadow-card--hover, -4px 34px 34px rgba(0, 0, 0, 0.07)); border-color: var(--equinet-color-orange--dark, #D04F14); }
+.website_blueprint_hero .website_blueprint_hero__card--focus:is([aria-expanded="true"], .is-selected) { box-shadow: inset 0 0 0 2px var(--equinet-color-orange--dark, #D04F14); }
+.website_blueprint_hero .website_blueprint_hero__card--row:is([aria-expanded="true"], .is-selected) { box-shadow: inset 0 0 0 2px var(--equinet-color-orange--dark, #D04F14), var(--equinet-shadow-card, 1px 1px 5px 0px rgba(0, 0, 0, 0.13)); }
+.website_blueprint_hero .website_blueprint_hero__card:focus-visible { outline: 3px solid var(--equinet-color-navy, #00426C); outline-offset: 3px; }  /* navy ring: README rule */
+
+.website_blueprint_hero .website_blueprint_hero__icon { grid-area: icon; width: 28px; height: 28px; color: var(--equinet-color-orange, #E06730); }   /* phone icon 28 */
+.website_blueprint_hero .website_blueprint_hero__card--focus .website_blueprint_hero__icon { color: var(--equinet-color-orange--dark, #D04F14); }
+.website_blueprint_hero .website_blueprint_hero__name {
+  grid-area: name;
+  font-size: 18px;                                  /* phone box name: --equinet-fontsize-h6 */
+  font-weight: var(--equinet-fontweight-semibold, 600);
+  line-height: 1.2222;                              /* 22 / 18 */
+  letter-spacing: var(--equinet-letterspacing-card-heading, -0.01em);
+  color: var(--equinet-color-heading, #242630);
+}
+.website_blueprint_hero .website_blueprint_hero__desc {
+  grid-area: desc;
+  font-size: 16px;                                  /* phone description: --equinet-fontsize-body */
+  line-height: 1.375;                               /* 22 / 16 */
+  color: var(--equinet-color-muted, #5D6375);
+}
+/* "•••": the reference set's "more" mark, drawn only on parts that open something */
+.website_blueprint_hero .website_blueprint_hero__more {
+  grid-area: more;
+  align-self: start;
+  width: 18px; height: 8px;
+  margin-top: 10px;                                 /* (28 icon - 8 dots) / 2: dots centre on the icon */
+  color: var(--equinet-color-charade-300, #B1B7C8);                      /* pale until the card is hovered or selected */
+  background: radial-gradient(circle, currentColor 0 2px, transparent 2.4px) 0 50% / 6px 100% repeat-x;
+  transition: color var(--equinet-motion-duration--ui, 200ms) var(--equinet-motion-ease--ui, ease);
+}
+
+/* step tile: the step's icon on a soft rounded tile (fills orange when the signal path reaches it); the number is a caption beside it */
+.website_blueprint_hero .website_blueprint_hero__card--step .website_blueprint_hero__more { margin-top: 16px; }   /* (40 mark - 8 dots) / 2 */
+@media (max-width: 1279px) { .website_blueprint_hero .website_blueprint_hero__card--step .website_blueprint_hero__stepno { margin-bottom: -8px; } }   /* caption hugs its title (4px); the 12px gap is for the hairline */
+.website_blueprint_hero .website_blueprint_hero__badge { grid-area: badge; display: block; width: 40px; height: 40px; }
+.website_blueprint_hero .website_blueprint_hero__badge svg { display: block; width: 100%; height: 100%; }
+.website_blueprint_hero .website_blueprint_hero__mark-tile  { fill: var(--equinet-color-black, #000000); transition: fill var(--equinet-motion-duration--ui, 200ms) var(--equinet-motion-ease--ui, ease) var(--website_blueprint_hero-d, 0ms); }   /* the mark's tile */
+.website_blueprint_hero .website_blueprint_hero__mark-glyph { fill: var(--equinet-color-surface, #FFFFFF); }                                                                                       /* the mark's white glyph */
+.website_blueprint_hero .website_blueprint_hero__stepno {
+  grid-area: stepno;
+  align-self: end;
+  font-size: 12px;                                  /* --equinet-fontsize-kicker */
+  font-weight: var(--equinet-fontweight-bold, 700);
+  line-height: 1.33;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--equinet-color-muted, #5D6375);
+}
+
+/* ==== connectors: port tab on the source edge → line → arrowhead → node dot on the target edge ================ */
+.website_blueprint_hero .website_blueprint_hero__flow, .website_blueprint_hero .website_blueprint_hero__chain, .website_blueprint_hero .website_blueprint_hero__fan-drop {
+  position: absolute;
+  z-index: 3;
+  width: 0;
+  pointer-events: none;
+}
+.website_blueprint_hero .website_blueprint_hero__c-tab, .website_blueprint_hero .website_blueprint_hero__c-line, .website_blueprint_hero .website_blueprint_hero__c-arrow, .website_blueprint_hero .website_blueprint_hero__c-dot { position: absolute; display: block; }
+.website_blueprint_hero .website_blueprint_hero__c-tab { background: var(--equinet-color-diagram-line, #68728F); border-radius: 1px; }
+.website_blueprint_hero .website_blueprint_hero__c-line { background: var(--equinet-color-charade-300, #B1B7C8); }
+.website_blueprint_hero .website_blueprint_hero__c-arrow { background: var(--equinet-color-charade-300, #B1B7C8); }
+.website_blueprint_hero .website_blueprint_hero__c-dot { background: var(--equinet-color-diagram-line, #68728F); border-radius: 50%; width: var(--website_blueprint_hero-dot); height: var(--website_blueprint_hero-dot); }
+
+/* vertical connector (default): box is 0 wide, var(--website_blueprint_hero-gap-v) tall, hanging below its source */
+.website_blueprint_hero .website_blueprint_hero__flow, .website_blueprint_hero .website_blueprint_hero__chain { top: 100%; left: 50%; height: var(--website_blueprint_hero-gap-v); }
+.website_blueprint_hero .website_blueprint_hero__flow .website_blueprint_hero__c-tab, .website_blueprint_hero .website_blueprint_hero__chain .website_blueprint_hero__c-tab {
+  width: var(--website_blueprint_hero-tab-l); height: var(--website_blueprint_hero-tab-t);
+  left: calc(var(--website_blueprint_hero-tab-l) / -2); top: calc(var(--website_blueprint_hero-tab-t) / -2);
+}
+.website_blueprint_hero .website_blueprint_hero__flow .website_blueprint_hero__c-line, .website_blueprint_hero .website_blueprint_hero__chain .website_blueprint_hero__c-line, .website_blueprint_hero .website_blueprint_hero__fan-drop .website_blueprint_hero__c-line {
+  width: var(--website_blueprint_hero-line);
+  left: calc(var(--website_blueprint_hero-line) / -2);
+  top: 0;
+  bottom: calc(var(--website_blueprint_hero-dot) / 2 + 2px + var(--website_blueprint_hero-arrow-l) - 1px);
+}
+.website_blueprint_hero .website_blueprint_hero__flow .website_blueprint_hero__c-arrow, .website_blueprint_hero .website_blueprint_hero__chain .website_blueprint_hero__c-arrow, .website_blueprint_hero .website_blueprint_hero__fan-drop .website_blueprint_hero__c-arrow {
+  width: var(--website_blueprint_hero-arrow-w); height: var(--website_blueprint_hero-arrow-l);
+  left: calc(var(--website_blueprint_hero-arrow-w) / -2);
+  bottom: calc(var(--website_blueprint_hero-dot) / 2 + 2px);             /* tip stops 2px short of the dot */
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.website_blueprint_hero .website_blueprint_hero__flow .website_blueprint_hero__c-dot, .website_blueprint_hero .website_blueprint_hero__chain .website_blueprint_hero__c-dot, .website_blueprint_hero .website_blueprint_hero__fan-drop .website_blueprint_hero__c-dot {
+  left: calc(var(--website_blueprint_hero-dot) / -2);
+  bottom: calc(var(--website_blueprint_hero-dot) / -2);                  /* centred on the target edge */
+}
+
+/* explorer: only the step rail keeps connectors */
+.website_blueprint_hero .website_blueprint_hero__flow, .website_blueprint_hero .website_blueprint_hero__dotted, .website_blueprint_hero .website_blueprint_hero__fan { display: none; }
+
+/* ==== zones ============================================================================================= */
+.website_blueprint_hero .website_blueprint_hero__context { display: grid; gap: 16px; }
+
+.website_blueprint_hero .website_blueprint_hero__engine {
+  position: relative;
+  padding: 16px;                                    /* phone container padding */
+  border-radius: var(--equinet-radius-card, 7px);
+  background-color: var(--equinet-color-diagram-tint--pale, #ECEDF2);
+  background-image:
+    repeating-linear-gradient(90deg, var(--equinet-color-diagram-line, #68728F) 0 var(--website_blueprint_hero-dash), transparent 0 calc(var(--website_blueprint_hero-dash) * 2)),
+    repeating-linear-gradient(90deg, var(--equinet-color-diagram-line, #68728F) 0 var(--website_blueprint_hero-dash), transparent 0 calc(var(--website_blueprint_hero-dash) * 2)),
+    repeating-linear-gradient(180deg, var(--equinet-color-diagram-line, #68728F) 0 var(--website_blueprint_hero-dash), transparent 0 calc(var(--website_blueprint_hero-dash) * 2)),
+    repeating-linear-gradient(180deg, var(--equinet-color-diagram-line, #68728F) 0 var(--website_blueprint_hero-dash), transparent 0 calc(var(--website_blueprint_hero-dash) * 2));
+  background-size: 100% 1px, 100% 1px, 1px 100%, 1px 100%;
+  background-position: 0 0, 0 100%, 0 0, 100% 0;
+  background-repeat: no-repeat;
+}
+.website_blueprint_hero .website_blueprint_hero__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;                                        /* --equinet-space-xs */
+  margin-bottom: 16px;
+  font-size: 14px;                                  /* phone eyebrow: --equinet-fontsize-small */
+  font-weight: var(--equinet-fontweight-bold, 700);                  /* phone eyebrow 700 */
+  line-height: 1.43;
+  letter-spacing: 0.14em;                           /* no token: logged in assets/infographics/README.md */
+  text-transform: uppercase;
+  color: var(--equinet-color-heading, #242630);
+}
+.website_blueprint_hero .website_blueprint_hero__tile {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 40px; height: 40px;
+  border-radius: 5px;                               /* 9 at 80px, scaled (radius = 0.11 x tile) */
+  background: var(--equinet-color-night-default, #242630);
+  color: var(--equinet-color-surface, #FFFFFF);
+}
+.website_blueprint_hero .website_blueprint_hero__tile svg { width: 50%; height: 50%; }
+
+.website_blueprint_hero .website_blueprint_hero__steps { display: flex; flex-direction: column; gap: var(--website_blueprint_hero-gap-v); }
+.website_blueprint_hero .website_blueprint_hero__step { position: relative; }
+.website_blueprint_hero .website_blueprint_hero__card--step { grid-template-areas: "badge stepno more" "badge name more" ". desc desc"; align-items: start; }
+.website_blueprint_hero .website_blueprint_hero__card--step .website_blueprint_hero__name { align-self: start; }
+
+.website_blueprint_hero .website_blueprint_hero__outcomes { display: grid; gap: 16px; }
+.website_blueprint_hero .website_blueprint_hero__outcome {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "icon name" ". desc";
+  column-gap: 12px;
+  row-gap: 4px;
+  align-items: center;
+  padding: 20px;
+  border-radius: var(--equinet-radius-card, 7px);
+  background: var(--equinet-color-navy, #00426C);
+  box-shadow: var(--equinet-shadow-card--hover, -4px 34px 34px rgba(0, 0, 0, 0.07));
+}
+.website_blueprint_hero .website_blueprint_hero__outcome .website_blueprint_hero__icon { color: var(--equinet-color-orange--light, #F5844D); }       /* 4.15:1 on navy, graphic */
+.website_blueprint_hero .website_blueprint_hero__outcome .website_blueprint_hero__name { color: var(--equinet-color-surface, #FFFFFF); }             /* 10.52:1 */
+.website_blueprint_hero .website_blueprint_hero__outcome .website_blueprint_hero__desc { color: var(--equinet-color-diagram-tint--pale, #ECEDF2); }  /* 9.00:1 */
+
+.website_blueprint_hero .website_blueprint_hero__behind {
+  padding: 16px;
+  border: 1px solid var(--equinet-color-border, #B1B7C8);
+  border-radius: var(--equinet-radius-card, 7px);
+  background: var(--equinet-color-charade-50, #F6F7F9);
+}
+.website_blueprint_hero .website_blueprint_hero__behind-list { display: grid; gap: 12px; }
+/* Around the Engine (Built on HubSpot, Websites): below the steps on phone and tablet, in the Engine heading row on desktop */
+.website_blueprint_hero .website_blueprint_hero__platform-label {
+  margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--equinet-color-diagram-tint, #D6D8E1);
+  font-size: 12px; font-weight: var(--equinet-fontweight-bold, 700); line-height: 1.33; letter-spacing: 0.14em; text-transform: uppercase; color: var(--equinet-color-body, #3B3F51);
+}
+.website_blueprint_hero .website_blueprint_hero__platform { display: grid; gap: 12px; margin-top: 12px; }
+
+.website_blueprint_hero .website_blueprint_hero__source { font-size: 14px; line-height: 1.43; color: var(--equinet-color-body, #3B3F51); }
+
+/* ==== detail ============================================================================================ */
+/* Close button: only meaningful in the desktop popup; hidden when the panel is inline (tablet, phone, no-JS) */
+.website_blueprint_hero .website_blueprint_hero__close { display: none; }
+.website_blueprint_hero .website_blueprint_hero__detail {
+  position: static; inset: auto; margin: 0; width: auto; max-width: none; height: auto; max-height: none; overflow: visible; color: inherit; font: inherit; text-align: left;
+  padding: 27px 24px 24px;                          /* 24 all round, plus the 3px orange band on top */
+  border: 1px solid var(--equinet-color-border, #B1B7C8);
+  border-radius: var(--equinet-radius-card, 7px);
+  background: var(--equinet-color-surface, #FFFFFF);
+  box-shadow: var(--equinet-shadow-card, 1px 1px 5px 0px rgba(0, 0, 0, 0.13));
+}
+.website_blueprint_hero .website_blueprint_hero__detail { box-shadow: inset 0 3px 0 var(--equinet-color-orange--dark, #D04F14), var(--equinet-shadow-card, 1px 1px 5px 0px rgba(0, 0, 0, 0.13)); }   /* same orange as the selected card; an inset band follows the corner radius, a thick border tapers into it */
+.website_blueprint_hero .website_blueprint_hero__detail:focus-visible { outline: 3px solid var(--equinet-color-navy, #00426C); outline-offset: 3px; }  /* scrolls on desktop: keyboard reachable */
+.website_blueprint_hero .website_blueprint_hero__detail-prompt { font-size: 16px; line-height: 1.375; color: var(--equinet-color-muted, #5D6375); }
+/* without JS every panel shows: separate them. With JS only one shows, so no separator */
+.website_blueprint_hero:not(.website_blueprint_hero--enhanced) .website_blueprint_hero__panel + .website_blueprint_hero__panel { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--equinet-color-border, #B1B7C8); }
+.website_blueprint_hero .website_blueprint_hero__kicker {
+  font-size: 14px;
+  font-weight: var(--equinet-fontweight-bold, 700);
+  line-height: 1.43;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--equinet-color-heading, #242630);
+}
+.website_blueprint_hero .website_blueprint_hero__panel-title {
+  margin-top: 4px;
+  font-family: var(--website_blueprint_hero-font);
+  font-size: 20px;                                  /* --equinet-fontsize-h5 */
+  font-weight: var(--equinet-fontweight-semibold, 600);
+  line-height: 1.3;
+  letter-spacing: var(--equinet-letterspacing-card-heading, -0.01em);
+  color: var(--equinet-color-heading, #242630);
+}
+.website_blueprint_hero .website_blueprint_hero__panel-lead { margin-top: 4px; font-size: 16px; line-height: 1.375; color: var(--equinet-color-body, #3B3F51); }
+.website_blueprint_hero .website_blueprint_hero__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.website_blueprint_hero .website_blueprint_hero__chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 29px;                                 /* phone chip: 14 x 2.05 */
+  padding: 0 11px;                                  /* 14 x 0.8 */
+  border: 1px solid var(--equinet-color-border, #B1B7C8);
+  border-radius: 7.5px;                             /* chip radius from the reference set */
+  font-size: 14px;
+  line-height: 1.2;
+  color: var(--equinet-color-muted, #5D6375);
+}
+.website_blueprint_hero .website_blueprint_hero__rich { margin-top: 16px; font-size: 16px; line-height: 1.375; color: var(--equinet-color-muted, #5D6375); }
+.website_blueprint_hero .website_blueprint_hero__rich > * + * { margin-top: 8px; }
+.website_blueprint_hero .website_blueprint_hero__rich ul { list-style: disc; padding-left: 1.25em; }
+.website_blueprint_hero .website_blueprint_hero__rich li { margin-top: 2px; }
+.website_blueprint_hero .website_blueprint_hero__rich li::marker { content: normal; color: var(--equinet-color-diagram-line, #68728F); }
+
+/* textual link: theme-hardened across every state (navy label, arrow slides on hover) */
+.website_blueprint_hero .website_blueprint_hero__panel-link,
+.website_blueprint_hero .website_blueprint_hero__panel-link:link,
+.website_blueprint_hero .website_blueprint_hero__panel-link:visited,
+.website_blueprint_hero .website_blueprint_hero__panel-link:hover,
+.website_blueprint_hero .website_blueprint_hero__panel-link:active,
+.website_blueprint_hero .website_blueprint_hero__panel-link:focus-visible {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  min-height: 24px;
+  font-size: 16px;
+  font-weight: var(--equinet-fontweight-semibold, 600);
+  line-height: 1.375;
+  color: var(--equinet-color-navy, #00426C) !important;
+  text-decoration: none !important;
+  background: none !important;
+}
+.website_blueprint_hero .website_blueprint_hero__panel-link-label, .website_blueprint_hero .website_blueprint_hero__panel-link-icon { color: inherit; }
+.website_blueprint_hero .website_blueprint_hero__panel-link:hover .website_blueprint_hero__panel-link-label { text-decoration: underline !important; text-underline-offset: 3px; }
+.website_blueprint_hero .website_blueprint_hero__panel-link:focus-visible { outline: 3px solid var(--equinet-color-navy, #00426C); outline-offset: 3px; }
+.website_blueprint_hero .website_blueprint_hero__panel-link-icon {
+  display: inline-block; width: 18px; height: 18px;
+  transition: transform var(--equinet-motion-duration, 0.3s) var(--equinet-motion-ease, ease-in-out);
+}
+.website_blueprint_hero .website_blueprint_hero__panel-link:hover .website_blueprint_hero__panel-link-icon, .website_blueprint_hero .website_blueprint_hero__panel-link:focus-visible .website_blueprint_hero__panel-link-icon { transform: translateX(8px); }
+
+/* ---- phone (≤ 767): the selected part's detail opens inline, under the part (module.js moves it) ---- */
+@media (max-width: 767px) {
+  .website_blueprint_hero .website_blueprint_hero__frame {
+    padding-top: min(var(--website_blueprint_hero-pad-top, 0px), 24px);
+  }
+  .website_blueprint_hero { padding: min(var(--website_blueprint_hero-pad-top, 0px), 24px) min(var(--website_blueprint_hero-pad-right, 0px), 16px) min(var(--website_blueprint_hero-pad-bottom, 0px), 24px) min(var(--website_blueprint_hero-pad-left, 0px), 16px); }
+  .website_blueprint_hero--enhanced:not(.website_blueprint_hero--has-selection) .website_blueprint_hero__detail-slot { display: none; }
+  .website_blueprint_hero .website_blueprint_hero__card + .website_blueprint_hero__detail { margin-top: 12px; position: relative; z-index: 2; }
+  .website_blueprint_hero__views { gap: 6px; }
+  .website_blueprint_hero .website_blueprint_hero__view { flex: 1 1 auto; justify-content: center; padding: 0 10px; font-size: 14px; }   /* 4 tabs in 328px */
+  .website_blueprint_hero--enhanced .website_blueprint_hero__detail-prompt { display: none; }
+}
+
+/* ---- tablet (768–1279): section on the left, detail on the right ---- */
+@media (min-width: 768px) and (max-width: 1279px) {
+  .website_blueprint_hero .website_blueprint_hero__frame { padding: 32px; gap: 24px; }    /* --equinet-space-lg */
+  .website_blueprint_hero .website_blueprint_hero__title { font-size: 24px; line-height: 1.25; }   /* --equinet-fontsize-h4 */
+  .website_blueprint_hero .website_blueprint_hero__hint { font-size: 16px; line-height: 1.375; }
+  .website_blueprint_hero__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+    grid-auto-flow: row;
+    column-gap: 32px;
+    row-gap: 24px;
+    align-items: start;
+  }
+  .website_blueprint_hero__zone, .website_blueprint_hero__source { grid-column: 1; }
+  .website_blueprint_hero__detail-slot { grid-column: 2; grid-row: 1 / span 5; position: sticky; top: 24px; align-self: start; }
+  .website_blueprint_hero[data-ebh-view="outcomes"] .website_blueprint_hero__detail-slot { display: none; }
+  .website_blueprint_hero[data-ebh-view="outcomes"] .website_blueprint_hero__zone--outcomes { grid-column: 1 / -1; }
+}
+
+/* ==========================================================================================================
+   ≥ 1280: the blueprint. The frame's font-size scales with the viewport so the whole composition (designed at
+   120em x ~67em = 1920 x 1072 at 16px) fills the screen: limited by width or by height, whichever runs out first,
+   never below 10px or above 24px (1.5x, for 2560 / 2880 wide screens). Text that would fall under 14px (16px for
+   names) is held there with max().
+   ========================================================================================================== */
+@media (min-width: 1280px) {
+  .website_blueprint_hero .website_blueprint_hero__frame {
+    --website_blueprint_hero-gap-v: 5.5em;                               /* 80: gap carrying a connector (2xl + lg), the reference set's 72–88 */
+    --website_blueprint_hero-gap-h: 3.5em;
+    --website_blueprint_hero-gap-ctx: 5em;                               /* 80: gap carrying a dotted link (2xl + lg) */
+    --website_blueprint_hero-tab-l: 1.875em; --website_blueprint_hero-tab-t: 0.6875em;        /* tab 30 x 11 */
+    --website_blueprint_hero-line: max(2px, 0.21875em);                  /* 3.5 */
+    --website_blueprint_hero-arrow-l: 0.9375em; --website_blueprint_hero-arrow-w: 1.125em;    /* arrowhead 15 x 18 */
+    --website_blueprint_hero-dot: 1.375em;                               /* node dot r 11 */
+    --website_blueprint_hero-dash: 1.375em;                              /* dash 22 22 */
+    font-size: clamp(8px, min(calc(100vw / 120), calc((100vh - var(--website_blueprint_hero-offset, 0px)) / 76)), 40px);
+    font-size: clamp(8px, min(calc(100cqi / 120), calc((100svh - var(--website_blueprint_hero-offset, 0px)) / 76)), 40px);
+    width: 100%;
+    max-width: 120em;
+    margin-inline: auto;
+    justify-content: center;
+    gap: 3em;                                       /* title → content: 48 = --equinet-space-2xl */
+    padding: 3em;                                   /* 48 = --equinet-space-2xl at 1:1 */
+  }
+  .website_blueprint_hero__views { display: none !important; }
+
+  .website_blueprint_hero .website_blueprint_hero__head { display: flex; align-items: baseline; justify-content: space-between; gap: 2em; }
+  .website_blueprint_hero .website_blueprint_hero__title { font-size: 2.05em; line-height: 1.2222; }        /* 36 / 44: --equinet-fontsize-section-heading */
+  .website_blueprint_hero .website_blueprint_hero__hint { margin: 0; font-size: max(10px, calc(1.012em - 1px)); line-height: 1.375; white-space: nowrap; }   /* body → body-lg */
+
+  .website_blueprint_hero__layout { display: flex; flex-direction: column; gap: 3.5em; flex: 0 0 auto; }   /* the blueprint takes the full width; the footer nav sits under it */
+  .website_blueprint_hero__board { display: flex; flex-direction: column; min-width: 0; }
+  .website_blueprint_hero__side { display: flex; flex-direction: column; min-width: 0; }
+
+  /* cards at 1:1 desktop type */
+  .website_blueprint_hero .website_blueprint_hero__card { height: 100%; padding: 1.75em; column-gap: 0.75em; --website_blueprint_hero-rg: 1.25em; row-gap: var(--website_blueprint_hero-rg); grid-template-areas: "icon name more" "desc desc desc"; }
+  .website_blueprint_hero .website_blueprint_hero__card, .website_blueprint_hero .website_blueprint_hero__outcome { --website_blueprint_hero-lead: 2.25em; --website_blueprint_hero-name: max(13px, calc(1.15em - 1px)); }  /* leading icon 36; name h6 18 → card-heading 24 */
+  .website_blueprint_hero .website_blueprint_hero__card--step { --website_blueprint_hero-lead: max(32px, 2.5em); }   /* service mark 40 at 1:1 */
+  .website_blueprint_hero .website_blueprint_hero__icon { width: var(--website_blueprint_hero-lead); height: var(--website_blueprint_hero-lead); }                       /* 36 */
+  .website_blueprint_hero .website_blueprint_hero__name { font-size: var(--website_blueprint_hero-name); line-height: 1.3; }                       /* 24 / 30: card-heading (compact name) */
+  .website_blueprint_hero .website_blueprint_hero__desc { font-size: max(10px, calc(1.012em - 1px)); line-height: 1.45; }   /* body 16 → body-lg 20 */
+  .website_blueprint_hero .website_blueprint_hero__card--step .website_blueprint_hero__desc { font-size: max(9px, calc(1.012em - 1px)); }      /* small 14 → h6 18: narrow step cards */
+  .website_blueprint_hero .website_blueprint_hero__card .website_blueprint_hero__more { width: 1.25em; height: 0.5em; margin-top: calc((var(--website_blueprint_hero-lead) - 0.5em) / 2); background-size: 0.42em 100%;
+                    background-image: radial-gradient(circle, currentColor 0 0.1625em, transparent 0.19em); }
+  .website_blueprint_hero .website_blueprint_hero__badge { width: var(--website_blueprint_hero-lead); height: var(--website_blueprint_hero-lead); }
+  .website_blueprint_hero .website_blueprint_hero__stepno { align-self: center; font-size: max(9px, calc(0.782em - 1px)); }
+
+  /* row-alignment contract: sibling cards share one title line and one description line (name zone = two lines,
+     first line centred on the 36 icon), so nothing floats when a title wraps or a description is longer */
+  .website_blueprint_hero .website_blueprint_hero__context .website_blueprint_hero__card, .website_blueprint_hero .website_blueprint_hero__outcome { align-items: start; align-content: start; }
+  .website_blueprint_hero .website_blueprint_hero__context .website_blueprint_hero__name, .website_blueprint_hero .website_blueprint_hero__outcome .website_blueprint_hero__name {
+    --website_blueprint_hero-np: max(0px, calc((var(--website_blueprint_hero-lead) - 1.25 * var(--website_blueprint_hero-name)) / 2));
+    padding-top: var(--website_blueprint_hero-np);
+    min-height: calc(var(--website_blueprint_hero-np) + var(--website_blueprint_hero-nl, 2) * 1.25 * var(--website_blueprint_hero-name));   /* name zone: 1 line in context, 2 in outcomes */
+  }
+  .website_blueprint_hero .website_blueprint_hero__context .website_blueprint_hero__card { --website_blueprint_hero-nl: 1; }
+  .website_blueprint_hero .website_blueprint_hero__outcome { --website_blueprint_hero-nl: 2; }
+  .website_blueprint_hero .website_blueprint_hero__context .website_blueprint_hero__desc, .website_blueprint_hero .website_blueprint_hero__outcome .website_blueprint_hero__desc { align-self: start; }
+
+  /* 1 · context row with dotted links into the problem */
+  .website_blueprint_hero .website_blueprint_hero__zone--context { margin-bottom: var(--website_blueprint_hero-gap-v); }
+  .website_blueprint_hero .website_blueprint_hero__context { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--website_blueprint_hero-gap-ctx); }
+  .website_blueprint_hero .website_blueprint_hero__context-item { position: relative; }
+  .website_blueprint_hero .website_blueprint_hero__flow { display: block; }
+  .website_blueprint_hero .website_blueprint_hero__dotted {
+    display: block;
+    position: absolute;
+    z-index: 3;
+    top: 50%;
+    left: 100%;                                     /* before the problem: tab on this card's right edge */
+    width: var(--website_blueprint_hero-gap-ctx);
+    height: 0;
+    pointer-events: none;
+  }
+  .website_blueprint_hero .website_blueprint_hero__dotted::before {                       /* dotted line, 3px, 4 4 */
+    content: "";
+    position: absolute;
+    left: 0; right: 0;
+    top: calc(max(2px, 0.1875em) / -2);
+    height: max(2px, 0.1875em);
+    background: repeating-linear-gradient(90deg, var(--equinet-color-charade-300, #B1B7C8) 0 0.25em, transparent 0 0.5em);
+  }
+  .website_blueprint_hero .website_blueprint_hero__dotted .website_blueprint_hero__c-tab {
+    width: var(--website_blueprint_hero-tab-t); height: var(--website_blueprint_hero-tab-l);
+    top: calc(var(--website_blueprint_hero-tab-l) / -2); left: calc(var(--website_blueprint_hero-tab-t) / -2);
+  }
+  .website_blueprint_hero .website_blueprint_hero__context-item--problem ~ .website_blueprint_hero__context-item .website_blueprint_hero__dotted { left: auto; right: 100%; }   /* after it: left edge */
+  .website_blueprint_hero .website_blueprint_hero__context-item--problem ~ .website_blueprint_hero__context-item .website_blueprint_hero__dotted .website_blueprint_hero__c-tab { left: auto; right: calc(var(--website_blueprint_hero-tab-t) / -2); }
+
+  /* 2 · the Engine: steps in a row, chained left to right */
+  .website_blueprint_hero .website_blueprint_hero__engine { padding: 2.5em; display: grid; grid-template-columns: minmax(0, 1fr) auto;
+                     grid-template-areas: "eyebrow platform" "steps steps"; align-items: center; row-gap: 1.5em; column-gap: 1.5em; }
+  .website_blueprint_hero .website_blueprint_hero__engine > .website_blueprint_hero__eyebrow { grid-area: eyebrow; margin-bottom: 0; }
+  .website_blueprint_hero .website_blueprint_hero__engine > .website_blueprint_hero__steps { grid-area: steps; align-self: stretch; }
+  .website_blueprint_hero .website_blueprint_hero__platform-label { display: none; }   /* desktop: the pills sit in the Engine heading row */
+  .website_blueprint_hero .website_blueprint_hero__engine > .website_blueprint_hero__platform { grid-area: platform; display: flex; gap: 0.75em; margin: 0; }
+  .website_blueprint_hero .website_blueprint_hero__card--pill { min-height: max(36px, 2.5em); padding: 0 0.875em; column-gap: 0.5em; border-radius: 999px; box-shadow: none; }
+  .website_blueprint_hero .website_blueprint_hero__card--pill .website_blueprint_hero__icon { width: 1.25em; height: 1.25em; min-width: 18px; min-height: 18px; }
+  .website_blueprint_hero .website_blueprint_hero__card--pill .website_blueprint_hero__name { font-size: max(9px, calc(0.874em - 1px)); white-space: nowrap; }   /* small → h6 */
+  .website_blueprint_hero .website_blueprint_hero__card--pill .website_blueprint_hero__more { display: none; }   /* compact: the pill shape and hover say it opens */
+  .website_blueprint_hero .website_blueprint_hero__card--pill { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "icon name"; }
+  .website_blueprint_hero .website_blueprint_hero__card--pill:is([aria-expanded="true"], .is-selected) { box-shadow: inset 0 0 0 2px var(--equinet-color-orange--dark, #D04F14); }
+  .website_blueprint_hero .website_blueprint_hero__eyebrow { gap: 1em; margin-bottom: 1.5em; font-size: max(9px, calc(0.966em - 1px)); font-weight: var(--equinet-fontweight-semibold, 600); line-height: 1.3; }   /* small → h6 */
+  .website_blueprint_hero .website_blueprint_hero__tile { width: 2em; height: 2em; border-radius: 0.25em; }   /* 40 tile at the 20px eyebrow, radius 0.11 x tile */
+  .website_blueprint_hero .website_blueprint_hero__steps {
+    display: grid;
+    grid-template-columns: repeat(var(--website_blueprint_hero-n, 5), minmax(0, 1fr));
+    column-gap: var(--website_blueprint_hero-gap-h);
+  }
+  .website_blueprint_hero .website_blueprint_hero__card--step {
+    padding: 1.5em;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "badge stepno more" "name name name" "desc desc desc";
+    grid-template-rows: auto auto 1fr;
+    row-gap: var(--website_blueprint_hero-rg);
+    align-items: start;
+  }
+  .website_blueprint_hero .website_blueprint_hero__card--step .website_blueprint_hero__name { min-height: 2.5em; }    /* zone for two lines: names share a baseline row */
+  .website_blueprint_hero .website_blueprint_hero__card--step .website_blueprint_hero__desc { align-self: start; }
+  .website_blueprint_hero .website_blueprint_hero__chain { top: 50%; left: 100%; width: var(--website_blueprint_hero-gap-h); height: 0; }
+  .website_blueprint_hero .website_blueprint_hero__chain .website_blueprint_hero__c-tab { width: var(--website_blueprint_hero-tab-t); height: var(--website_blueprint_hero-tab-l); left: calc(var(--website_blueprint_hero-tab-t) / -2); top: calc(var(--website_blueprint_hero-tab-l) / -2); }
+  .website_blueprint_hero .website_blueprint_hero__chain .website_blueprint_hero__c-line { height: var(--website_blueprint_hero-line); width: auto; top: calc(var(--website_blueprint_hero-line) / -2); left: 0; bottom: auto;
+                                    right: calc(var(--website_blueprint_hero-dot) / 2 + 2px + var(--website_blueprint_hero-arrow-l) - 1px); }
+  .website_blueprint_hero .website_blueprint_hero__chain .website_blueprint_hero__c-arrow { width: var(--website_blueprint_hero-arrow-l); height: var(--website_blueprint_hero-arrow-w); top: calc(var(--website_blueprint_hero-arrow-w) / -2); left: auto; bottom: auto;
+                                     right: calc(var(--website_blueprint_hero-dot) / 2 + 2px); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+  .website_blueprint_hero .website_blueprint_hero__chain .website_blueprint_hero__c-dot { top: calc(var(--website_blueprint_hero-dot) / -2); right: calc(var(--website_blueprint_hero-dot) / -2); left: auto; bottom: auto; }
+
+  /* fan-out from the Engine to the outcomes */
+  .website_blueprint_hero .website_blueprint_hero__fan { display: block; position: relative; height: var(--website_blueprint_hero-gap-v); pointer-events: none; }
+  .website_blueprint_hero .website_blueprint_hero__fan > .website_blueprint_hero__c-tab { z-index: 3; width: var(--website_blueprint_hero-tab-l); height: var(--website_blueprint_hero-tab-t); left: calc(50% - var(--website_blueprint_hero-tab-l) / 2); top: calc(var(--website_blueprint_hero-tab-t) / -2); }
+  .website_blueprint_hero .website_blueprint_hero__fan-stem { position: absolute; left: calc(50% - var(--website_blueprint_hero-line) / 2); width: var(--website_blueprint_hero-line); top: 0; height: calc(50% + var(--website_blueprint_hero-line) / 2);
+                          background: var(--equinet-color-charade-300, #B1B7C8); }
+  .website_blueprint_hero .website_blueprint_hero__fan-bus {
+    position: absolute;
+    top: 50%;
+    bottom: calc(var(--website_blueprint_hero-dot) / 2 + 2px + var(--website_blueprint_hero-arrow-l) - 1px);
+    margin-inline: calc(var(--website_blueprint_hero-line) / -2);
+    border: var(--website_blueprint_hero-line) solid var(--equinet-color-charade-300, #B1B7C8);
+    border-bottom: 0;
+    border-radius: 1.25em 1.25em 0 0;               /* elbow r 20 */
+  }
+  .website_blueprint_hero .website_blueprint_hero__fan-drop { top: 50%; bottom: 0; }
+  .website_blueprint_hero .website_blueprint_hero__fan-drop--end .website_blueprint_hero__c-line { display: none; }   /* the bus's own sides draw the end drops */
+  .website_blueprint_hero .website_blueprint_hero__fan--single .website_blueprint_hero__fan-stem { display: none; }
+  .website_blueprint_hero .website_blueprint_hero__fan--single .website_blueprint_hero__fan-drop { top: 0; }
+  .website_blueprint_hero .website_blueprint_hero__fan--single .website_blueprint_hero__fan-drop--end .website_blueprint_hero__c-line { display: block; }
+
+  /* 3 · outcomes */
+  .website_blueprint_hero .website_blueprint_hero__outcomes { grid-template-columns: repeat(var(--website_blueprint_hero-n-out, 3), minmax(0, 1fr)); column-gap: 3.5em; }
+  .website_blueprint_hero .website_blueprint_hero__outcome { padding: 1.75em; column-gap: 0.75em; row-gap: 0.5em; grid-template-areas: "icon name" "desc desc"; }
+  .website_blueprint_hero .website_blueprint_hero__source { margin-top: -1.5em; font-size: max(9px, calc(0.874em - 1px)); line-height: 1.375; }   /* footnote under both columns */
+
+  /* 4 · behind the Engine: a footer navigation strip under the blueprint (hairline above, label left, items in one row) */
+  .website_blueprint_hero .website_blueprint_hero__behind { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 2.5em;
+                      padding: 1.75em 0 0; border: 0; border-top: 1px solid var(--equinet-color-border, #B1B7C8); border-radius: 0; background: none; box-shadow: none; }
+  .website_blueprint_hero .website_blueprint_hero__behind .website_blueprint_hero__eyebrow { margin: 0; white-space: nowrap; }
+  .website_blueprint_hero .website_blueprint_hero__behind-list { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.875em; }
+  .website_blueprint_hero .website_blueprint_hero__card--row { padding: 0.75em 1em; column-gap: 0.625em; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "icon name"; align-items: center; }
+  .website_blueprint_hero .website_blueprint_hero__behind .website_blueprint_hero__card--row { min-height: max(44px, 3.25em); }   /* 44px target */
+  .website_blueprint_hero .website_blueprint_hero__card--row .website_blueprint_hero__icon { width: 1.5em; height: 1.5em; min-width: 18px; min-height: 18px; }
+  .website_blueprint_hero .website_blueprint_hero__card--row .website_blueprint_hero__name { font-size: max(10px, calc(0.966em - 1px)); line-height: 1.25; }
+  .website_blueprint_hero .website_blueprint_hero__card--row .website_blueprint_hero__more, .website_blueprint_hero .website_blueprint_hero__card--row .website_blueprint_hero__desc { display: none; }
+
+  /* 5 · detail: a modal popup (native <dialog>, top layer) over a blurred, dimmed page. Closed it takes no room. */
+  .website_blueprint_hero__detail-slot { display: contents; }
+  .website_blueprint_hero .website_blueprint_hero__detail:modal {
+    position: fixed; inset: 0; margin: auto;
+    display: flex; flex-direction: column;
+    width: min(40em, calc(100vw - 2rem)); height: fit-content; min-height: 22em;
+    max-height: calc(100vh - 3rem); max-height: calc(100dvh - 3rem);
+    overflow: auto; overscroll-behavior: contain;
+    font-size: 1.25em;                              /* the popup is a focused read: larger than the blueprint's type */
+    padding: calc(2em + 3px) 2.25em 2em;
+    box-shadow: inset 0 3px 0 var(--equinet-color-orange--dark, #D04F14), var(--equinet-shadow-card--hover, -4px 34px 34px rgba(0, 0, 0, 0.07));
+  }
+  .website_blueprint_hero .website_blueprint_hero__detail::backdrop { background: color-mix(in srgb, var(--equinet-color-night-default, #242630) 30%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  @supports not (backdrop-filter: blur(1px)) { .website_blueprint_hero .website_blueprint_hero__detail::backdrop { background: color-mix(in srgb, var(--equinet-color-night-default, #242630) 70%, transparent); } }
+  .website_blueprint_hero .website_blueprint_hero__detail:modal .website_blueprint_hero__close { position: absolute; top: 1em; right: 1em; z-index: 3; display: grid; place-items: center; width: 2.5em; height: 2.5em; min-width: 44px; min-height: 44px;
+                     padding: 0; border: 1px solid var(--equinet-color-border, #B1B7C8); border-radius: 50%; background: var(--equinet-color-surface, #FFFFFF); color: var(--equinet-color-navy, #00426C); cursor: pointer;
+                     transition: background-color var(--equinet-motion-duration--ui, 200ms) var(--equinet-motion-ease--ui, ease), color var(--equinet-motion-duration--ui, 200ms) var(--equinet-motion-ease--ui, ease); }
+  .website_blueprint_hero .website_blueprint_hero__close svg { width: 1.125em; height: 1.125em; }
+  .website_blueprint_hero .website_blueprint_hero__close:hover { background: var(--equinet-color-night-default, #242630); color: var(--equinet-color-surface, #FFFFFF); border-color: var(--equinet-color-night-default, #242630); }
+  .website_blueprint_hero .website_blueprint_hero__close:focus-visible { outline: 3px solid var(--equinet-color-navy, #00426C); outline-offset: 3px; }
+  .website_blueprint_hero .website_blueprint_hero__detail-prompt { font-size: max(15px, calc(1.25em - 1px)); line-height: 1.3; }
+  .website_blueprint_hero:not(.website_blueprint_hero--enhanced) .website_blueprint_hero__panel + .website_blueprint_hero__panel { margin-top: 1.5em; padding-top: 1.5em; }
+  .website_blueprint_hero .website_blueprint_hero__kicker { font-size: max(9px, calc(0.782em - 1px)); font-weight: var(--equinet-fontweight-bold, 700); line-height: 1.43; }   /* body-sm → small */
+  .website_blueprint_hero .website_blueprint_hero__panel-title { font-size: max(13px, calc(1.38em - 1px)); line-height: 1.25; }    /* h5 20 → h4 24 */
+  .website_blueprint_hero .website_blueprint_hero__panel-lead { margin-top: 0.25em; font-size: max(15px, calc(1.25em - 1px)); line-height: 1.3; }     /* 20 / 26: h5 */
+  .website_blueprint_hero .website_blueprint_hero__panel--part .website_blueprint_hero__panel-lead { display: none; }   /* the card beside the panel already shows this line */
+  .website_blueprint_hero .website_blueprint_hero__chips { gap: 0.5em; }
+  .website_blueprint_hero .website_blueprint_hero__chip { min-height: 2.25em; padding: 0 0.875em; font-size: max(9px, calc(0.782em - 1px)); }          /* body-sm → small: three chips stay on one row in the side column */
+  .website_blueprint_hero .website_blueprint_hero__rich { margin-top: 1.25em; font-size: max(10px, calc(1.012em - 1px)); line-height: 1.5; }   /* body 16 → body-lg 20 */
+  .website_blueprint_hero .website_blueprint_hero__rich > * + * { margin-top: 0.5em; }
+  .website_blueprint_hero .website_blueprint_hero__panel-link,
+  .website_blueprint_hero .website_blueprint_hero__panel-link:link,
+  .website_blueprint_hero .website_blueprint_hero__panel-link:visited,
+  .website_blueprint_hero .website_blueprint_hero__panel-link:hover,
+  .website_blueprint_hero .website_blueprint_hero__panel-link:active,
+  .website_blueprint_hero .website_blueprint_hero__panel-link:focus-visible { margin-top: 1.25em; font-size: max(10px, calc(1.012em - 1px)); gap: 0.5em; }
+  .website_blueprint_hero .website_blueprint_hero__panel-link-icon { width: 1.125em; height: 1.125em; }
+}
+
+/* ≥ 1280 but short (laptops with browser chrome, ~600–760px tall): tighter vertical rhythm so the blueprint still
+   fits one screen. Gaps fall back to 56 (--equinet-space-3xl) and 32; text floors at 14/16px, so the em frame is sized against ~69em. */
+@media (min-width: 1280px) and (max-height: 780px) {
+  .website_blueprint_hero .website_blueprint_hero__frame {
+    --website_blueprint_hero-gap-v: 3.5em;
+    font-size: clamp(8px, min(calc(100vw / 120), calc((100vh - var(--website_blueprint_hero-offset, 0px)) / 76)), 40px);
+    font-size: clamp(8px, min(calc(100cqi / 120), calc((100svh - var(--website_blueprint_hero-offset, 0px)) / 76)), 40px);
+    gap: 2em;
+    padding-block: 2em;
+  }
+  .website_blueprint_hero .website_blueprint_hero__source { margin-top: -1em; }
+}
+
+/* ==========================================================================================================
+   INTERACTION STATES + MOTION
+   Durations are tokens only: 0.3s ease-in-out (anything that moves), 200ms ease (colour), 0.6s (a card settling back),
+   0.45s (a wipe: the signal drawing along a connector). Entrance stagger: --equinet-motion-stagger, 480ms total cap.
+   ========================================================================================================== */
+
+/* ---- signal path: the route lit through the Engine up to the selected part (state, so it holds without motion) ---- */
+.website_blueprint_hero .website_blueprint_hero__c-line { overflow: hidden; }
+.website_blueprint_hero .website_blueprint_hero__c-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--equinet-color-orange--dark, #D04F14);              /* 4.01:1 on the surface: meets 3:1 for a meaningful graphic */
+  transform: scaleY(0);
+  transform-origin: 50% 0;                        /* grows from the source tab */
+  transition: transform var(--equinet-motion-duration--ui, 200ms) var(--equinet-motion-ease--ui, ease);
+}
+.website_blueprint_hero .is-reached .website_blueprint_hero__c-line::after {
+  transform: none;
+  transition: transform var(--equinet-motion-duration--wipe, 0.45s) var(--equinet-motion-ease--enter, cubic-bezier(0.33, 0, 0.2, 1)) var(--website_blueprint_hero-d, 0ms);
+}
+.website_blueprint_hero .website_blueprint_hero__c-arrow, .website_blueprint_hero .website_blueprint_hero__fan-stem { transition: background-color var(--equinet-motion-duration--ui, 200ms) var(--equinet-motion-ease--ui, ease); }
+.website_blueprint_hero .is-reached .website_blueprint_hero__c-arrow {
+  background: var(--equinet-color-orange--dark, #D04F14);
+  transition-delay: calc(var(--website_blueprint_hero-d, 0ms) + 0.3s);   /* lands as the line arrives */
+}
+.website_blueprint_hero .website_blueprint_hero__fan.is-reached .website_blueprint_hero__fan-stem { background: var(--equinet-color-orange--dark, #D04F14); transition-delay: var(--website_blueprint_hero-d, 0ms); }
+.website_blueprint_hero .website_blueprint_hero__fan-bus { transition: border-color var(--equinet-motion-duration--ui, 200ms) var(--equinet-motion-ease--ui, ease); }
+.website_blueprint_hero .website_blueprint_hero__fan.is-reached .website_blueprint_hero__fan-bus { border-color: var(--equinet-color-orange--dark, #D04F14); transition-delay: calc(var(--website_blueprint_hero-d, 0ms) + 0.15s); }
+.website_blueprint_hero .website_blueprint_hero__dotted.is-reached::before {
+  background: repeating-linear-gradient(90deg, var(--equinet-color-orange--dark, #D04F14) 0 0.25em, transparent 0 0.5em);
+}
+.website_blueprint_hero .website_blueprint_hero__outcome { transition: box-shadow var(--equinet-motion-duration--ui, 200ms) var(--equinet-motion-ease--ui, ease) var(--website_blueprint_hero-d, 0ms); }
+.website_blueprint_hero .website_blueprint_hero__outcome.is-reached { box-shadow: inset 0 0 0 2px var(--equinet-color-orange--light, #F5844D), var(--equinet-shadow-card--hover, -4px 34px 34px rgba(0, 0, 0, 0.07)); }  /* 4.15:1 on navy */
+@media (min-width: 1280px) {
+  .website_blueprint_hero .website_blueprint_hero__chain .website_blueprint_hero__c-line::after { transform: scaleX(0); transform-origin: 0 50%; }
+  .website_blueprint_hero .website_blueprint_hero__chain.is-reached .website_blueprint_hero__c-line::after { transform: none; }
+}
+
+/* ---- detail panel: progress bar + previous / next ---- */
+/* panel head: the item's mark or icon on an orange tile (it echoes the selected card), kicker above the title */
+.website_blueprint_hero .website_blueprint_hero__panel-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 16px; }
+.website_blueprint_hero .website_blueprint_hero__panel-tile {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 5px;   /* 11% radius, as the service marks */
+  background: var(--equinet-color-black, #000000); color: var(--equinet-color-surface, #FFFFFF);
+}
+.website_blueprint_hero .website_blueprint_hero__panel-tile svg { width: 55%; height: 55%; }
+.website_blueprint_hero .website_blueprint_hero__panel-tile--mark { background: none; }
+.website_blueprint_hero .website_blueprint_hero__panel-tile--mark svg { width: 100%; height: 100%; }
+.website_blueprint_hero .website_blueprint_hero__panel-tile--mark .website_blueprint_hero__mark-tile { fill: var(--equinet-color-black, #000000); }
+.website_blueprint_hero .website_blueprint_hero__panel-heading { min-width: 0; }
+.website_blueprint_hero .website_blueprint_hero__panel-heading .website_blueprint_hero__kicker { font-size: 12px; line-height: 1.33; color: var(--equinet-color-body, #3B3F51); }
+.website_blueprint_hero .website_blueprint_hero__panel-heading .website_blueprint_hero__panel-title { margin-top: 2px; }
+
+/* step track: five service marks on one line */
+.website_blueprint_hero .website_blueprint_hero__progress { --website_blueprint_hero-node: 24px; display: flex; align-items: center; margin-top: 20px; }
+.website_blueprint_hero .website_blueprint_hero__pnode { flex: 0 0 auto; width: var(--website_blueprint_hero-node); height: var(--website_blueprint_hero-node); border-radius: 11%; }
+.website_blueprint_hero .website_blueprint_hero__pnode svg { display: block; width: 100%; height: 100%; }
+.website_blueprint_hero .website_blueprint_hero__pnode .website_blueprint_hero__mark-tile { fill: var(--equinet-color-black, #000000); transition: fill var(--equinet-motion-duration--ui, 200ms) var(--equinet-motion-ease--ui, ease) var(--website_blueprint_hero-d, 0ms); }   /* not reached yet */
+.website_blueprint_hero .website_blueprint_hero__pnode.is-reached .website_blueprint_hero__mark-tile { fill: var(--equinet-color-black, #000000); }
+.website_blueprint_hero .website_blueprint_hero__pnode.is-current .website_blueprint_hero__mark-tile { fill: var(--equinet-color-orange, #E06730); }   /* active step: amber tile */
+.website_blueprint_hero .website_blueprint_hero__pnode.is-current { outline: 2px solid var(--equinet-color-orange--dark, #D04F14); outline-offset: 2px; }   /* you are here */
+.website_blueprint_hero .website_blueprint_hero__pline { position: relative; flex: 1 1 0; min-width: 8px; height: 2px; margin: 0 6px; background: var(--equinet-color-border, #B1B7C8); }
+.website_blueprint_hero .website_blueprint_hero__pline::after { content: ""; position: absolute; inset: 0; background: var(--equinet-color-orange--dark, #D04F14); transform: scaleX(0); transform-origin: 0 50%; }
+.website_blueprint_hero .website_blueprint_hero__pline.is-reached::after { transform: none; }
+.website_blueprint_hero .website_blueprint_hero__progress + * { margin-top: 20px; }
+
+/* "what it involves": a labelled set of chips under the description */
+.website_blueprint_hero .website_blueprint_hero__involves { margin-top: 20px; }
+.website_blueprint_hero .website_blueprint_hero__involves-label { font-size: 12px; font-weight: var(--equinet-fontweight-bold, 700); line-height: 1.33; letter-spacing: 0.14em; text-transform: uppercase; color: var(--equinet-color-body, #3B3F51); }
+.website_blueprint_hero .website_blueprint_hero__involves .website_blueprint_hero__chips { margin-top: 8px; }
+
+/* the panel is a column: content at the top, Previous / Next pinned to the bottom of the card */
+.website_blueprint_hero .website_blueprint_hero__panel { display: flex; flex-direction: column; }
+.website_blueprint_hero .website_blueprint_hero__panel > * { flex: 0 0 auto; }
+.website_blueprint_hero .website_blueprint_hero__panel > .website_blueprint_hero__panel-link { align-self: flex-start; }
+.website_blueprint_hero .website_blueprint_hero__panel > .website_blueprint_hero__pager { margin-top: auto; }
+.website_blueprint_hero .website_blueprint_hero__panel > :nth-last-child(2):not(.website_blueprint_hero__panel-head) { margin-bottom: 24px; }   /* the least room above the pager */
+.website_blueprint_hero .website_blueprint_hero__pager {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;                                      /* --equinet-space-xs */
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--equinet-color-border, #B1B7C8);
+}
+.website_blueprint_hero .website_blueprint_hero__pager-btn {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;                               /* comfortable target (Fitts): both buttons the same size, side by side */
+  padding: 8px 16px;
+  border: 1px solid var(--equinet-color-border, #B1B7C8);
+  border-radius: var(--equinet-radius-card, 7px);
+  background: var(--equinet-color-surface, #FFFFFF);
+  color: var(--equinet-color-navy, #00426C);
+  font-family: var(--website_blueprint_hero-font);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--equinet-motion-duration--ui, 200ms) var(--equinet-motion-ease--ui, ease), border-color var(--equinet-motion-duration--ui, 200ms) var(--equinet-motion-ease--ui, ease);
+}
+.website_blueprint_hero .website_blueprint_hero__pager-btn--prev { grid-column: 1; justify-content: flex-start; text-align: left; }
+.website_blueprint_hero .website_blueprint_hero__pager-btn--next { grid-column: 2; justify-content: flex-end; text-align: right; }   /* mirror images: arrow + text hug the outer edge, so the direction is felt before it is read */
+.website_blueprint_hero .website_blueprint_hero__pager-btn--next .website_blueprint_hero__pager-text { align-items: flex-end; }
+.website_blueprint_hero .website_blueprint_hero__pager-btn:hover { background: var(--equinet-color-charade-50, #F6F7F9); border-color: var(--equinet-color-navy, #00426C); }
+.website_blueprint_hero .website_blueprint_hero__pager-btn:focus-visible { outline: 3px solid var(--equinet-color-navy, #00426C); outline-offset: 2px; }
+.website_blueprint_hero .website_blueprint_hero__pager-text { display: flex; flex-direction: column; min-width: 0; }
+.website_blueprint_hero .website_blueprint_hero__pager-dir {
+  font-size: 12px;
+  font-weight: var(--equinet-fontweight-bold, 700);
+  line-height: 1.33;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--equinet-color-muted, #5D6375);
+}
+.website_blueprint_hero .website_blueprint_hero__pager-name { font-size: 16px; font-weight: var(--equinet-fontweight-semibold, 600); line-height: 1.25; white-space: nowrap; color: var(--equinet-color-navy, #00426C); }
+.website_blueprint_hero .website_blueprint_hero__pager-icon { flex: 0 0 auto; width: 18px; height: 18px; transition: transform var(--equinet-motion-duration, 0.3s) var(--equinet-motion-ease, ease-in-out); }
+@media (min-width: 1280px) {
+  .website_blueprint_hero .website_blueprint_hero__progress { --website_blueprint_hero-node: max(22px, 1.5em); margin-top: 1.25em; }
+  .website_blueprint_hero .website_blueprint_hero__progress + * { margin-top: 1.25em; }
+  .website_blueprint_hero .website_blueprint_hero__pline { height: max(2px, 0.125em); margin: 0 0.5em; }
+  .website_blueprint_hero .website_blueprint_hero__panel-head { column-gap: 1.125em; }
+  .website_blueprint_hero .website_blueprint_hero__panel-tile { width: max(40px, 2.75em); height: max(40px, 2.75em); border-radius: max(4px, 0.3em); }
+  .website_blueprint_hero .website_blueprint_hero__panel-heading .website_blueprint_hero__kicker { font-size: max(9px, calc(0.736em - 1px)); }
+  .website_blueprint_hero .website_blueprint_hero__panel-heading .website_blueprint_hero__panel-title { margin-top: 0.125em; }
+  .website_blueprint_hero .website_blueprint_hero__involves { margin-top: 1.25em; }
+  .website_blueprint_hero .website_blueprint_hero__involves-label { font-size: max(9px, calc(0.736em - 1px)); }
+  .website_blueprint_hero .website_blueprint_hero__involves .website_blueprint_hero__chips { margin-top: 1em; }
+  .website_blueprint_hero .website_blueprint_hero__panel > :nth-last-child(2):not(.website_blueprint_hero__panel-head) { margin-bottom: 1.5em; }
+  .website_blueprint_hero .website_blueprint_hero__panel:not([hidden]) { flex: 1 0 auto; display: flex; flex-direction: column; }
+  .website_blueprint_hero .website_blueprint_hero__detail .website_blueprint_hero__panel > .website_blueprint_hero__progress { margin-top: 1.5em; }
+  .website_blueprint_hero .website_blueprint_hero__detail .website_blueprint_hero__panel > .website_blueprint_hero__progress + *, .website_blueprint_hero .website_blueprint_hero__detail .website_blueprint_hero__panel > .website_blueprint_hero__rich { margin-top: 1.5em; }
+  .website_blueprint_hero .website_blueprint_hero__detail .website_blueprint_hero__panel > .website_blueprint_hero__involves { margin-top: 1.75em; }
+  .website_blueprint_hero .website_blueprint_hero__detail .website_blueprint_hero__panel > .website_blueprint_hero__panel-link { margin-top: 1.75em; }
+  .website_blueprint_hero .website_blueprint_hero__detail .website_blueprint_hero__panel > .website_blueprint_hero__pager { margin-top: auto; padding-top: 2em; gap: 0.75em; }
+  .website_blueprint_hero .website_blueprint_hero__pager-btn { min-height: 48px; padding: 0.375em 1em; gap: 0.75em; }
+  .website_blueprint_hero .website_blueprint_hero__pager-dir { font-size: max(9px, calc(0.736em - 1px)); }
+  .website_blueprint_hero .website_blueprint_hero__pager-name { font-size: max(10px, calc(1.012em - 1px)); }
+  .website_blueprint_hero .website_blueprint_hero__pager-icon { width: 1.125em; height: 1.125em; }
+}
+
+/* ---- section tabs: a navy indicator slides to the selected tab (module.js adds --sliding once it exists) ---- */
+.website_blueprint_hero .website_blueprint_hero__views-indicator {
+  position: absolute;
+  top: 0; left: 0;
+  z-index: 0;
+  border-radius: var(--equinet-radius-card, 7px);
+  background: var(--equinet-color-navy, #00426C);
+  pointer-events: none;
+  transition: transform var(--equinet-motion-duration, 0.3s) var(--equinet-motion-ease, ease-in-out), width var(--equinet-motion-duration, 0.3s) var(--equinet-motion-ease, ease-in-out);
+}
+.website_blueprint_hero .website_blueprint_hero__views--sliding .website_blueprint_hero__view { position: relative; z-index: 1; background: transparent; }
+.website_blueprint_hero .website_blueprint_hero__views--sliding .website_blueprint_hero__view[aria-selected="true"] { background: transparent; border-color: var(--equinet-color-navy, #00426C); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---- one-shot content transitions ---- */
+  @keyframes website_blueprint_hero-rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: none; }
+  }
+  @keyframes website_blueprint_hero-modal { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: none; } }
+  .website_blueprint_hero .website_blueprint_hero__detail:modal { animation: website_blueprint_hero-modal var(--equinet-motion-duration, 0.3s) var(--equinet-motion-ease--enter, cubic-bezier(0.33, 0, 0.2, 1)) both; }
+  .website_blueprint_hero .website_blueprint_hero__detail:modal.is-entering { animation: website_blueprint_hero-modal var(--equinet-motion-duration, 0.3s) var(--equinet-motion-ease--enter, cubic-bezier(0.33, 0, 0.2, 1)) both; }
+  .website_blueprint_hero .website_blueprint_hero__panel.is-entering,
+  .website_blueprint_hero .website_blueprint_hero__zone.is-entering { animation: website_blueprint_hero-rise var(--equinet-motion-duration, 0.3s) var(--equinet-motion-ease--enter, cubic-bezier(0.33, 0, 0.2, 1)) both; }
+  .website_blueprint_hero .website_blueprint_hero__pline.is-reached::after { animation: website_blueprint_hero-fill var(--equinet-motion-duration--wipe, 0.45s) var(--equinet-motion-ease--enter, cubic-bezier(0.33, 0, 0.2, 1)) var(--website_blueprint_hero-d, 0ms) both; }
+  .website_blueprint_hero .website_blueprint_hero__pnode.is-reached, .website_blueprint_hero .website_blueprint_hero__pnode.is-current { animation: website_blueprint_hero-pop var(--equinet-motion-duration, 0.3s) var(--equinet-motion-ease--enter, cubic-bezier(0.33, 0, 0.2, 1)) var(--website_blueprint_hero-d, 0ms) both; }
+  @keyframes website_blueprint_hero-fill { from { transform: scaleX(0); } to { transform: none; } }
+  @keyframes website_blueprint_hero-pop { from { transform: scale(0.4); } to { transform: none; } }
+
+  /* ---- pointer response: only on things that act, fine pointers, desktop blueprint; focus gets the same lift ---- */
+  @media (min-width: 1280px) and (hover: hover) and (pointer: fine) {
+    .website_blueprint_hero .website_blueprint_hero__card:not(.website_blueprint_hero__card--focus) {
+      transition: transform var(--equinet-motion-duration--slow, 0.6s) var(--equinet-motion-ease, ease-in-out),           /* settle back: 0.6s */
+                  box-shadow var(--equinet-motion-duration, 0.3s) var(--equinet-motion-ease, ease-in-out), border-color var(--equinet-motion-duration, 0.3s) var(--equinet-motion-ease, ease-in-out),
+                  background-color var(--equinet-motion-duration--ui, 200ms) var(--equinet-motion-ease--ui, ease);
+    }
+    .website_blueprint_hero .website_blueprint_hero__card:not(.website_blueprint_hero__card--focus):hover,
+    .website_blueprint_hero .website_blueprint_hero__card:not(.website_blueprint_hero__card--focus):focus-visible {
+      transform: translateY(-6px);                  /* canonical card lift */
+      transition-duration: var(--equinet-motion-duration, 0.3s), var(--equinet-motion-duration, 0.3s), var(--equinet-motion-duration, 0.3s);
+    }
+  }
+  .website_blueprint_hero .website_blueprint_hero__pager-btn--next:hover .website_blueprint_hero__pager-icon, .website_blueprint_hero .website_blueprint_hero__pager-btn--next:focus-visible .website_blueprint_hero__pager-icon { transform: translateX(4px); }
+  .website_blueprint_hero .website_blueprint_hero__pager-btn--prev:hover .website_blueprint_hero__pager-icon, .website_blueprint_hero .website_blueprint_hero__pager-btn--prev:focus-visible .website_blueprint_hero__pager-icon { transform: translateX(-4px); }
+
+  /* ---- entrance: armed by module.js only (no JS = static and complete); plays once ---- */
+  .website_blueprint_hero--armed [data-ebh-enter] {
+    transition: opacity var(--equinet-motion-duration, 0.3s) var(--equinet-motion-ease--enter, cubic-bezier(0.33, 0, 0.2, 1)) var(--website_blueprint_hero-enter-d, 0ms),
+                transform var(--equinet-motion-duration, 0.3s) var(--equinet-motion-ease--enter, cubic-bezier(0.33, 0, 0.2, 1)) var(--website_blueprint_hero-enter-d, 0ms) !important;
+  }
+  .website_blueprint_hero--armed:not(.website_blueprint_hero--play) [data-ebh-enter="rise"] { opacity: 0; transform: translateY(12px); }
+  .website_blueprint_hero--armed:not(.website_blueprint_hero--play) [data-ebh-enter="fade"] { opacity: 0; }
+  .website_blueprint_hero--armed:not(.website_blueprint_hero--play) [data-ebh-enter="draw"] { opacity: 0; }
+  /* connectors draw on from their source tab */
+  .website_blueprint_hero--armed [data-ebh-enter="draw"] .website_blueprint_hero__c-line,
+  .website_blueprint_hero--armed [data-ebh-enter="draw"] .website_blueprint_hero__fan-stem,
+  .website_blueprint_hero--armed [data-ebh-enter="draw"] .website_blueprint_hero__fan-bus,
+  .website_blueprint_hero--armed [data-ebh-enter="draw"]::before {
+    transition: transform var(--equinet-motion-duration--wipe, 0.45s) var(--equinet-motion-ease--enter, cubic-bezier(0.33, 0, 0.2, 1)) var(--website_blueprint_hero-enter-d, 0ms) !important;
+  }
+  .website_blueprint_hero--armed:not(.website_blueprint_hero--play) [data-ebh-enter="draw"] .website_blueprint_hero__c-line,
+  .website_blueprint_hero--armed:not(.website_blueprint_hero--play) [data-ebh-enter="draw"] .website_blueprint_hero__fan-stem { transform: scaleY(0); transform-origin: 50% 0; }
+  .website_blueprint_hero--armed:not(.website_blueprint_hero--play) [data-ebh-enter="draw"] .website_blueprint_hero__fan-bus { transform: scaleX(0); transform-origin: 50% 0; }
+  .website_blueprint_hero--armed:not(.website_blueprint_hero--play) [data-ebh-enter="draw"]::before { transform: scaleX(0); transform-origin: 0 50%; }
+}
+/* arming: transitions off while the hidden state is applied, so nothing animates INTO it (motion.js rule) */
+.website_blueprint_hero.website_blueprint_hero--arming, .website_blueprint_hero.website_blueprint_hero--arming *, .website_blueprint_hero.website_blueprint_hero--arming *::before, .website_blueprint_hero.website_blueprint_hero--armed.website_blueprint_hero--arming [data-ebh-enter],
+.website_blueprint_hero.website_blueprint_hero--armed.website_blueprint_hero--arming [data-ebh-enter] * { transition: none !important; }
+
+@media (prefers-reduced-motion: no-preference) and (min-width: 1280px) {
+  .website_blueprint_hero--armed:not(.website_blueprint_hero--play) .website_blueprint_hero__chain[data-ebh-enter="draw"] .website_blueprint_hero__c-line { transform: scaleX(0); transform-origin: 0 50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .website_blueprint_hero *, .website_blueprint_hero *::before, .website_blueprint_hero *::after { transition: none !important; animation: none !important; }
+  .website_blueprint_hero .website_blueprint_hero__card:hover, .website_blueprint_hero .website_blueprint_hero__card:focus-visible { transform: none !important; }   /* both halves: kill any lift */
+  .website_blueprint_hero .website_blueprint_hero__panel-link:hover .website_blueprint_hero__panel-link-icon, .website_blueprint_hero .website_blueprint_hero__panel-link:focus-visible .website_blueprint_hero__panel-link-icon { transform: none; }
+}
+
+@media (forced-colors: active) {
+  .website_blueprint_hero .website_blueprint_hero__card, .website_blueprint_hero .website_blueprint_hero__engine, .website_blueprint_hero .website_blueprint_hero__detail { border: 1px solid CanvasText; }
+  .website_blueprint_hero .website_blueprint_hero__card:is([aria-expanded="true"], .is-selected) { outline: 3px solid Highlight; }
+}
+
+/* ---- every selectable card, one state model ------------------------------------------------------------
+   default: light card, dark title, a light hairline under the title, pale dots.
+   hover / keyboard focus / selected: the same card goes night, icon or mark glows orange, title orange, hairline darkens,
+   description white. Only colours change, so nothing shifts. The selected card also keeps its orange ring. */
+.website_blueprint_hero .website_blueprint_hero__card .website_blueprint_hero__name,
+.website_blueprint_hero .website_blueprint_hero__card .website_blueprint_hero__desc,
+.website_blueprint_hero .website_blueprint_hero__card .website_blueprint_hero__stepno,
+.website_blueprint_hero .website_blueprint_hero__card .website_blueprint_hero__icon,
+.website_blueprint_hero .website_blueprint_hero__card .website_blueprint_hero__badge { transition: color var(--equinet-motion-duration--ui, 200ms) var(--equinet-motion-ease--ui, ease), filter var(--equinet-motion-duration--ui, 200ms) var(--equinet-motion-ease--ui, ease); }
+.website_blueprint_hero .website_blueprint_hero__card .website_blueprint_hero__desc { position: relative; }
+.website_blueprint_hero .website_blueprint_hero__card .website_blueprint_hero__desc::before {
+  content: ""; position: absolute; left: 0; right: 0; top: calc(var(--website_blueprint_hero-rg) / -2 - 0.5px); height: 1px;   /* centred in the gap under the title */
+  background: var(--equinet-color-border, #B1B7C8); transition: background-color var(--equinet-motion-duration--ui, 200ms) var(--equinet-motion-ease--ui, ease);
+}
+.website_blueprint_hero .website_blueprint_hero__card--focus .website_blueprint_hero__desc::before { background: color-mix(in srgb, var(--equinet-color-orange--dark, #D04F14) 35%, transparent); }   /* the problem box's own tint */
+@media (hover: hover) and (pointer: fine) {
+  .website_blueprint_hero .website_blueprint_hero__card:hover { background: var(--equinet-color-night-default, #242630); border-color: var(--equinet-color-night-default, #242630); }
+  .website_blueprint_hero .website_blueprint_hero__card:hover .website_blueprint_hero__name { color: var(--equinet-color-orange--light, #F5844D); }
+  .website_blueprint_hero .website_blueprint_hero__card:hover .website_blueprint_hero__desc { color: var(--equinet-color-surface, #FFFFFF); }
+  .website_blueprint_hero .website_blueprint_hero__card:hover .website_blueprint_hero__desc::before { background: var(--equinet-color-night-600, #616579); }
+  .website_blueprint_hero .website_blueprint_hero__card:hover .website_blueprint_hero__stepno { color: var(--equinet-color-night-500, #9DA3B5); }
+  .website_blueprint_hero .website_blueprint_hero__card:hover .website_blueprint_hero__more { color: var(--equinet-color-orange--light, #F5844D); }
+  .website_blueprint_hero .website_blueprint_hero__card:hover .website_blueprint_hero__icon { color: var(--equinet-color-orange--light, #F5844D); filter: drop-shadow(0 0 0.5em color-mix(in srgb, var(--equinet-color-orange--light, #F5844D) 55%, transparent)); }
+  .website_blueprint_hero .website_blueprint_hero__card:hover .website_blueprint_hero__mark-tile { fill: var(--equinet-color-orange--light, #F5844D); }
+  .website_blueprint_hero .website_blueprint_hero__card:hover .website_blueprint_hero__badge { filter: drop-shadow(0 0 0.75em color-mix(in srgb, var(--equinet-color-orange--light, #F5844D) 55%, transparent)); }
+}
+.website_blueprint_hero .website_blueprint_hero__card:focus-visible,
+.website_blueprint_hero .website_blueprint_hero__card:is([aria-expanded="true"], .is-selected) { background: var(--equinet-color-night-default, #242630); border-color: var(--equinet-color-night-default, #242630); }
+.website_blueprint_hero .website_blueprint_hero__card:focus-visible .website_blueprint_hero__name,
+.website_blueprint_hero .website_blueprint_hero__card:is([aria-expanded="true"], .is-selected) .website_blueprint_hero__name { color: var(--equinet-color-orange--light, #F5844D); }
+.website_blueprint_hero .website_blueprint_hero__card:focus-visible .website_blueprint_hero__desc,
+.website_blueprint_hero .website_blueprint_hero__card:is([aria-expanded="true"], .is-selected) .website_blueprint_hero__desc { color: var(--equinet-color-surface, #FFFFFF); }
+.website_blueprint_hero .website_blueprint_hero__card:focus-visible .website_blueprint_hero__desc::before,
+.website_blueprint_hero .website_blueprint_hero__card:is([aria-expanded="true"], .is-selected) .website_blueprint_hero__desc::before { background: var(--equinet-color-night-600, #616579); }
+.website_blueprint_hero .website_blueprint_hero__card:focus-visible .website_blueprint_hero__stepno,
+.website_blueprint_hero .website_blueprint_hero__card:is([aria-expanded="true"], .is-selected) .website_blueprint_hero__stepno { color: var(--equinet-color-night-500, #9DA3B5); }
+.website_blueprint_hero .website_blueprint_hero__card:focus-visible .website_blueprint_hero__more,
+.website_blueprint_hero .website_blueprint_hero__card:is([aria-expanded="true"], .is-selected) .website_blueprint_hero__more { color: var(--equinet-color-orange--light, #F5844D); }
+.website_blueprint_hero .website_blueprint_hero__card:focus-visible .website_blueprint_hero__icon,
+.website_blueprint_hero .website_blueprint_hero__card:is([aria-expanded="true"], .is-selected) .website_blueprint_hero__icon { color: var(--equinet-color-orange--light, #F5844D); filter: drop-shadow(0 0 0.5em color-mix(in srgb, var(--equinet-color-orange--light, #F5844D) 55%, transparent)); }
+.website_blueprint_hero .website_blueprint_hero__card:focus-visible .website_blueprint_hero__mark-tile,
+.website_blueprint_hero .website_blueprint_hero__card:is([aria-expanded="true"], .is-selected) .website_blueprint_hero__mark-tile { fill: var(--equinet-color-orange--light, #F5844D); }
+.website_blueprint_hero .website_blueprint_hero__card:focus-visible .website_blueprint_hero__badge,
+.website_blueprint_hero .website_blueprint_hero__card:is([aria-expanded="true"], .is-selected) .website_blueprint_hero__badge { filter: drop-shadow(0 0 0.75em color-mix(in srgb, var(--equinet-color-orange--light, #F5844D) 55%, transparent)); }
+
+/* no orphan words on cards and panels */
+.website_blueprint_hero .website_blueprint_hero__name, .website_blueprint_hero .website_blueprint_hero__panel-title { text-wrap: balance; }
+.website_blueprint_hero .website_blueprint_hero__desc, .website_blueprint_hero .website_blueprint_hero__rich p { text-wrap: pretty; }

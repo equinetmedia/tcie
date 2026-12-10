@@ -16,3 +16,18 @@
 - Behind the Engine is a two-column grid of six: Walkthrough, Pricing, Our story, The team, JJS case study, Resources.
 - Platinum partner tier confirmed on the home page.
 - Site conflicts to raise: Engine page says the build takes four months, Pricing says a 12-week programme; single-step prices total GBP 74,000 vs GBP 75,000 for the full Engine.
+
+# website_blueprint_hero (2026-12-10)
+Interactive blueprint of how the connected website (equinetmedia.com/b2b-website-design) draws on the Engine.
+Same structure as engine_blueprint_hero: generator and copy in `website_src/` (`content.py` is the single copy source), output in `website_blueprint_hero.module/`.
+- Map: context row = the page's framing (A parallel project / One commercial picture [focus] / Always evolving); Engine = the five steps, each detail says what it gives the site;
+  the fan-out lands on the page's three pillars (What it says / knows / shows machines); Around the Engine = Built on HubSpot, Website stories;
+  footer row = the six build steps (Journey Mapping to Monitoring & Improving), each tied to the Engine step it draws on.
+- Copy read in Chrome from the live page on 2026-12-10; relations drawn only where the Websites page or a step page states them.
+- Rules for this one: transparent background by default (colour field opacity 0), Source Sans Pro first in the stack (`'Source Sans Pro', var(--equinet-font-heading-light)`), token colours only.
+- Context cards gained link fields (context_items_link_text / context_items_link).
+- QA: qa.py rewritten for the popup model, 0 failures (axe WCAG 2.1 AA clean on desktop, popup, tablet, phone); panels.py: every panel fits without scroll from 1280x720 to 2560x1440; align OK 1280x720 up.
+- tokens: built against the design-system repo's tokens.css (the portal copy was not reachable from the build box). Re-run gen.py against the portal file before release.
+- Site points to raise: "Website content & copywriting" repeats the design & development text and says "Value Architecture" (not used elsewhere);
+  the Walkthrough here promises a one-page map, the Engine page a written report rating each step; "Why work with Equinet" figures are images only;
+  "Set it and forget" reads as missing "it"; Contact CTA points at /old-contact-us; the client names on the stats sit only in images.
