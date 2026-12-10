@@ -12,7 +12,7 @@ def dv(f):
     return f.get('default')
 module = {f['name']: dv(f) for f in fields}
 # nested repeater defaults inside repeaters are already lists in the defaults
-env = jinja2.Environment(autoescape=False)
+env = jinja2.Environment(autoescape=False, extensions=['jinja2.ext.do'])
 env.filters['convert_rgb'] = lambda h: ', '.join(str(int(h.lstrip('#')[i:i+2], 16)) for i in (0, 2, 4))
 tpl = env.from_string(open(f'{M}/module.html').read())
 html = tpl.render(module=module, name='module_17', require_css=lambda u: '', get_asset_url=lambda u: u)

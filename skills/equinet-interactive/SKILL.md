@@ -1,6 +1,6 @@
 ---
 name: "equinet-interactive"
-description: "Build interactive, responsive Equinet blueprints and hero modules for HubSpot CMS (explorable process graphics with cards, step tracks, detail panels), on-brand, token-only, WCAG 2.1 AA, tested at laptop sizes."
+description: "Build interactive, responsive Equinet blueprints and hero modules for HubSpot CMS in any infographic shape (hub, loop, parallel tracks, comparison, ladder, quadrant, chain) with cards, detail panels and popups; on-brand, token-only, WCAG 2.1 AA, tested at laptop sizes."
 ---
 
 # Equinet interactive blueprints
@@ -8,7 +8,9 @@ description: "Build interactive, responsive Equinet blueprints and hero modules 
 Builds full-width, responsive HubSpot modules that behave like the Equinet infographics but can be explored: cards open
 a detail panel, steps link into a flow, phones get a step explorer. Reference implementation: the
 `equinetmedia/tcie` repo (`module_src/` generator, `engine_blueprint_hero.module/` output, `NOTES.md`). Read `NOTES.md`
-and the generator before building a new one; copy its structure instead of starting from blank files.
+and the generator before building a new one. Reuse its machinery (generator, `content.py` copy source, card state
+model, popup, pager, QA scripts), never its layout: the reference shows one shape, and the diagram's shape comes from
+the content (see "Choose the shape first").
 
 ## Ground rules
 
@@ -25,6 +27,32 @@ and the generator before building a new one; copy its structure instead of start
   Engine steps, inlined as SVG. The Commercial Systems mark is derived: flag it for the designer.
 - Content: sweep the live site (equinetmedia.com) before writing or changing copy; match step taglines to the live
   navigation. Raise site inconsistencies with the owner; never draw them into the graphic.
+
+## Choose the shape first
+
+The reference repo draws one recipe (focus → chain → fan-out to outcomes). It is one of sixteen, not the default.
+Before any build:
+
+1. Read the content and name what it is doing: a sequence, one thing serving several uses, a loop that feeds itself,
+   two things side by side, parallel tracks, a rise, two dimensions, inputs consumed by a process, a trap.
+2. Pick the matching recipe from the shape table in `skills/equinet-infographic/SKILL.md` §1 (reference SVGs in
+   `assets/infographics/`). Open the reference and rebuild its geometry with this skill's cards, connectors and states.
+3. State the choice and the reason in the plan, with one alternative considered. If it is the same shape as the last
+   interactive graphic, say why the content really has that shape.
+4. A page usually holds more than one shape. The dominant one is the board; secondary ones (a comparison, a loop) go
+   in a board zone of their own or as small static infographics inside a popup, never as more cards in a row.
+
+Interactivity per shape (same card state model and popup everywhere):
+- Chain: steps are buttons with the pager; the signal path lights the chain up to the selected step.
+- Hub: the navy hub is static unless it has a panel; spokes are buttons; the path lights hub → selected spoke.
+- Loop: ring cards are steps; the pager wraps; the path runs round the ring to the selected card.
+- Parallel tracks / same method in two settings: two rows of step cards; selecting a card lights its own track and the
+  cross-connector to the card it draws on in the other track.
+- Two sides compared: each side is a container; rows are buttons; an `absent` box stays static.
+- Ladder or stages: rungs are steps; the current rung is navy.
+- Quadrant: each quadrant is a button; navy marks the ground held.
+Phone: every shape becomes a stacked explorer; spokes and fan-outs become a left rail, as the infographic phone
+builders do.
 
 ## One state model for every card
 
@@ -49,11 +77,11 @@ and the generator before building a new one; copy its structure instead of start
   one void above the pager. Hide the chips label visually (never from screen readers) only under about 420px panel height.
 - Connectors follow the Equinet language: port tab, line, arrowhead, node dot; orange once the signal path has reached it.
 
-## Desktop layout: full-width board, footer navigation, popup detail
+## Desktop frame: full-width board, footer navigation, popup detail
 
 Preferred desktop pattern (≥1280). It replaces the earlier side-column + flow-line layout, so do not build a flow line.
 
-- The board (context cards, engine, outcomes) uses the full frame width so the graphic can be as large and spaced out as
+- The board (whatever shape was chosen) uses the full frame width so the graphic can be as large and spaced out as
   the viewport allows. Secondary links ("Behind the Engine") become a footer navigation row: hairline top border, small
   tracked label at the left, then equal-width compact row cards in one line (icon + name, kebab and description hidden,
   min target 44px). Keep the same card state model.
@@ -89,7 +117,9 @@ Preferred desktop pattern (≥1280). It replaces the earlier side-column + flow-
 
 ## Build and test loop
 
-1. Gather content and the site sweep; settle the output; then build from the templates.
+1. Gather content and the site sweep; choose the shape ("Choose the shape first") and say why; settle the output;
+   then build, reusing the templates' machinery. `align.py`, `pix.py` and the signal-path counts in `qa.py` assume the
+   chain: adapt them to the chosen shape rather than bending the shape to pass them.
 2. Generate, then run the QA pipeline from `module_src/`: structural QA (`qa.py`), alignment (`align.py`), fit (`fit.py`),
    panel overflow (`panels.py`), pixel checks, axe, plus no-JS and hostile-theme (`--nojs`, default harness) runs.
 3. Test at 1280x720, 1366x768, 1440x900, 1536x864, 1600x900, 1920x1080, 2560x1440 and the phone sizes. Check page

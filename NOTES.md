@@ -31,3 +31,18 @@ Same structure as engine_blueprint_hero: generator and copy in `website_src/` (`
 - Site points to raise: "Website content & copywriting" repeats the design & development text and says "Value Architecture" (not used elsewhere);
   the Walkthrough here promises a one-page map, the Engine page a written report rating each step; "Why work with Equinet" figures are images only;
   "Set it and forget" reads as missing "it"; Contact CTA points at /old-contact-us; the client names on the stats sit only in images.
+
+## Update 2026-12-10 (website_blueprint_hero rebuilt as parallel tracks)
+- Shape chosen from the content (equinet-interactive "Choose the shape first"): parallel tracks joined by a hub, with the loop drawn.
+  The page's own argument is "a parallel project, not a sequential one", so the website build runs beside the Engine rather than under it.
+  Alternative considered: the reference's side-by-side columns (perception-gap-test); rows chosen for a widescreen hero and short vertical spokes.
+- Board: Engine track (dashed container, five service-mark steps) → spokes into the navy hub "One HubSpot record" (with the three pillars)
+  → spokes into the website track (panel container, six numbered build steps). Monitoring & Improving's spoke is turned round, labelled "Feeds back".
+- Signal path: a card lights its own track up to it, its spoke, the record, and rings the step it is linked to on the other track (.is-linked).
+  Links are editor fields: steps_feeds_record (Engine) and site_steps_draws_on / site_steps_feeds_back (website). Panels write the links out
+  ("Draws on", "Feeds back into", "Used on the website"), so phones and screen readers get them without connectors.
+- Extras (Growth-Driven Design, Website stories, Where to start) are pills in the website track's label row.
+- QA: qa.py 0 failures (popup model, cross-track path counts, both pagers, tablet, phone, no-JS, axe clean); align.py 0 issues incl. spokes centred
+  and meeting the record at every size; panels.py every panel fits without scroll from 1280x720; hero fills the viewport exactly.
+- Number badges use heading-colour digits in an orange square (orange--dark text is 4.01:1, short of 4.5).
+- skills/equinet-interactive/SKILL.md synced with the account copy (adds "Choose the shape first").

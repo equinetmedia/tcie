@@ -52,7 +52,7 @@ def mark(n):
     inner = re.sub(r'\s+', ' ', inner).strip()
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 68.12 68.12" focusable="false" role="presentation">{inner}</svg>'
 mmacro = ''.join(('{% if' if i == 0 else '{% elif') + f" mark_name == '{n}' %}}{{# service-mark {n} #}}{mark(n)}" for i, n in enumerate(['diagnostic', 'positioning', 'systems', 'data', 'amplification'])) + '{% endif %}'
-html = open(f'{HERE}/module.html.tmpl').read().replace('@@ICON_MACRO@@', macro).replace('@@MARK_MACRO@@', mmacro)
+html = open(f'{HERE}/module.html.tmpl').read().replace('@@ICON_MACRO@@', macro).replace('@@MARK_MACRO@@', mmacro).replace('WBH', CORE)
 open(f'{OUT}/module.html', 'w').write(html)
 open(f'{OUT}/module.js', 'w').write(open(f'{HERE}/module.js').read())
 
@@ -74,96 +74,101 @@ fields = [
       help_text='When off, the title is still used as the accessible name of the section.'),
  text('blueprint_hint', 'Instruction line', C.HINT, 'Short line telling visitors the blueprint is interactive. Leave empty to hide it.'),
 
- dict(name='context_items', label='Context row', type='group', occurrence=occ(3, 3, 3),
-      help_text='Exactly three cards that frame the website. Mark one as the focus: it is drawn as the orange focus box, the others link to it, and it flows into the Engine.',
-      children=[
-        text('context_items_name', 'Name', '', 'Card heading. Keep to one line (about 20 characters) so the three cards share a title line.'),
-        text('context_items_description', 'One-line description', '', 'Shown on the card and as the lead line of its detail panel.'),
-        icon('context_items_icon', 'network'),
-        dict(name='context_items_is_problem', label='This card flows into the Engine (focus box)', type='boolean', display='toggle', default=False,
-             help_text='Turn on for one card only, normally the middle one.'),
-        rich('context_items_detail', '', 'Opens in the detail panel when the card is selected.'),
-        text('context_items_link_text', 'Link text', '', 'Link at the end of the detail panel. Leave empty to hide the link.'),
-        dict(name='context_items_link', label='Link', type='link', default=link(''), supported_types=['EXTERNAL', 'CONTENT'], help_text=''),
-      ],
-      default=[dict(context_items_name=c['name'], context_items_description=c['desc'], context_items_icon=c['icon'],
-                    context_items_is_problem=c['focus'], context_items_detail=c['detail'],
-                    context_items_link_text=c['link_text'], context_items_link=link(c['link'])) for c in C.CONTEXT]),
-
- text('engine_label', 'Engine label', C.ENGINE_LABEL, 'Eyebrow on the dashed Engine container.'),
- dict(name='steps', label='Engine steps', type='group', occurrence=occ(3, 6, 5),
+ # ---- track one: the Engine
+ text('engine_label', 'Engine track label', C.ENGINE_LABEL, 'Eyebrow on the dashed Engine container (the top track).'),
+ dict(name='steps', label='Engine steps (top track)', type='group', occurrence=occ(3, 6, 5),
       help_text='Each step builds on the one before it. Three to six steps; five fit the design best.',
       children=[
         text('steps_name', 'Step name', '', 'Two short words fit the card best, e.g. "Commercial Data".'),
-        text('steps_tagline', 'Tagline', '', 'One line under the name; also the lead line of the detail panel.'),
+        text('steps_tagline', 'Tagline', '', 'One line under the name; match the site navigation.'),
         dict(name='steps_icon', label='Service mark', type='choice', display='select', default='diagnostic',
              choices=[['diagnostic', 'Commercial Diagnostic'], ['positioning', 'Commercial Positioning'], ['systems', 'Commercial Systems'],
                       ['data', 'Commercial Data'], ['amplification', 'Market Amplification']],
-             help_text='The Equinet service mark for this step (dark tile, white glyph), from the design system. Defaults match the step order.'),
+             help_text='The Equinet service mark for this step (dark tile, white glyph), from the design system.'),
+        dict(name='steps_feeds_record', label='Connects to the shared record', type='boolean', display='toggle', default=True,
+             help_text='Draws a connector from this step down into the record (the navy hub). Turn off for a step the website does not use directly.'),
         dict(name='steps_chips', label='What the step involves (chips)', type='group', occurrence=occ(0, 6, 2),
              help_text='Short labels shown as chips in the detail panel.',
              children=[text('steps_chips_label', 'Chip label', '', 'One to three words.')],
              default=[{"steps_chips_label": "Chip"}, {"steps_chips_label": "Chip"}]),
-        rich('steps_detail', '', 'What the step is, what it produces and how it feeds the next step.'),
+        rich('steps_detail', '', 'What the step gives the website. Website steps that draw on it are listed under this automatically.'),
         text('steps_link_text', 'Link text', '', 'Link at the end of the detail panel. Leave empty to hide the link.'),
         dict(name='steps_link', label='Link', type='link', default=link(''), supported_types=['EXTERNAL', 'CONTENT'],
              help_text='Usually the step’s own page.'),
       ],
-      default=[dict(steps_name=s['name'], steps_tagline=s['tagline'], steps_icon=s['icon'], steps_chips=[{"steps_chips_label": c} for c in s['chips']],
+      default=[dict(steps_name=s['name'], steps_tagline=s['tagline'], steps_icon=s['icon'], steps_feeds_record=s['feeds'],
+                    steps_chips=[{"steps_chips_label": c} for c in s['chips']],
                     steps_detail=s['detail'], steps_link_text=s['link_text'], steps_link=link(s['link'])) for s in C.STEPS]),
- dict(name='default_open_step', label='Step open on load', type='choice', display='select',
+ dict(name='default_open_step', label='Step open on load (tablet)', type='choice', display='select',
       choices=[['0', 'None (show the instruction)']] + [[str(i), f'Step {i}'] for i in range(1, 7)], default='1',
-      help_text='Tablet opens this step’s detail when the page loads. Desktop starts with nothing open (the popup opens on selection); phones always start closed.'),
+      help_text='Tablet opens this Engine step’s detail on load. Desktop starts with nothing selected (the popup opens on selection); phones start closed.'),
 
- dict(name='outcomes', label='The website (outcomes)', type='group', occurrence=occ(1, 4, 3),
-      help_text='The navy boxes the Engine fans out to: the three parts of the connected website. Keep them parallel.',
-      children=[text('outcomes_name', 'Outcome', '', 'Short outcome heading.'),
-                text('outcomes_description', 'Description', '', 'One or two short lines.'),
-                icon('outcomes_icon', 'database')],
-      default=[dict(outcomes_name=o['name'], outcomes_description=o['desc'], outcomes_icon=o['icon']) for o in C.OUTCOMES]),
-
- text('platform_label', 'Around the Engine label', C.PLATFORM_LABEL, 'Kicker on the detail panels of the cards under the Engine heading.'),
- dict(name='platform_items', label='Around the Engine cards', type='group', occurrence=occ(0, 3, 2),
-      help_text='Compact cards beside the Engine heading: the platform the site runs on and the proof behind it. Each opens a detail panel.',
+ # ---- the hub
+ dict(name='hub', label='Shared record (the hub)', type='group',
+      help_text='The navy bar between the two tracks: the one HubSpot record both draw on, and what the site does with it.',
       children=[
-        text('platform_items_name', 'Name', '', 'Two or three words.'),
-        text('platform_items_description', 'One-line description', '', 'Lead line of the detail panel.'),
-        icon('platform_items_icon', 'blocks'),
-        rich('platform_items_detail', '', 'Opens in the detail panel when the card is selected.'),
-        text('platform_items_link_text', 'Link text', '', 'Leave empty to hide the link.'),
-        dict(name='platform_items_link', label='Link', type='link', default=link(''), supported_types=['EXTERNAL', 'CONTENT'], help_text=''),
-      ],
-      default=[dict(platform_items_name=b['name'], platform_items_description=b['desc'], platform_items_icon=b['icon'],
-                    platform_items_detail=b['detail'], platform_items_link_text=b['link_text'], platform_items_link=link(b['link'])) for b in C.PLATFORM]),
+        text('hub_name', 'Name', C.HUB['name'], 'Short heading on the navy bar.'),
+        text('hub_description', 'One-line description', C.HUB['desc'], 'Shown on the bar and as the lead line of its detail panel.'),
+        icon('hub_icon', C.HUB['icon']),
+        dict(name='hub_pillars', label='Pillars on the bar', type='group', occurrence=occ(0, 4, 3),
+             help_text='Short labels shown along the right of the bar (desktop) or under it. Two to four words each.',
+             children=[text('hub_pillars_name', 'Pillar', '', 'Two to four words.'), icon('hub_pillars_icon', 'database')],
+             default=[dict(hub_pillars_name=p['name'], hub_pillars_icon=p['icon']) for p in C.HUB['pillars']]),
+        rich('hub_detail', C.HUB['detail'], 'Opens in the detail panel when the bar is selected.'),
+        text('hub_link_text', 'Link text', C.HUB['link_text'], 'Leave empty to hide the link.'),
+        dict(name='hub_link', label='Link', type='link', default=link(C.HUB['link']), supported_types=['EXTERNAL', 'CONTENT']),
+      ]),
 
- text('behind_label', 'Footer row label', C.BEHIND_LABEL, 'Label at the left of the footer navigation row under the blueprint.'),
- dict(name='behind_items', label='Footer row cards (build steps)', type='group', occurrence=occ(0, 8, 6),
-      help_text='The website build steps, in order. One row on desktop: keep names to two or three words. Each opens its own detail panel.',
+ # ---- track two: the website build
+ text('site_label', 'Website track label', C.SITE_LABEL, 'Eyebrow on the website container (the bottom track).'),
+ dict(name='site_steps', label='Website build steps (bottom track)', type='group', occurrence=occ(3, 8, 6),
+      help_text='The build steps in order. Each one is linked to the Engine step it draws on; that step lights up when the card is selected.',
       children=[
-        text('behind_items_name', 'Name', '', 'Card heading.'),
-        text('behind_items_description', 'One-line description', '', 'Shown on phones and tablets, and as the lead line of the detail panel.'),
-        icon('behind_items_icon', 'route'),
-        rich('behind_items_detail', '', 'Opens in the detail panel when the card is selected.'),
-        text('behind_items_link_text', 'Link text', '', 'Leave empty to hide the link.'),
-        dict(name='behind_items_link', label='Link', type='link', default=link(''), supported_types=['EXTERNAL', 'CONTENT'], help_text=''),
+        text('site_steps_name', 'Step name', '', 'Two or three words.'),
+        text('site_steps_description', 'One-line description', '', 'Shown on the card and as the lead line of its detail panel. Keep it short: six cards share the row.'),
+        dict(name='site_steps_draws_on', label='Draws on Engine step', type='choice', display='select', default='0',
+             choices=[['0', 'The shared record only']] + [[str(i), f'Engine step {i}'] for i in range(1, 7)],
+             help_text='The Engine step this build step uses, by position in the top track. Shown in the panel and lit on the blueprint.'),
+        dict(name='site_steps_feeds_back', label='Feeds back into the record (the loop)', type='boolean', display='toggle', default=False,
+             help_text='Reverses this step’s connector so it points up into the record, labelled with the loop label. Normally the last step only.'),
+        rich('site_steps_detail', '', 'What happens in this step. The linked Engine step and its link are added under it automatically.'),
       ],
-      default=[dict(behind_items_name=b['name'], behind_items_description=b['desc'], behind_items_icon=b['icon'],
-                    behind_items_detail=b['detail'], behind_items_link_text=b['link_text'], behind_items_link=link(b['link'])) for b in C.BEHIND]),
+      default=[dict(site_steps_name=s['name'], site_steps_description=s['desc'], site_steps_draws_on=str(s['draws']),
+                    site_steps_feeds_back=s['back'], site_steps_detail=s['detail']) for s in C.SITE]),
+ text('loop_label', 'Loop label', C.LOOP_LABEL, 'Small label on the connector of a step that feeds back into the record.'),
 
- text('involves_label', 'Chips heading', 'What it involves', 'Small heading above the chips in each step’s detail panel.'),
- text('pager_prev_label', 'Previous step label', 'Previous', 'Button in each step’s detail panel; the step name is added after it.'),
- text('pager_next_label', 'Next step label', 'Next', 'Button in each step’s detail panel; the step name is added after it.'),
- text('close_label', 'Close button label (screen readers)', 'Close details', 'Names the popup\'s close button for screen readers.'),
+ text('more_label', 'Extras label (screen readers and panel kicker)', 'More on the website', 'Names the small buttons in the website track’s label row.'),
+ dict(name='more_items', label='Extras (buttons in the website label row)', type='group', occurrence=occ(0, 3, 3),
+      help_text='Compact buttons beside the website track label. Each opens a detail panel. Keep names to two or three words.',
+      children=[
+        text('more_items_name', 'Name', '', 'Two or three words.'),
+        text('more_items_description', 'One-line description', '', 'Lead line of the detail panel.'),
+        icon('more_items_icon', 'signpost'),
+        rich('more_items_detail', '', 'Opens in the detail panel when the button is selected.'),
+        text('more_items_link_text', 'Link text', '', 'Leave empty to hide the link.'),
+        dict(name='more_items_link', label='Link', type='link', default=link(''), supported_types=['EXTERNAL', 'CONTENT']),
+      ],
+      default=[dict(more_items_name=b['name'], more_items_description=b['desc'], more_items_icon=b['icon'],
+                    more_items_detail=b['detail'], more_items_link_text=b['link_text'], more_items_link=link(b['link'])) for b in C.MORE]),
+
+ dict(name='relation_labels', label='Link labels in panels', type='group',
+      help_text='Words used where a panel names the step on the other track.',
+      children=[text('relation_draws', 'Draws on', C.RELATION['draws'], 'Before the Engine step a website step uses.'),
+                text('relation_back', 'Feeds back into', C.RELATION['back'], 'For a step that feeds back into the record.'),
+                text('relation_used', 'Used on the website', C.RELATION['used'], 'Heading over the website steps listed in an Engine step panel.')]),
+ text('involves_label', 'Chips heading', 'What it involves', 'Small heading above the chips in each Engine step panel.'),
+ text('pager_prev_label', 'Previous step label', 'Previous', 'Button in each step panel; the step is named after it.'),
+ text('pager_next_label', 'Next step label', 'Next', 'Button in each step panel; the step is named after it.'),
+ text('close_label', 'Close button label (screen readers)', 'Close details', 'Names the popup’s close button for screen readers.'),
  text('detail_label', 'Detail panel label (screen readers)', 'Blueprint details', 'Not shown; names the popup for screen readers.'),
  text('detail_prompt', 'Detail panel prompt', C.DETAIL_PROMPT, 'Shown in the detail panel while nothing is selected.'),
  dict(name='view_tabs', label='Section tabs (tablet and phone)', type='group',
       help_text='Below 1280px the blueprint becomes an explorer with one tab per section.',
       children=[text('view_tabs_label', 'Tab list label (screen readers)', C.VIEWS['label'], 'Not shown; read out by screen readers.'),
-                text('view_tabs_context', 'Context tab', C.VIEWS['context'], ''),
                 text('view_tabs_engine', 'Engine tab', C.VIEWS['engine'], ''),
-                text('view_tabs_outcomes', 'Website tab', C.VIEWS['outcomes'], ''),
-                text('view_tabs_behind', 'Footer row tab', C.VIEWS['behind'], '')]),
- text('source_note', 'Closing line', C.SOURCE, 'Small line under the outcomes. Leave empty to hide it.'),
+                text('view_tabs_record', 'Record tab', C.VIEWS['record'], ''),
+                text('view_tabs_website', 'Website tab', C.VIEWS['website'], '')]),
+ text('source_note', 'Closing line', C.SOURCE, 'Small line under the blueprint. Leave empty to hide it.'),
 
  dict(name='styles', label='Styles', type='group', tab='STYLE', children=[
     dict(name='background_color', label='Background', type='color', default={"color": TOKENS['--equinet-color-surface'], "opacity": 0},
@@ -172,16 +177,14 @@ fields = [
          help_text='The hero is at least as tall as the browser window (minus the header offset below).'),
     dict(name='viewport_offset', label='Fixed site header height', type='number', display='slider', min=0, max=200, step=1, suffix='px', default=0,
          help_text='If the site header is fixed over the page, enter its height so the blueprint fills the space below it.'),
-    dict(name='section_padding', label='Section padding', type='spacing', visibility={}, default={"padding": {
+    dict(name='section_padding', label='Section padding', type='spacing', default={"padding": {
          "top": {"value": 0, "units": "px"}, "right": {"value": 0, "units": "px"},
          "bottom": {"value": 0, "units": "px"}, "left": {"value": 0, "units": "px"}}},
          help_text='Extra space outside the blueprint. The blueprint keeps its own scaled margins; phones cap this at 24px top and bottom, 16px sides.'),
  ]),
 ]
-# tidy: drop empty help_text and the placeholder visibility
 def clean(f):
     if f.get('help_text') == '': del f['help_text']
-    f.pop('visibility', None)
     for c in f.get('children', []): clean(c)
 for f in fields: clean(f)
 json.dump(fields, open(f'{OUT}/fields.json', 'w'), indent=2, ensure_ascii=False)

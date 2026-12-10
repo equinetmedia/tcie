@@ -12,8 +12,10 @@ JS='''() => {
      subs:Object.fromEntries(sub.map(s=>[s, cards.map(c=>{const t=top(c,s); return t==null?null:+t.toFixed(2)})])) } };
  return { fs:getComputedStyle(document.querySelector(P+'frame')).fontSize,
    scrollW:document.documentElement.scrollWidth, vw:innerWidth, scrollH:document.documentElement.scrollHeight, vh:innerHeight,
-   step: col('card--step',['badge','name','desc']), ctx: col('card--context',['name','desc']) || col('context .website_blueprint_hero__card',['name','desc']),
-   out: col('outcome',['name','desc']), row: col('behind .website_blueprint_hero__card--row',['name']), pill: col('card--pill',['name']) } }'''
+   step: col('card--step:not(.website_blueprint_hero__card--site)',['badge','name','desc']), site: col('card--site',['num','name','desc']),
+   pill: col('card--pill',['name']), spoke: (()=>{ const s=q(P+'spoke').filter(e=>e.offsetParent); if(!s.length) return null;
+     const hub=R(document.querySelector(P+'card--hub')); return s.map(e=>{ const r=R(e), li=R(e.parentElement);
+       return [+(r.left-(li.left+li.width/2)).toFixed(2), +(e.closest(P+'zone--engine') ? r.bottom-hub.top : hub.bottom-r.top).toFixed(2)] }) })() } }'''
 def spread(a): a=[x for x in a if x is not None]; return round(max(a)-min(a),2) if a else 0
 with sync_playwright() as p:
     b=p.chromium.launch(); bad=0
@@ -21,7 +23,10 @@ with sync_playwright() as p:
         pg=b.new_page(viewport={'width':w,'height':h}); pg.goto(P); pg.wait_for_timeout(2300)
         o=pg.evaluate(JS); line=f'{w}x{h} fs={o["fs"]} overflowX={o["scrollW"]-o["vw"]} height={o["scrollH"]}/{o["vh"]}'
         issues=[]
-        for k in ('step','ctx','out','row','pill'):
+        if o['spoke'] and w>=1280:
+            bad_s=[s for s in o['spoke'] if abs(s[0])>0.6 or abs(s[1])>0.6]
+            if bad_s: issues.append(f'spokes off centre or not meeting the record {bad_s}')
+        for k in ('step','site','pill'):
             c=o[k]
             if not c: continue
             if k=='row':   # two-column grid: cards in the same grid row share a top; every card shares a height and name offset

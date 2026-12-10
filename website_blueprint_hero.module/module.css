@@ -119,7 +119,6 @@
 .website_blueprint_hero__layout { display: flex; flex-direction: column; gap: 24px; flex: 1 1 auto; }
 .website_blueprint_hero__board, .website_blueprint_hero__side { display: contents; }
 .website_blueprint_hero__zone { min-width: 0; }
-.website_blueprint_hero__zone--behind { order: 4; }
 .website_blueprint_hero__detail-slot { order: 5; }
 .website_blueprint_hero__source { order: 6; }
 
@@ -219,7 +218,7 @@
 }
 
 /* ==== connectors: port tab on the source edge → line → arrowhead → node dot on the target edge ================ */
-.website_blueprint_hero .website_blueprint_hero__flow, .website_blueprint_hero .website_blueprint_hero__chain, .website_blueprint_hero .website_blueprint_hero__fan-drop {
+.website_blueprint_hero .website_blueprint_hero__chain, .website_blueprint_hero .website_blueprint_hero__spoke {
   position: absolute;
   z-index: 3;
   width: 0;
@@ -232,34 +231,33 @@
 .website_blueprint_hero .website_blueprint_hero__c-dot { background: var(--equinet-color-diagram-line, #68728F); border-radius: 50%; width: var(--website_blueprint_hero-dot); height: var(--website_blueprint_hero-dot); }
 
 /* vertical connector (default): box is 0 wide, var(--website_blueprint_hero-gap-v) tall, hanging below its source */
-.website_blueprint_hero .website_blueprint_hero__flow, .website_blueprint_hero .website_blueprint_hero__chain { top: 100%; left: 50%; height: var(--website_blueprint_hero-gap-v); }
-.website_blueprint_hero .website_blueprint_hero__flow .website_blueprint_hero__c-tab, .website_blueprint_hero .website_blueprint_hero__chain .website_blueprint_hero__c-tab {
+.website_blueprint_hero .website_blueprint_hero__chain, .website_blueprint_hero .website_blueprint_hero__spoke { top: 100%; left: 50%; height: var(--website_blueprint_hero-gap-v); }
+.website_blueprint_hero .website_blueprint_hero__chain .website_blueprint_hero__c-tab, .website_blueprint_hero .website_blueprint_hero__spoke .website_blueprint_hero__c-tab {
   width: var(--website_blueprint_hero-tab-l); height: var(--website_blueprint_hero-tab-t);
   left: calc(var(--website_blueprint_hero-tab-l) / -2); top: calc(var(--website_blueprint_hero-tab-t) / -2);
 }
-.website_blueprint_hero .website_blueprint_hero__flow .website_blueprint_hero__c-line, .website_blueprint_hero .website_blueprint_hero__chain .website_blueprint_hero__c-line, .website_blueprint_hero .website_blueprint_hero__fan-drop .website_blueprint_hero__c-line {
+.website_blueprint_hero .website_blueprint_hero__chain .website_blueprint_hero__c-line, .website_blueprint_hero .website_blueprint_hero__spoke .website_blueprint_hero__c-line {
   width: var(--website_blueprint_hero-line);
   left: calc(var(--website_blueprint_hero-line) / -2);
   top: 0;
   bottom: calc(var(--website_blueprint_hero-dot) / 2 + 2px + var(--website_blueprint_hero-arrow-l) - 1px);
 }
-.website_blueprint_hero .website_blueprint_hero__flow .website_blueprint_hero__c-arrow, .website_blueprint_hero .website_blueprint_hero__chain .website_blueprint_hero__c-arrow, .website_blueprint_hero .website_blueprint_hero__fan-drop .website_blueprint_hero__c-arrow {
+.website_blueprint_hero .website_blueprint_hero__chain .website_blueprint_hero__c-arrow, .website_blueprint_hero .website_blueprint_hero__spoke .website_blueprint_hero__c-arrow {
   width: var(--website_blueprint_hero-arrow-w); height: var(--website_blueprint_hero-arrow-l);
   left: calc(var(--website_blueprint_hero-arrow-w) / -2);
   bottom: calc(var(--website_blueprint_hero-dot) / 2 + 2px);             /* tip stops 2px short of the dot */
   clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
-.website_blueprint_hero .website_blueprint_hero__flow .website_blueprint_hero__c-dot, .website_blueprint_hero .website_blueprint_hero__chain .website_blueprint_hero__c-dot, .website_blueprint_hero .website_blueprint_hero__fan-drop .website_blueprint_hero__c-dot {
+.website_blueprint_hero .website_blueprint_hero__chain .website_blueprint_hero__c-dot, .website_blueprint_hero .website_blueprint_hero__spoke .website_blueprint_hero__c-dot {
   left: calc(var(--website_blueprint_hero-dot) / -2);
   bottom: calc(var(--website_blueprint_hero-dot) / -2);                  /* centred on the target edge */
 }
 
-/* explorer: only the step rail keeps connectors */
-.website_blueprint_hero .website_blueprint_hero__flow, .website_blueprint_hero .website_blueprint_hero__dotted, .website_blueprint_hero .website_blueprint_hero__fan { display: none; }
+/* explorer: only the step rails keep connectors; spokes to the record are a desktop drawing (panels name the links) */
+.website_blueprint_hero .website_blueprint_hero__spoke { display: none; }
 
 /* ==== zones ============================================================================================= */
-.website_blueprint_hero .website_blueprint_hero__context { display: grid; gap: 16px; }
-
+/* the Engine track: dashed diagram container */
 .website_blueprint_hero .website_blueprint_hero__engine {
   position: relative;
   padding: 16px;                                    /* phone container padding */
@@ -273,6 +271,16 @@
   background-size: 100% 1px, 100% 1px, 1px 100%, 1px 100%;
   background-position: 0 0, 0 100%, 0 0, 100% 0;
   background-repeat: no-repeat;
+}
+/* the website track: a flat panel (solid hairline, surface--alt), the reference set's "same method, other setting" */
+.website_blueprint_hero .website_blueprint_hero__site {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  border: 1px solid var(--equinet-color-border, #B1B7C8);
+  border-radius: var(--equinet-radius-card, 7px);
+  background: var(--equinet-color-surface--alt, #F6F5F5);
 }
 .website_blueprint_hero .website_blueprint_hero__eyebrow {
   display: flex;
@@ -302,36 +310,40 @@
 .website_blueprint_hero .website_blueprint_hero__card--step { grid-template-areas: "badge stepno more" "badge name more" ". desc desc"; align-items: start; }
 .website_blueprint_hero .website_blueprint_hero__card--step .website_blueprint_hero__name { align-self: start; }
 
-.website_blueprint_hero .website_blueprint_hero__outcomes { display: grid; gap: 16px; }
-.website_blueprint_hero .website_blueprint_hero__outcome {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-areas: "icon name" ". desc";
-  column-gap: 12px;
-  row-gap: 4px;
-  align-items: center;
-  padding: 20px;
-  border-radius: var(--equinet-radius-card, 7px);
-  background: var(--equinet-color-navy, #00426C);
-  box-shadow: var(--equinet-shadow-card--hover, -4px 34px 34px rgba(0, 0, 0, 0.07));
+/* website steps: a square number badge (the reference set's numbered steps) in place of a service mark */
+.website_blueprint_hero .website_blueprint_hero__num {
+  grid-area: badge;
+  display: grid; place-items: center;
+  width: 40px; height: 40px;
+  border: 2px solid var(--equinet-color-orange--dark, #D04F14);
+  border-radius: 3px;
+  font-size: 18px; font-weight: var(--equinet-fontweight-semibold, 600); line-height: 1; letter-spacing: 0.02em;
+  color: var(--equinet-color-heading, #242630);                          /* digits in the heading colour (orange--dark is 4.01:1, short of 4.5 for text); the orange is the square */
+  font-variant-numeric: tabular-nums;
+  transition: color var(--equinet-motion-duration--ui, 200ms) var(--equinet-motion-ease--ui, ease), border-color var(--equinet-motion-duration--ui, 200ms) var(--equinet-motion-ease--ui, ease);
 }
-.website_blueprint_hero .website_blueprint_hero__outcome .website_blueprint_hero__icon { color: var(--equinet-color-orange--light, #F5844D); }       /* 4.15:1 on navy, graphic */
-.website_blueprint_hero .website_blueprint_hero__outcome .website_blueprint_hero__name { color: var(--equinet-color-surface, #FFFFFF); }             /* 10.52:1 */
-.website_blueprint_hero .website_blueprint_hero__outcome .website_blueprint_hero__desc { color: var(--equinet-color-diagram-tint--pale, #ECEDF2); }  /* 9.00:1 */
+.website_blueprint_hero .website_blueprint_hero__card--site .website_blueprint_hero__stepno { display: none; }   /* the number badge already says it */
+.website_blueprint_hero .website_blueprint_hero__card--site { grid-template-areas: "badge name more" "badge desc desc"; }
 
-.website_blueprint_hero .website_blueprint_hero__behind {
-  padding: 16px;
-  border: 1px solid var(--equinet-color-border, #B1B7C8);
-  border-radius: var(--equinet-radius-card, 7px);
-  background: var(--equinet-color-charade-50, #F6F7F9);
+/* the hub: the record both tracks share. Navy point (the reference set's hub); it opens a panel, so it is a card */
+.website_blueprint_hero .website_blueprint_hero__card--hub {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "icon name more" "desc desc desc" "pillars pillars pillars";
+  border-color: var(--equinet-color-navy, #00426C);
+  background: var(--equinet-color-navy, #00426C);
+  background-image: none;
 }
-.website_blueprint_hero .website_blueprint_hero__behind-list { display: grid; gap: 12px; }
-/* Around the Engine (Built on HubSpot, Websites): below the steps on phone and tablet, in the Engine heading row on desktop */
-.website_blueprint_hero .website_blueprint_hero__platform-label {
-  margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--equinet-color-diagram-tint, #D6D8E1);
-  font-size: 12px; font-weight: var(--equinet-fontweight-bold, 700); line-height: 1.33; letter-spacing: 0.14em; text-transform: uppercase; color: var(--equinet-color-body, #3B3F51);
-}
-.website_blueprint_hero .website_blueprint_hero__platform { display: grid; gap: 12px; margin-top: 12px; }
+.website_blueprint_hero .website_blueprint_hero__card--hub .website_blueprint_hero__icon { color: var(--equinet-color-orange--light, #F5844D); }          /* 4.15:1 on navy, graphic */
+.website_blueprint_hero .website_blueprint_hero__card--hub .website_blueprint_hero__name { color: var(--equinet-color-surface, #FFFFFF); }                /* 10.52:1 */
+.website_blueprint_hero .website_blueprint_hero__card--hub .website_blueprint_hero__desc { color: var(--equinet-color-diagram-tint--pale, #ECEDF2); }     /* 9.00:1 */
+.website_blueprint_hero .website_blueprint_hero__card--hub .website_blueprint_hero__desc::before { background: color-mix(in srgb, var(--equinet-color-surface, #FFFFFF) 22%, transparent); }
+.website_blueprint_hero .website_blueprint_hero__card--hub .website_blueprint_hero__more { color: var(--equinet-color-diagram-tint, #D6D8E1); }
+.website_blueprint_hero .website_blueprint_hero__pillars { grid-area: pillars; display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.website_blueprint_hero .website_blueprint_hero__pillar { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: var(--equinet-fontweight-semibold, 600); line-height: 1.3; color: var(--equinet-color-surface, #FFFFFF); }
+.website_blueprint_hero .website_blueprint_hero__pillar-icon { flex: 0 0 auto; width: 18px; height: 18px; color: var(--equinet-color-orange--light, #F5844D); }
+
+/* extras: compact buttons in the website track's label row */
+.website_blueprint_hero .website_blueprint_hero__platform { display: grid; gap: 12px; margin-top: 16px; }
 
 .website_blueprint_hero .website_blueprint_hero__source { font-size: 14px; line-height: 1.43; color: var(--equinet-color-body, #3B3F51); }
 
@@ -443,8 +455,6 @@
   }
   .website_blueprint_hero__zone, .website_blueprint_hero__source { grid-column: 1; }
   .website_blueprint_hero__detail-slot { grid-column: 2; grid-row: 1 / span 5; position: sticky; top: 24px; align-self: start; }
-  .website_blueprint_hero[data-ebh-view="outcomes"] .website_blueprint_hero__detail-slot { display: none; }
-  .website_blueprint_hero[data-ebh-view="outcomes"] .website_blueprint_hero__zone--outcomes { grid-column: 1 / -1; }
 }
 
 /* ==========================================================================================================
@@ -457,7 +467,6 @@
   .website_blueprint_hero .website_blueprint_hero__frame {
     --website_blueprint_hero-gap-v: 5.5em;                               /* 80: gap carrying a connector (2xl + lg), the reference set's 72–88 */
     --website_blueprint_hero-gap-h: 3.5em;
-    --website_blueprint_hero-gap-ctx: 5em;                               /* 80: gap carrying a dotted link (2xl + lg) */
     --website_blueprint_hero-tab-l: 1.875em; --website_blueprint_hero-tab-t: 0.6875em;        /* tab 30 x 11 */
     --website_blueprint_hero-line: max(2px, 0.21875em);                  /* 3.5 */
     --website_blueprint_hero-arrow-l: 0.9375em; --website_blueprint_hero-arrow-w: 1.125em;    /* arrowhead 15 x 18 */
@@ -484,7 +493,7 @@
 
   /* cards at 1:1 desktop type */
   .website_blueprint_hero .website_blueprint_hero__card { height: 100%; padding: 1.75em; column-gap: 0.75em; --website_blueprint_hero-rg: 1.25em; row-gap: var(--website_blueprint_hero-rg); grid-template-areas: "icon name more" "desc desc desc"; }
-  .website_blueprint_hero .website_blueprint_hero__card, .website_blueprint_hero .website_blueprint_hero__outcome { --website_blueprint_hero-lead: 2.25em; --website_blueprint_hero-name: max(13px, calc(1.15em - 1px)); }  /* leading icon 36; name h6 18 → card-heading 24 */
+  .website_blueprint_hero .website_blueprint_hero__card { --website_blueprint_hero-lead: 2.25em; --website_blueprint_hero-name: max(13px, calc(1.15em - 1px)); }  /* leading icon 36; name h6 18 → card-heading 24 */
   .website_blueprint_hero .website_blueprint_hero__card--step { --website_blueprint_hero-lead: max(32px, 2.5em); }   /* service mark 40 at 1:1 */
   .website_blueprint_hero .website_blueprint_hero__icon { width: var(--website_blueprint_hero-lead); height: var(--website_blueprint_hero-lead); }                       /* 36 */
   .website_blueprint_hero .website_blueprint_hero__name { font-size: var(--website_blueprint_hero-name); line-height: 1.3; }                       /* 24 / 30: card-heading (compact name) */
@@ -495,61 +504,12 @@
   .website_blueprint_hero .website_blueprint_hero__badge { width: var(--website_blueprint_hero-lead); height: var(--website_blueprint_hero-lead); }
   .website_blueprint_hero .website_blueprint_hero__stepno { align-self: center; font-size: max(9px, calc(0.782em - 1px)); }
 
-  /* row-alignment contract: sibling cards share one title line and one description line (name zone = two lines,
-     first line centred on the 36 icon), so nothing floats when a title wraps or a description is longer */
-  .website_blueprint_hero .website_blueprint_hero__context .website_blueprint_hero__card, .website_blueprint_hero .website_blueprint_hero__outcome { align-items: start; align-content: start; }
-  .website_blueprint_hero .website_blueprint_hero__context .website_blueprint_hero__name, .website_blueprint_hero .website_blueprint_hero__outcome .website_blueprint_hero__name {
-    --website_blueprint_hero-np: max(0px, calc((var(--website_blueprint_hero-lead) - 1.25 * var(--website_blueprint_hero-name)) / 2));
-    padding-top: var(--website_blueprint_hero-np);
-    min-height: calc(var(--website_blueprint_hero-np) + var(--website_blueprint_hero-nl, 2) * 1.25 * var(--website_blueprint_hero-name));   /* name zone: 1 line in context, 2 in outcomes */
-  }
-  .website_blueprint_hero .website_blueprint_hero__context .website_blueprint_hero__card { --website_blueprint_hero-nl: 1; }
-  .website_blueprint_hero .website_blueprint_hero__outcome { --website_blueprint_hero-nl: 2; }
-  .website_blueprint_hero .website_blueprint_hero__context .website_blueprint_hero__desc, .website_blueprint_hero .website_blueprint_hero__outcome .website_blueprint_hero__desc { align-self: start; }
+  /* the board: Engine track → spokes → the record → spokes → website track */
+  .website_blueprint_hero .website_blueprint_hero__frame { --website_blueprint_hero-gap-track: 3.5em; --website_blueprint_hero-pad-a: 2.5em; }   /* gap carrying a spoke; track container padding on the spoke side */
+  .website_blueprint_hero .website_blueprint_hero__zone--record { margin-block: var(--website_blueprint_hero-gap-track); position: relative; z-index: 2; }
 
-  /* 1 · context row with dotted links into the problem */
-  .website_blueprint_hero .website_blueprint_hero__zone--context { margin-bottom: var(--website_blueprint_hero-gap-v); }
-  .website_blueprint_hero .website_blueprint_hero__context { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--website_blueprint_hero-gap-ctx); }
-  .website_blueprint_hero .website_blueprint_hero__context-item { position: relative; }
-  .website_blueprint_hero .website_blueprint_hero__flow { display: block; }
-  .website_blueprint_hero .website_blueprint_hero__dotted {
-    display: block;
-    position: absolute;
-    z-index: 3;
-    top: 50%;
-    left: 100%;                                     /* before the problem: tab on this card's right edge */
-    width: var(--website_blueprint_hero-gap-ctx);
-    height: 0;
-    pointer-events: none;
-  }
-  .website_blueprint_hero .website_blueprint_hero__dotted::before {                       /* dotted line, 3px, 4 4 */
-    content: "";
-    position: absolute;
-    left: 0; right: 0;
-    top: calc(max(2px, 0.1875em) / -2);
-    height: max(2px, 0.1875em);
-    background: repeating-linear-gradient(90deg, var(--equinet-color-charade-300, #B1B7C8) 0 0.25em, transparent 0 0.5em);
-  }
-  .website_blueprint_hero .website_blueprint_hero__dotted .website_blueprint_hero__c-tab {
-    width: var(--website_blueprint_hero-tab-t); height: var(--website_blueprint_hero-tab-l);
-    top: calc(var(--website_blueprint_hero-tab-l) / -2); left: calc(var(--website_blueprint_hero-tab-t) / -2);
-  }
-  .website_blueprint_hero .website_blueprint_hero__context-item--problem ~ .website_blueprint_hero__context-item .website_blueprint_hero__dotted { left: auto; right: 100%; }   /* after it: left edge */
-  .website_blueprint_hero .website_blueprint_hero__context-item--problem ~ .website_blueprint_hero__context-item .website_blueprint_hero__dotted .website_blueprint_hero__c-tab { left: auto; right: calc(var(--website_blueprint_hero-tab-t) / -2); }
-
-  /* 2 · the Engine: steps in a row, chained left to right */
-  .website_blueprint_hero .website_blueprint_hero__engine { padding: 2.5em; display: grid; grid-template-columns: minmax(0, 1fr) auto;
-                     grid-template-areas: "eyebrow platform" "steps steps"; align-items: center; row-gap: 1.5em; column-gap: 1.5em; }
-  .website_blueprint_hero .website_blueprint_hero__engine > .website_blueprint_hero__eyebrow { grid-area: eyebrow; margin-bottom: 0; }
-  .website_blueprint_hero .website_blueprint_hero__engine > .website_blueprint_hero__steps { grid-area: steps; align-self: stretch; }
-  .website_blueprint_hero .website_blueprint_hero__platform-label { display: none; }   /* desktop: the pills sit in the Engine heading row */
-  .website_blueprint_hero .website_blueprint_hero__engine > .website_blueprint_hero__platform { grid-area: platform; display: flex; gap: 0.75em; margin: 0; }
-  .website_blueprint_hero .website_blueprint_hero__card--pill { min-height: max(36px, 2.5em); padding: 0 0.875em; column-gap: 0.5em; border-radius: 999px; box-shadow: none; }
-  .website_blueprint_hero .website_blueprint_hero__card--pill .website_blueprint_hero__icon { width: 1.25em; height: 1.25em; min-width: 18px; min-height: 18px; }
-  .website_blueprint_hero .website_blueprint_hero__card--pill .website_blueprint_hero__name { font-size: max(9px, calc(0.874em - 1px)); white-space: nowrap; }   /* small → h6 */
-  .website_blueprint_hero .website_blueprint_hero__card--pill .website_blueprint_hero__more { display: none; }   /* compact: the pill shape and hover say it opens */
-  .website_blueprint_hero .website_blueprint_hero__card--pill { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "icon name"; }
-  .website_blueprint_hero .website_blueprint_hero__card--pill:is([aria-expanded="true"], .is-selected) { box-shadow: inset 0 0 0 2px var(--equinet-color-orange--dark, #D04F14); }
+  /* track one · the Engine: steps in a row, chained left to right */
+  .website_blueprint_hero .website_blueprint_hero__engine { padding: 2.25em 2.5em var(--website_blueprint_hero-pad-a); }
   .website_blueprint_hero .website_blueprint_hero__eyebrow { gap: 1em; margin-bottom: 1.5em; font-size: max(9px, calc(0.966em - 1px)); font-weight: var(--equinet-fontweight-semibold, 600); line-height: 1.3; }   /* small → h6 */
   .website_blueprint_hero .website_blueprint_hero__tile { width: 2em; height: 2em; border-radius: 0.25em; }   /* 40 tile at the 20px eyebrow, radius 0.11 x tile */
   .website_blueprint_hero .website_blueprint_hero__steps {
@@ -565,8 +525,11 @@
     row-gap: var(--website_blueprint_hero-rg);
     align-items: start;
   }
-  .website_blueprint_hero .website_blueprint_hero__card--step .website_blueprint_hero__name { min-height: 2.5em; }    /* zone for two lines: names share a baseline row */
+  .website_blueprint_hero .website_blueprint_hero__card--step .website_blueprint_hero__name { min-height: 2.6em; }    /* zone for two lines: names share a baseline row */
   .website_blueprint_hero .website_blueprint_hero__card--step .website_blueprint_hero__desc { align-self: start; }
+  .website_blueprint_hero .website_blueprint_hero__card--site { grid-template-areas: "badge . more" "name name name" "desc desc desc"; }
+  .website_blueprint_hero .website_blueprint_hero__num { width: var(--website_blueprint_hero-lead); height: var(--website_blueprint_hero-lead); border-width: max(2px, 0.125em); border-radius: max(2px, 0.1875em);
+                   font-size: max(12px, calc(1.15em - 1px)); }
   .website_blueprint_hero .website_blueprint_hero__chain { top: 50%; left: 100%; width: var(--website_blueprint_hero-gap-h); height: 0; }
   .website_blueprint_hero .website_blueprint_hero__chain .website_blueprint_hero__c-tab { width: var(--website_blueprint_hero-tab-t); height: var(--website_blueprint_hero-tab-l); left: calc(var(--website_blueprint_hero-tab-t) / -2); top: calc(var(--website_blueprint_hero-tab-l) / -2); }
   .website_blueprint_hero .website_blueprint_hero__chain .website_blueprint_hero__c-line { height: var(--website_blueprint_hero-line); width: auto; top: calc(var(--website_blueprint_hero-line) / -2); left: 0; bottom: auto;
@@ -575,41 +538,59 @@
                                      right: calc(var(--website_blueprint_hero-dot) / 2 + 2px); clip-path: polygon(0 0, 100% 50%, 0 100%); }
   .website_blueprint_hero .website_blueprint_hero__chain .website_blueprint_hero__c-dot { top: calc(var(--website_blueprint_hero-dot) / -2); right: calc(var(--website_blueprint_hero-dot) / -2); left: auto; bottom: auto; }
 
-  /* fan-out from the Engine to the outcomes */
-  .website_blueprint_hero .website_blueprint_hero__fan { display: block; position: relative; height: var(--website_blueprint_hero-gap-v); pointer-events: none; }
-  .website_blueprint_hero .website_blueprint_hero__fan > .website_blueprint_hero__c-tab { z-index: 3; width: var(--website_blueprint_hero-tab-l); height: var(--website_blueprint_hero-tab-t); left: calc(50% - var(--website_blueprint_hero-tab-l) / 2); top: calc(var(--website_blueprint_hero-tab-t) / -2); }
-  .website_blueprint_hero .website_blueprint_hero__fan-stem { position: absolute; left: calc(50% - var(--website_blueprint_hero-line) / 2); width: var(--website_blueprint_hero-line); top: 0; height: calc(50% + var(--website_blueprint_hero-line) / 2);
-                          background: var(--equinet-color-charade-300, #B1B7C8); }
-  .website_blueprint_hero .website_blueprint_hero__fan-bus {
-    position: absolute;
-    top: 50%;
-    bottom: calc(var(--website_blueprint_hero-dot) / 2 + 2px + var(--website_blueprint_hero-arrow-l) - 1px);
-    margin-inline: calc(var(--website_blueprint_hero-line) / -2);
-    border: var(--website_blueprint_hero-line) solid var(--equinet-color-charade-300, #B1B7C8);
-    border-bottom: 0;
-    border-radius: 1.25em 1.25em 0 0;               /* elbow r 20 */
+  /* spokes: vertical connectors between a track and the record. Engine → record hangs below the card; record → website
+     hangs above it; a step that feeds back is the same spoke turned round (tab on the card, arrow up into the record). */
+  .website_blueprint_hero .website_blueprint_hero__spoke { display: block; z-index: 3; }
+  .website_blueprint_hero .website_blueprint_hero__zone--engine .website_blueprint_hero__spoke { top: 100%; height: calc(var(--website_blueprint_hero-pad-a) + var(--website_blueprint_hero-gap-track)); }
+  .website_blueprint_hero .website_blueprint_hero__zone--website .website_blueprint_hero__spoke { top: auto; bottom: 100%; height: calc(var(--website_blueprint_hero-pad-a) + var(--website_blueprint_hero-gap-track) + 1px); }   /* + the panel's 1px border */
+  .website_blueprint_hero .website_blueprint_hero__spoke--back { transform: rotate(180deg); }
+  .website_blueprint_hero .website_blueprint_hero__loop-label {
+    position: absolute; top: calc(var(--website_blueprint_hero-pad-a) + var(--website_blueprint_hero-gap-track) / 2 - 1em); right: 0.875em;   /* turned round with the spoke: sits in the gap under the record, on the screen's right */
+    transform: rotate(180deg);
+    display: inline-flex; align-items: center; gap: 0.5em;
+    min-height: 2em; padding: 0 0.75em;
+    border: 1px solid var(--equinet-color-border, #B1B7C8); border-radius: 999px; background: var(--equinet-color-surface, #FFFFFF);
+    font-size: max(10px, calc(0.874em - 1px)); font-weight: var(--equinet-fontweight-semibold, 600); line-height: 1; white-space: nowrap;
+    color: var(--equinet-color-heading, #242630);
+    transition: border-color var(--equinet-motion-duration--ui, 200ms) var(--equinet-motion-ease--ui, ease);
   }
-  .website_blueprint_hero .website_blueprint_hero__fan-drop { top: 50%; bottom: 0; }
-  .website_blueprint_hero .website_blueprint_hero__fan-drop--end .website_blueprint_hero__c-line { display: none; }   /* the bus's own sides draw the end drops */
-  .website_blueprint_hero .website_blueprint_hero__fan--single .website_blueprint_hero__fan-stem { display: none; }
-  .website_blueprint_hero .website_blueprint_hero__fan--single .website_blueprint_hero__fan-drop { top: 0; }
-  .website_blueprint_hero .website_blueprint_hero__fan--single .website_blueprint_hero__fan-drop--end .website_blueprint_hero__c-line { display: block; }
+  .website_blueprint_hero .website_blueprint_hero__loop-icon { display: block; width: 1.125em; height: 1.125em; color: var(--equinet-color-orange--dark, #D04F14); }
+  .website_blueprint_hero .website_blueprint_hero__spoke--back.is-reached .website_blueprint_hero__loop-label { border-color: var(--equinet-color-orange--dark, #D04F14); }
 
-  /* 3 · outcomes */
-  .website_blueprint_hero .website_blueprint_hero__outcomes { grid-template-columns: repeat(var(--website_blueprint_hero-n-out, 3), minmax(0, 1fr)); column-gap: 3.5em; }
-  .website_blueprint_hero .website_blueprint_hero__outcome { padding: 1.75em; column-gap: 0.75em; row-gap: 0.5em; grid-template-areas: "icon name" "desc desc"; }
-  .website_blueprint_hero .website_blueprint_hero__source { margin-top: -1.5em; font-size: max(9px, calc(0.874em - 1px)); line-height: 1.375; }   /* footnote under both columns */
+  /* the record: one navy bar across the board; name and line on the left, the three pillars on the right */
+  .website_blueprint_hero .website_blueprint_hero__card--hub {
+    padding: 1.5em 2em;
+    column-gap: 1em; --website_blueprint_hero-rg: 0.875em; row-gap: var(--website_blueprint_hero-rg);
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "icon name pillars more" "icon desc pillars more";
+    align-items: center;
+  }
+  .website_blueprint_hero .website_blueprint_hero__card--hub .website_blueprint_hero__icon { width: 2.5em; height: 2.5em; }
+  .website_blueprint_hero .website_blueprint_hero__card--hub .website_blueprint_hero__desc { align-self: start; }
+  .website_blueprint_hero .website_blueprint_hero__card--hub .website_blueprint_hero__more { align-self: center; margin: 0 0 0 0.5em; }
+  .website_blueprint_hero .website_blueprint_hero__pillars { flex-wrap: nowrap; gap: 0; }
+  .website_blueprint_hero .website_blueprint_hero__pillar { gap: 0.625em; padding: 0.25em 1.75em; font-size: max(10px, calc(1.012em - 1px)); white-space: nowrap; }
+  .website_blueprint_hero .website_blueprint_hero__pillar + .website_blueprint_hero__pillar { border-left: 1px solid color-mix(in srgb, var(--equinet-color-surface, #FFFFFF) 22%, transparent); }
+  .website_blueprint_hero .website_blueprint_hero__pillar-icon { width: 1.375em; height: 1.375em; }
 
-  /* 4 · behind the Engine: a footer navigation strip under the blueprint (hairline above, label left, items in one row) */
-  .website_blueprint_hero .website_blueprint_hero__behind { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 2.5em;
-                      padding: 1.75em 0 0; border: 0; border-top: 1px solid var(--equinet-color-border, #B1B7C8); border-radius: 0; background: none; box-shadow: none; }
-  .website_blueprint_hero .website_blueprint_hero__behind .website_blueprint_hero__eyebrow { margin: 0; white-space: nowrap; }
-  .website_blueprint_hero .website_blueprint_hero__behind-list { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.875em; }
+  /* track two · the website: steps first, then the label row (track label + extras), so spokes meet the cards directly */
+  .website_blueprint_hero .website_blueprint_hero__site {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "steps steps" "eyebrow platform";
+    align-items: center; row-gap: 1.75em; column-gap: 1.5em;
+    padding: var(--website_blueprint_hero-pad-a) 2.5em 2em;
+  }
+  .website_blueprint_hero .website_blueprint_hero__site > .website_blueprint_hero__steps { grid-area: steps; align-self: stretch; }
+  .website_blueprint_hero .website_blueprint_hero__site > .website_blueprint_hero__eyebrow { grid-area: eyebrow; margin: 0; }
+  .website_blueprint_hero .website_blueprint_hero__site > .website_blueprint_hero__platform { grid-area: platform; display: flex; gap: 0.75em; margin: 0; }
   .website_blueprint_hero .website_blueprint_hero__card--row { padding: 0.75em 1em; column-gap: 0.625em; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "icon name"; align-items: center; }
-  .website_blueprint_hero .website_blueprint_hero__behind .website_blueprint_hero__card--row { min-height: max(44px, 3.25em); }   /* 44px target */
-  .website_blueprint_hero .website_blueprint_hero__card--row .website_blueprint_hero__icon { width: 1.5em; height: 1.5em; min-width: 18px; min-height: 18px; }
-  .website_blueprint_hero .website_blueprint_hero__card--row .website_blueprint_hero__name { font-size: max(10px, calc(0.966em - 1px)); line-height: 1.25; }
   .website_blueprint_hero .website_blueprint_hero__card--row .website_blueprint_hero__more, .website_blueprint_hero .website_blueprint_hero__card--row .website_blueprint_hero__desc { display: none; }
+  .website_blueprint_hero .website_blueprint_hero__card--pill { min-height: max(36px, 2.5em); padding: 0 0.875em; column-gap: 0.5em; border-radius: 999px; box-shadow: none; }
+  .website_blueprint_hero .website_blueprint_hero__card--pill .website_blueprint_hero__icon { width: 1.25em; height: 1.25em; min-width: 18px; min-height: 18px; }
+  .website_blueprint_hero .website_blueprint_hero__card--pill .website_blueprint_hero__name { font-size: max(10px, calc(0.874em - 1px)); white-space: nowrap; }   /* small → h6 */
+  .website_blueprint_hero .website_blueprint_hero__card--pill:is([aria-expanded="true"], .is-selected) { box-shadow: inset 0 0 0 2px var(--equinet-color-orange--dark, #D04F14); }
+
+  .website_blueprint_hero .website_blueprint_hero__source { margin-top: -1.5em; font-size: max(9px, calc(0.874em - 1px)); line-height: 1.375; }
 
   /* 5 · detail: a modal popup (native <dialog>, top layer) over a blurred, dimmed page. Closed it takes no room. */
   .website_blueprint_hero__detail-slot { display: contents; }
@@ -660,6 +641,7 @@
     gap: 2em;
     padding-block: 2em;
   }
+  .website_blueprint_hero .website_blueprint_hero__frame { --website_blueprint_hero-gap-track: 2.75em; --website_blueprint_hero-pad-a: 2em; }
   .website_blueprint_hero .website_blueprint_hero__source { margin-top: -1em; }
 }
 
@@ -684,19 +666,14 @@
   transform: none;
   transition: transform var(--equinet-motion-duration--wipe, 0.45s) var(--equinet-motion-ease--enter, cubic-bezier(0.33, 0, 0.2, 1)) var(--website_blueprint_hero-d, 0ms);
 }
-.website_blueprint_hero .website_blueprint_hero__c-arrow, .website_blueprint_hero .website_blueprint_hero__fan-stem { transition: background-color var(--equinet-motion-duration--ui, 200ms) var(--equinet-motion-ease--ui, ease); }
+.website_blueprint_hero .website_blueprint_hero__c-arrow { transition: background-color var(--equinet-motion-duration--ui, 200ms) var(--equinet-motion-ease--ui, ease); }
 .website_blueprint_hero .is-reached .website_blueprint_hero__c-arrow {
   background: var(--equinet-color-orange--dark, #D04F14);
   transition-delay: calc(var(--website_blueprint_hero-d, 0ms) + 0.3s);   /* lands as the line arrives */
 }
-.website_blueprint_hero .website_blueprint_hero__fan.is-reached .website_blueprint_hero__fan-stem { background: var(--equinet-color-orange--dark, #D04F14); transition-delay: var(--website_blueprint_hero-d, 0ms); }
-.website_blueprint_hero .website_blueprint_hero__fan-bus { transition: border-color var(--equinet-motion-duration--ui, 200ms) var(--equinet-motion-ease--ui, ease); }
-.website_blueprint_hero .website_blueprint_hero__fan.is-reached .website_blueprint_hero__fan-bus { border-color: var(--equinet-color-orange--dark, #D04F14); transition-delay: calc(var(--website_blueprint_hero-d, 0ms) + 0.15s); }
-.website_blueprint_hero .website_blueprint_hero__dotted.is-reached::before {
-  background: repeating-linear-gradient(90deg, var(--equinet-color-orange--dark, #D04F14) 0 0.25em, transparent 0 0.5em);
-}
-.website_blueprint_hero .website_blueprint_hero__outcome { transition: box-shadow var(--equinet-motion-duration--ui, 200ms) var(--equinet-motion-ease--ui, ease) var(--website_blueprint_hero-d, 0ms); }
-.website_blueprint_hero .website_blueprint_hero__outcome.is-reached { box-shadow: inset 0 0 0 2px var(--equinet-color-orange--light, #F5844D), var(--equinet-shadow-card--hover, -4px 34px 34px rgba(0, 0, 0, 0.07)); }  /* 4.15:1 on navy */
+.website_blueprint_hero .website_blueprint_hero__card--hub.is-reached:not(:is([aria-expanded="true"], .is-selected)) { box-shadow: inset 0 0 0 2px var(--equinet-color-orange--light, #F5844D), var(--equinet-shadow-card--hover, -4px 34px 34px rgba(0, 0, 0, 0.07)); }  /* 4.15:1 on navy */
+/* the step on the other track that the selection draws on (or that draws on it): an orange ring, nothing else changes */
+.website_blueprint_hero .website_blueprint_hero__card.is-linked:not(:is([aria-expanded="true"], .is-selected)) { border-color: var(--equinet-color-orange--dark, #D04F14); box-shadow: inset 0 0 0 1px var(--equinet-color-orange--dark, #D04F14), var(--equinet-shadow-card--hover, -4px 34px 34px rgba(0, 0, 0, 0.07)); }
 @media (min-width: 1280px) {
   .website_blueprint_hero .website_blueprint_hero__chain .website_blueprint_hero__c-line::after { transform: scaleX(0); transform-origin: 0 50%; }
   .website_blueprint_hero .website_blueprint_hero__chain.is-reached .website_blueprint_hero__c-line::after { transform: none; }
@@ -713,7 +690,19 @@
 .website_blueprint_hero .website_blueprint_hero__panel-tile--mark { background: none; }
 .website_blueprint_hero .website_blueprint_hero__panel-tile--mark svg { width: 100%; height: 100%; }
 .website_blueprint_hero .website_blueprint_hero__panel-tile--mark .website_blueprint_hero__mark-tile { fill: var(--equinet-color-black, #000000); }
+.website_blueprint_hero .website_blueprint_hero__panel-tile--num { background: none; border: 2px solid var(--equinet-color-orange--dark, #D04F14); border-radius: 3px; color: var(--equinet-color-heading, #242630);
+                                font-size: 18px; font-weight: var(--equinet-fontweight-semibold, 600); line-height: 1; font-variant-numeric: tabular-nums; }
 .website_blueprint_hero .website_blueprint_hero__panel-heading { min-width: 0; }
+/* the step on the other track, named (so the cross-link never depends on seeing a connector) */
+.website_blueprint_hero .website_blueprint_hero__relation { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--equinet-color-border, #B1B7C8); }
+.website_blueprint_hero .website_blueprint_hero__relation-label { font-size: 12px; font-weight: var(--equinet-fontweight-bold, 700); line-height: 1.33; letter-spacing: 0.14em; text-transform: uppercase; color: var(--equinet-color-body, #3B3F51); }
+.website_blueprint_hero .website_blueprint_hero__relation-mark { flex: 0 0 auto; width: 24px; height: 24px; }
+.website_blueprint_hero .website_blueprint_hero__relation-mark .website_blueprint_hero__mark-tile { fill: var(--equinet-color-black, #000000); }
+.website_blueprint_hero .website_blueprint_hero__relation-mark--hub { display: grid; place-items: center; border-radius: 3px; background: var(--equinet-color-navy, #00426C); color: var(--equinet-color-surface, #FFFFFF); }
+.website_blueprint_hero .website_blueprint_hero__relation-mark--hub svg { width: 60%; height: 60%; }
+.website_blueprint_hero .website_blueprint_hero__relation-name { font-size: 16px; font-weight: var(--equinet-fontweight-semibold, 600); line-height: 1.3; color: var(--equinet-color-heading, #242630); }
+.website_blueprint_hero .website_blueprint_hero__chip-icon { display: inline-block; width: 1em; height: 1em; margin-right: 0.375em; color: var(--equinet-color-orange--dark, #D04F14); }
+.website_blueprint_hero .website_blueprint_hero__chip--link { color: var(--equinet-color-heading, #242630); }
 .website_blueprint_hero .website_blueprint_hero__panel-heading .website_blueprint_hero__kicker { font-size: 12px; line-height: 1.33; color: var(--equinet-color-body, #3B3F51); }
 .website_blueprint_hero .website_blueprint_hero__panel-heading .website_blueprint_hero__panel-title { margin-top: 2px; }
 
@@ -725,6 +714,10 @@
 .website_blueprint_hero .website_blueprint_hero__pnode.is-reached .website_blueprint_hero__mark-tile { fill: var(--equinet-color-black, #000000); }
 .website_blueprint_hero .website_blueprint_hero__pnode.is-current .website_blueprint_hero__mark-tile { fill: var(--equinet-color-orange, #E06730); }   /* active step: amber tile */
 .website_blueprint_hero .website_blueprint_hero__pnode.is-current { outline: 2px solid var(--equinet-color-orange--dark, #D04F14); outline-offset: 2px; }   /* you are here */
+.website_blueprint_hero .website_blueprint_hero__pnode--num { display: grid; place-items: center; border: 1.5px solid var(--equinet-color-charade-300, #B1B7C8); border-radius: 3px; background: var(--equinet-color-surface, #FFFFFF);
+                        font-size: 11px; font-weight: var(--equinet-fontweight-semibold, 600); line-height: 1; color: var(--equinet-color-muted, #5D6375); font-variant-numeric: tabular-nums; }
+.website_blueprint_hero .website_blueprint_hero__pnode--num.is-reached { border-color: var(--equinet-color-orange--dark, #D04F14); color: var(--equinet-color-heading, #242630); }
+.website_blueprint_hero .website_blueprint_hero__pnode--num.is-current { border-color: var(--equinet-color-orange--dark, #D04F14); background: var(--equinet-color-orange--pale, #FCE9E0); color: var(--equinet-color-heading, #242630); }
 .website_blueprint_hero .website_blueprint_hero__pline { position: relative; flex: 1 1 0; min-width: 8px; height: 2px; margin: 0 6px; background: var(--equinet-color-border, #B1B7C8); }
 .website_blueprint_hero .website_blueprint_hero__pline::after { content: ""; position: absolute; inset: 0; background: var(--equinet-color-orange--dark, #D04F14); transform: scaleX(0); transform-origin: 0 50%; }
 .website_blueprint_hero .website_blueprint_hero__pline.is-reached::after { transform: none; }
@@ -861,16 +854,10 @@
   .website_blueprint_hero--armed:not(.website_blueprint_hero--play) [data-ebh-enter="fade"] { opacity: 0; }
   .website_blueprint_hero--armed:not(.website_blueprint_hero--play) [data-ebh-enter="draw"] { opacity: 0; }
   /* connectors draw on from their source tab */
-  .website_blueprint_hero--armed [data-ebh-enter="draw"] .website_blueprint_hero__c-line,
-  .website_blueprint_hero--armed [data-ebh-enter="draw"] .website_blueprint_hero__fan-stem,
-  .website_blueprint_hero--armed [data-ebh-enter="draw"] .website_blueprint_hero__fan-bus,
-  .website_blueprint_hero--armed [data-ebh-enter="draw"]::before {
+  .website_blueprint_hero--armed [data-ebh-enter="draw"] .website_blueprint_hero__c-line {
     transition: transform var(--equinet-motion-duration--wipe, 0.45s) var(--equinet-motion-ease--enter, cubic-bezier(0.33, 0, 0.2, 1)) var(--website_blueprint_hero-enter-d, 0ms) !important;
   }
-  .website_blueprint_hero--armed:not(.website_blueprint_hero--play) [data-ebh-enter="draw"] .website_blueprint_hero__c-line,
-  .website_blueprint_hero--armed:not(.website_blueprint_hero--play) [data-ebh-enter="draw"] .website_blueprint_hero__fan-stem { transform: scaleY(0); transform-origin: 50% 0; }
-  .website_blueprint_hero--armed:not(.website_blueprint_hero--play) [data-ebh-enter="draw"] .website_blueprint_hero__fan-bus { transform: scaleX(0); transform-origin: 50% 0; }
-  .website_blueprint_hero--armed:not(.website_blueprint_hero--play) [data-ebh-enter="draw"]::before { transform: scaleX(0); transform-origin: 0 50%; }
+  .website_blueprint_hero--armed:not(.website_blueprint_hero--play) [data-ebh-enter="draw"] .website_blueprint_hero__c-line { transform: scaleY(0); transform-origin: 50% 0; }
 }
 /* arming: transitions off while the hidden state is applied, so nothing animates INTO it (motion.js rule) */
 .website_blueprint_hero.website_blueprint_hero--arming, .website_blueprint_hero.website_blueprint_hero--arming *, .website_blueprint_hero.website_blueprint_hero--arming *::before, .website_blueprint_hero.website_blueprint_hero--armed.website_blueprint_hero--arming [data-ebh-enter],
@@ -915,6 +902,7 @@
   .website_blueprint_hero .website_blueprint_hero__card:hover .website_blueprint_hero__more { color: var(--equinet-color-orange--light, #F5844D); }
   .website_blueprint_hero .website_blueprint_hero__card:hover .website_blueprint_hero__icon { color: var(--equinet-color-orange--light, #F5844D); filter: drop-shadow(0 0 0.5em color-mix(in srgb, var(--equinet-color-orange--light, #F5844D) 55%, transparent)); }
   .website_blueprint_hero .website_blueprint_hero__card:hover .website_blueprint_hero__mark-tile { fill: var(--equinet-color-orange--light, #F5844D); }
+  .website_blueprint_hero .website_blueprint_hero__card:hover .website_blueprint_hero__num { color: var(--equinet-color-orange--light, #F5844D); border-color: var(--equinet-color-orange--light, #F5844D); }
   .website_blueprint_hero .website_blueprint_hero__card:hover .website_blueprint_hero__badge { filter: drop-shadow(0 0 0.75em color-mix(in srgb, var(--equinet-color-orange--light, #F5844D) 55%, transparent)); }
 }
 .website_blueprint_hero .website_blueprint_hero__card:focus-visible,
@@ -933,6 +921,8 @@
 .website_blueprint_hero .website_blueprint_hero__card:is([aria-expanded="true"], .is-selected) .website_blueprint_hero__icon { color: var(--equinet-color-orange--light, #F5844D); filter: drop-shadow(0 0 0.5em color-mix(in srgb, var(--equinet-color-orange--light, #F5844D) 55%, transparent)); }
 .website_blueprint_hero .website_blueprint_hero__card:focus-visible .website_blueprint_hero__mark-tile,
 .website_blueprint_hero .website_blueprint_hero__card:is([aria-expanded="true"], .is-selected) .website_blueprint_hero__mark-tile { fill: var(--equinet-color-orange--light, #F5844D); }
+.website_blueprint_hero .website_blueprint_hero__card:focus-visible .website_blueprint_hero__num,
+.website_blueprint_hero .website_blueprint_hero__card:is([aria-expanded="true"], .is-selected) .website_blueprint_hero__num { color: var(--equinet-color-orange--light, #F5844D); border-color: var(--equinet-color-orange--light, #F5844D); }
 .website_blueprint_hero .website_blueprint_hero__card:focus-visible .website_blueprint_hero__badge,
 .website_blueprint_hero .website_blueprint_hero__card:is([aria-expanded="true"], .is-selected) .website_blueprint_hero__badge { filter: drop-shadow(0 0 0.75em color-mix(in srgb, var(--equinet-color-orange--light, #F5844D) 55%, transparent)); }
 

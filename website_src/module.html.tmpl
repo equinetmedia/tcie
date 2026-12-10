@@ -1,22 +1,25 @@
 {{ require_css(get_asset_url("/modules/tokens.css")) }}
 {#
-  website_blueprint_hero — an interactive blueprint of how the connected website (B2B Website Design page) draws on
-  The Commercial Intelligence Engine, built as a full-viewport hero. Same structure as engine_blueprint_hero.
+  website_blueprint_hero — parallel tracks: the website build beside The Commercial Intelligence Engine, joined by one
+  HubSpot record (the hub), with the feedback loop from Monitoring & Improving drawn back into it.
 
-  Layouts (module.css):
-    >= 1280px  the blueprint: context row → five chained steps → outcomes, with "Behind the Engine" and a detail panel
-               beside it. The whole composition scales with the viewport (em units on the frame) so it fills the screen.
-    768–1279px step explorer: section tabs (Context / The Engine / Outcomes / Behind it); details sit beside the list.
-    <= 767px   step explorer: the steps form a vertical rail; tapping one opens its detail directly under it.
-  Every card that reveals something is a <button aria-expanded aria-controls> pointing at a panel in the detail region.
+  Shape (equinet-infographic recipe "same method in two settings", laid out as rows for a widescreen hero):
+    >= 1280px  Engine track (dashed container, five chained steps) → spokes down into the navy hub (the shared record
+               and its three pillars) → spokes down into the website track (panel container, six chained steps). A
+               step that "feeds back" has its spoke reversed, pointing up into the hub, labelled. Selecting a card lights
+               its own track up to it, its spoke, the hub, and the cross-linked step(s) in the other track.
+    768–1279px explorer: section tabs (Engine / One record / Website); details beside the list.
+    <= 767px   explorer: each track is a vertical rail; the detail opens under the tapped card.
+  Every card is a <button aria-expanded aria-controls> pointing at a panel in the detail region. Cross-links are also
+  written into each panel ("Draws on", "Used on the website"), so nothing depends on seeing a connector.
   With JavaScript off, every panel and every section stays visible.
 
-  Icons: exact Lucide vectors from the Equinet design-system repo (assets/icons/lucide/), inlined. Editors choose an icon
-  from a fixed list; the vectors themselves are not editor-swappable.
+  Icons: exact Lucide vectors and the five service marks from the Equinet design-system repo, inlined.
 #}
-{% macro ebh_icon(icon_name) %}@@ICON_MACRO@@{% endmacro %}
-{% macro ebh_mark(mark_name) %}@@MARK_MACRO@@{% endmacro %}
-{% macro ebh_flow(kind) %}<span class="website_blueprint_hero__{{ kind }}" aria-hidden="true"><span class="website_blueprint_hero__c-tab"></span><span class="website_blueprint_hero__c-line"></span><span class="website_blueprint_hero__c-arrow"></span><span class="website_blueprint_hero__c-dot"></span></span>{% endmacro %}
+{% macro wbh_icon(icon_name) %}@@ICON_MACRO@@{% endmacro %}
+{% macro wbh_mark(mark_name) %}@@MARK_MACRO@@{% endmacro %}
+{% macro wbh_conn(kind) %}<span class="WBH__{{ kind }}" aria-hidden="true"><span class="WBH__c-tab"></span><span class="WBH__c-line"></span><span class="WBH__c-arrow"></span><span class="WBH__c-dot"></span></span>{% endmacro %}
+{% macro wbh_link(ln, label) %}{% if ln and ln.url and ln.url.href and label %}<a class="WBH__panel-link" href="{{ ln.url.href }}"{% if ln.open_in_new_tab %} target="_blank"{% endif %}{% if ln.open_in_new_tab and ln.no_follow %} rel="noopener nofollow"{% elif ln.open_in_new_tab %} rel="noopener"{% elif ln.no_follow %} rel="nofollow"{% endif %}><span class="WBH__panel-link-label">{{ label }}</span><span class="WBH__panel-link-icon" aria-hidden="true">{{ wbh_icon('arrow-right') }}</span></a>{% endif %}{% endmacro %}
 
 {% set uid = 'wbh-' ~ (name|default('preview')) %}
 {% set lvl = module.blueprint_title_heading_level|default('h2') %}
@@ -25,250 +28,224 @@
 {% set bg = module.styles.background_color %}
 {% set pad = module.styles.section_padding.padding %}
 {% set n_steps = module.steps|length %}
-{% set n_out = module.outcomes|length %}
+{% set n_site = module.site_steps|length %}
 {% set default_open = module.default_open_step|default('1') %}
 {% set views = module.view_tabs %}
+{% set rel = module.relation_labels %}
+{% set hub = module.hub %}
 
-<section class="website_blueprint_hero{% if module.styles.fill_viewport %} website_blueprint_hero--fill{% endif %}"
+<section class="WBH{% if module.styles.fill_viewport %} WBH--fill{% endif %}"
   id="{{ uid }}"
   data-ebh-default="{% if default_open != '0' and default_open|int <= n_steps %}{{ uid }}-step-{{ default_open }}{% endif %}"
   {% if module.show_blueprint_title %}aria-labelledby="{{ uid }}-title"{% else %}aria-label="{{ module.blueprint_title }}"{% endif %}
-  style="background-color: rgba({{ bg.color|convert_rgb }}, {{ bg.opacity / 100 }}); --website_blueprint_hero-pad-top: {{ pad.top.value }}{{ pad.top.units }}; --website_blueprint_hero-pad-right: {{ pad.right.value }}{{ pad.right.units }}; --website_blueprint_hero-pad-bottom: {{ pad.bottom.value }}{{ pad.bottom.units }}; --website_blueprint_hero-pad-left: {{ pad.left.value }}{{ pad.left.units }}; --website_blueprint_hero-offset: {{ module.styles.viewport_offset|default(0) }}px;">
-  <div class="website_blueprint_hero__frame">
+  style="background-color: rgba({{ bg.color|convert_rgb }}, {{ bg.opacity / 100 }}); --WBH-pad-top: {{ pad.top.value }}{{ pad.top.units }}; --WBH-pad-right: {{ pad.right.value }}{{ pad.right.units }}; --WBH-pad-bottom: {{ pad.bottom.value }}{{ pad.bottom.units }}; --WBH-pad-left: {{ pad.left.value }}{{ pad.left.units }}; --WBH-offset: {{ module.styles.viewport_offset|default(0) }}px;">
+  <div class="WBH__frame">
 
     {% if module.show_blueprint_title or module.blueprint_hint %}
-    <div class="website_blueprint_hero__head">
-      {% if module.show_blueprint_title %}<{{ lvl }} class="website_blueprint_hero__title" id="{{ uid }}-title">{{ module.blueprint_title }}</{{ lvl }}>{% endif %}
-      {% if module.blueprint_hint %}<p class="website_blueprint_hero__hint">{{ module.blueprint_hint }}</p>{% endif %}
+    <div class="WBH__head">
+      {% if module.show_blueprint_title %}<{{ lvl }} class="WBH__title" id="{{ uid }}-title">{{ module.blueprint_title }}</{{ lvl }}>{% endif %}
+      {% if module.blueprint_hint %}<p class="WBH__hint">{{ module.blueprint_hint }}</p>{% endif %}
     </div>
     {% endif %}
 
     {# Section tabs: tablet and phone only. Hidden until module.js enables them, so no-JS readers see every section. #}
-    <div class="website_blueprint_hero__views" role="tablist" aria-label="{{ views.view_tabs_label }}" hidden>
-      {% for v in [['context', views.view_tabs_context], ['engine', views.view_tabs_engine], ['outcomes', views.view_tabs_outcomes], ['behind', views.view_tabs_behind]] %}
-      <button type="button" role="tab" class="website_blueprint_hero__view" id="{{ uid }}-tab-{{ v[0] }}"
+    <div class="WBH__views" role="tablist" aria-label="{{ views.view_tabs_label }}" hidden>
+      {% for v in [['engine', views.view_tabs_engine], ['record', views.view_tabs_record], ['website', views.view_tabs_website]] %}
+      <button type="button" role="tab" class="WBH__view" id="{{ uid }}-tab-{{ v[0] }}"
         aria-controls="{{ uid }}-zone-{{ v[0] }}" aria-selected="{% if v[0] == 'engine' %}true{% else %}false{% endif %}"
         tabindex="{% if v[0] == 'engine' %}0{% else %}-1{% endif %}" data-ebh-view="{{ v[0] }}">{{ v[1] }}</button>
       {% endfor %}
     </div>
 
-    <div class="website_blueprint_hero__layout">
-      <div class="website_blueprint_hero__board">
+    <div class="WBH__layout">
+      <div class="WBH__board">
 
-        {# 1 · Context: the two framing cards relate (dotted) to the focus card, which flows into the Engine #}
-        <div class="website_blueprint_hero__zone website_blueprint_hero__zone--context" id="{{ uid }}-zone-context"
-          data-ebh-zone="context" data-ebh-label="{{ views.view_tabs_context }}" role="group" aria-label="{{ views.view_tabs_context }}">
-          <ul class="website_blueprint_hero__context" role="list">
-            {% for item in module.context_items %}
-            {% set key = uid ~ '-context-' ~ loop.index %}
-            <li class="website_blueprint_hero__context-item{% if item.context_items_is_problem %} website_blueprint_hero__context-item--problem{% endif %}">
-              <button type="button" class="website_blueprint_hero__card website_blueprint_hero__card--{% if item.context_items_is_problem %}focus{% else %}plain{% endif %}"
-                id="{{ key }}-btn" aria-expanded="false" aria-controls="{{ key }}" data-ebh-item>
-                <span class="website_blueprint_hero__icon" aria-hidden="true">{{ ebh_icon(item.context_items_icon) }}</span>
-                <span class="website_blueprint_hero__name">{{ item.context_items_name }}</span>
-                <span class="website_blueprint_hero__more" aria-hidden="true"></span>
-                <span class="website_blueprint_hero__desc">{{ item.context_items_description }}</span>
-              </button>
-              {% if item.context_items_is_problem %}{{ ebh_flow('flow') }}{% else %}<span class="website_blueprint_hero__dotted" aria-hidden="true"><span class="website_blueprint_hero__c-tab"></span></span>{% endif %}
-            </li>
-            {% endfor %}
-          </ul>
-        </div>
-
-        {# 2 · The Engine: a dashed container holding the chained steps #}
-        <div class="website_blueprint_hero__zone website_blueprint_hero__zone--engine" id="{{ uid }}-zone-engine"
+        {# 1 · Track one: the Engine (dashed container, steps chained left to right, spokes down into the record) #}
+        <div class="WBH__zone WBH__zone--engine" id="{{ uid }}-zone-engine"
           data-ebh-zone="engine" data-ebh-label="{{ views.view_tabs_engine }}" role="group" aria-label="{{ views.view_tabs_engine }}">
-          <div class="website_blueprint_hero__engine">
-            <p class="website_blueprint_hero__eyebrow"><span class="website_blueprint_hero__tile" aria-hidden="true">{{ ebh_icon('cog') }}</span><span>{{ module.engine_label }}</span></p>
-            <ol class="website_blueprint_hero__steps" role="list" style="--website_blueprint_hero-n: {{ n_steps }};">
+          <div class="WBH__engine">
+            <p class="WBH__eyebrow"><span class="WBH__tile" aria-hidden="true">{{ wbh_icon('cog') }}</span><span>{{ module.engine_label }}</span></p>
+            <ol class="WBH__steps" role="list" style="--WBH-n: {{ n_steps }};">
               {% for step in module.steps %}
               {% set key = uid ~ '-step-' ~ loop.index %}
-              <li class="website_blueprint_hero__step">
-                <button type="button" class="website_blueprint_hero__card website_blueprint_hero__card--step"
+              <li class="WBH__step" data-wbh-k="{{ loop.index }}"{% if step.steps_feeds_record %} data-wbh-feeds{% endif %}>
+                <button type="button" class="WBH__card WBH__card--step" data-wbh-track="engine" data-wbh-pager="Step {{ loop.index }}"
                   id="{{ key }}-btn" aria-expanded="false" aria-controls="{{ key }}" data-ebh-item>
-                  <span class="website_blueprint_hero__badge" aria-hidden="true">{{ ebh_mark(step.steps_icon) }}</span>
-                  <span class="website_blueprint_hero__stepno" aria-hidden="true">Step {{ loop.index }}</span>
-                  <span class="website_blueprint_hero__more" aria-hidden="true"></span>
-                  <span class="website_blueprint_hero__name"><span class="website_blueprint_hero__sr">Step {{ loop.index }}: </span>{{ step.steps_name }}</span>
-                  <span class="website_blueprint_hero__desc">{{ step.steps_tagline }}</span>
+                  <span class="WBH__badge" aria-hidden="true">{{ wbh_mark(step.steps_icon) }}</span>
+                  <span class="WBH__stepno" aria-hidden="true">Step {{ loop.index }}</span>
+                  <span class="WBH__more" aria-hidden="true"></span>
+                  <span class="WBH__name"><span class="WBH__sr">Step {{ loop.index }}: </span>{{ step.steps_name }}</span>
+                  <span class="WBH__desc">{{ step.steps_tagline }}</span>
                 </button>
-                {% if not loop.last %}{{ ebh_flow('chain') }}{% endif %}
+                {% if not loop.last %}{{ wbh_conn('chain') }}{% endif %}
+                {% if step.steps_feeds_record %}{{ wbh_conn('spoke') }}{% endif %}
               </li>
               {% endfor %}
             </ol>
-            {% if module.platform_items|length %}
-            {# Around the Engine: sits in the Engine heading row on desktop; after the steps in reading order #}
-            <p class="website_blueprint_hero__platform-label" aria-hidden="true">{{ module.platform_label }}</p>
-            <ul class="website_blueprint_hero__platform" role="list" aria-label="{{ module.platform_label }}">
-              {% for b in module.platform_items %}
-              {% set key = uid ~ '-platform-' ~ loop.index %}
-              <li class="website_blueprint_hero__platform-item">
-                <button type="button" class="website_blueprint_hero__card website_blueprint_hero__card--row website_blueprint_hero__card--pill"
+          </div>
+        </div>
+
+        {# 2 · The hub: the record both tracks share, with the site's three pillars #}
+        <div class="WBH__zone WBH__zone--record" id="{{ uid }}-zone-record"
+          data-ebh-zone="record" data-ebh-label="{{ views.view_tabs_record }}" role="group" aria-label="{{ views.view_tabs_record }}">
+          <button type="button" class="WBH__card WBH__card--hub" id="{{ uid }}-hub-btn" aria-expanded="false" aria-controls="{{ uid }}-hub" data-ebh-item>
+            <span class="WBH__icon" aria-hidden="true">{{ wbh_icon(hub.hub_icon) }}</span>
+            <span class="WBH__name">{{ hub.hub_name }}</span>
+            <span class="WBH__more" aria-hidden="true"></span>
+            <span class="WBH__desc">{{ hub.hub_description }}</span>
+            {% if hub.hub_pillars|length %}
+            <span class="WBH__pillars">
+              {% for p in hub.hub_pillars %}<span class="WBH__pillar"><span class="WBH__pillar-icon" aria-hidden="true">{{ wbh_icon(p.hub_pillars_icon) }}</span><span class="WBH__pillar-name">{{ p.hub_pillars_name }}</span></span>{% endfor %}
+            </span>
+            {% endif %}
+          </button>
+        </div>
+
+        {# 3 · Track two: the website build (panel container). Spokes come down from the record; a feedback step points back up. #}
+        <div class="WBH__zone WBH__zone--website" id="{{ uid }}-zone-website"
+          data-ebh-zone="website" data-ebh-label="{{ views.view_tabs_website }}" role="group" aria-label="{{ views.view_tabs_website }}">
+          <div class="WBH__site">
+            <p class="WBH__eyebrow WBH__eyebrow--site"><span class="WBH__tile WBH__tile--site" aria-hidden="true">{{ wbh_icon('layers') }}</span><span>{{ module.site_label }}</span></p>
+            <ol class="WBH__steps WBH__steps--site" role="list" style="--WBH-n: {{ n_site }};">
+              {% for s in module.site_steps %}
+              {% set key = uid ~ '-site-' ~ loop.index %}
+              <li class="WBH__step WBH__step--site" data-wbh-k="{{ loop.index }}" data-wbh-draws="{{ s.site_steps_draws_on|default('0') }}"{% if s.site_steps_feeds_back %} data-wbh-back{% endif %}>
+                {% if s.site_steps_feeds_back %}
+                <span class="WBH__spoke WBH__spoke--back" aria-hidden="true"><span class="WBH__c-tab"></span><span class="WBH__c-line"></span><span class="WBH__c-arrow"></span><span class="WBH__c-dot"></span><span class="WBH__loop-label"><span class="WBH__loop-icon">{{ wbh_icon('refresh-cw') }}</span>{{ module.loop_label }}</span></span>
+                {% else %}{{ wbh_conn('spoke WBH__spoke--in') }}{% endif %}
+                <button type="button" class="WBH__card WBH__card--step WBH__card--site" data-wbh-track="site" data-wbh-pager="{{ s.site_steps_name }}"
                   id="{{ key }}-btn" aria-expanded="false" aria-controls="{{ key }}" data-ebh-item>
-                  <span class="website_blueprint_hero__icon" aria-hidden="true">{{ ebh_icon(b.platform_items_icon) }}</span>
-                  <span class="website_blueprint_hero__name">{{ b.platform_items_name }}</span>
-                  <span class="website_blueprint_hero__more" aria-hidden="true"></span>
-                  <span class="website_blueprint_hero__desc">{{ b.platform_items_description }}</span>
+                  <span class="WBH__num" aria-hidden="true">{% if loop.index < 10 %}0{% endif %}{{ loop.index }}</span>
+                  <span class="WBH__stepno" aria-hidden="true">Step {{ loop.index }}</span>
+                  <span class="WBH__more" aria-hidden="true"></span>
+                  <span class="WBH__name"><span class="WBH__sr">Website step {{ loop.index }}: </span>{{ s.site_steps_name }}</span>
+                  <span class="WBH__desc">{{ s.site_steps_description }}</span>
+                </button>
+                {% if not loop.last %}{{ wbh_conn('chain') }}{% endif %}
+              </li>
+              {% endfor %}
+            </ol>
+            {% if module.more_items|length %}
+            <ul class="WBH__platform" role="list" aria-label="{{ module.more_label }}">
+              {% for b in module.more_items %}
+              {% set key = uid ~ '-more-' ~ loop.index %}
+              <li class="WBH__platform-item">
+                <button type="button" class="WBH__card WBH__card--row WBH__card--pill"
+                  id="{{ key }}-btn" aria-expanded="false" aria-controls="{{ key }}" data-ebh-item>
+                  <span class="WBH__icon" aria-hidden="true">{{ wbh_icon(b.more_items_icon) }}</span>
+                  <span class="WBH__name">{{ b.more_items_name }}</span>
+                  <span class="WBH__more" aria-hidden="true"></span>
+                  <span class="WBH__desc">{{ b.more_items_description }}</span>
                 </button>
               </li>
               {% endfor %}
             </ul>
             {% endif %}
           </div>
-          {# fan-out from the Engine to each outcome: one shared tab, one arrowhead and node dot per outcome #}
-          <span class="website_blueprint_hero__fan{% if n_out == 1 %} website_blueprint_hero__fan--single{% endif %}" aria-hidden="true">
-            <span class="website_blueprint_hero__c-tab"></span>
-            <span class="website_blueprint_hero__fan-stem"></span>
-            {% if n_out > 1 %}
-            <span class="website_blueprint_hero__fan-bus" style="left: calc((100% - {{ n_out - 1 }} * 3em) / {{ n_out }} * 0.5); right: calc((100% - {{ n_out - 1 }} * 3em) / {{ n_out }} * 0.5);"></span>
-            {% endif %}
-            {% for o in module.outcomes %}
-            {% set k = loop.index0 %}
-            <span class="website_blueprint_hero__fan-drop{% if loop.first or loop.last %} website_blueprint_hero__fan-drop--end{% endif %}" style="left: calc((100% - {{ n_out - 1 }} * 3em) / {{ n_out }} * {{ k + 0.5 }} + {{ k }} * 3em);"><span class="website_blueprint_hero__c-line"></span><span class="website_blueprint_hero__c-arrow"></span><span class="website_blueprint_hero__c-dot"></span></span>
-            {% endfor %}
-          </span>
-        </div>
-
-        {# 3 · The website: the Engine fans out to the connected site's three parts (navy boxes) #}
-        <div class="website_blueprint_hero__zone website_blueprint_hero__zone--outcomes" id="{{ uid }}-zone-outcomes"
-          data-ebh-zone="outcomes" data-ebh-label="{{ views.view_tabs_outcomes }}" role="group" aria-label="{{ views.view_tabs_outcomes }}">
-          <ul class="website_blueprint_hero__outcomes" role="list" style="--website_blueprint_hero-n-out: {{ n_out }};">
-            {% for o in module.outcomes %}
-            <li class="website_blueprint_hero__outcome">
-              <span class="website_blueprint_hero__icon" aria-hidden="true">{{ ebh_icon(o.outcomes_icon) }}</span>
-              <span class="website_blueprint_hero__name">{{ o.outcomes_name }}</span>
-              <span class="website_blueprint_hero__desc">{{ o.outcomes_description }}</span>
-            </li>
-            {% endfor %}
-          </ul>
         </div>
 
       </div>
 
-      <div class="website_blueprint_hero__side">
-        {# 4 · Footer navigation: the website build steps #}
-        {% if module.behind_items|length %}
-        <div class="website_blueprint_hero__zone website_blueprint_hero__zone--behind" id="{{ uid }}-zone-behind"
-          data-ebh-zone="behind" data-ebh-label="{{ views.view_tabs_behind }}" role="group" aria-label="{{ views.view_tabs_behind }}">
-          <div class="website_blueprint_hero__behind">
-            <p class="website_blueprint_hero__eyebrow"><span class="website_blueprint_hero__tile" aria-hidden="true">{{ ebh_icon('layers') }}</span><span>{{ module.behind_label }}</span></p>
-            <ul class="website_blueprint_hero__behind-list" role="list">
-              {% for b in module.behind_items %}
-              {% set key = uid ~ '-behind-' ~ loop.index %}
-              <li class="website_blueprint_hero__behind-item">
-                <button type="button" class="website_blueprint_hero__card website_blueprint_hero__card--row"
-                  id="{{ key }}-btn" aria-expanded="false" aria-controls="{{ key }}" data-ebh-item>
-                  <span class="website_blueprint_hero__icon" aria-hidden="true">{{ ebh_icon(b.behind_items_icon) }}</span>
-                  <span class="website_blueprint_hero__name">{{ b.behind_items_name }}</span>
-                  <span class="website_blueprint_hero__more" aria-hidden="true"></span>
-                  <span class="website_blueprint_hero__desc">{{ b.behind_items_description }}</span>
-                </button>
-              </li>
-              {% endfor %}
-            </ul>
+      {# 4 · Detail region: one panel per selectable part. module.js shows the selected one; without JS all show. #}
+      <div class="WBH__detail-slot">
+        <dialog class="WBH__detail" id="{{ uid }}-detail" aria-live="polite" aria-label="{{ module.detail_label }}" open>
+          <button type="button" class="WBH__close" data-ebh-close aria-label="{{ module.close_label|default('Close details') }}" autofocus>{{ wbh_icon('x') }}</button>
+          <p class="WBH__detail-prompt" hidden>{{ module.detail_prompt }}</p>
+
+          {% for step in module.steps %}
+          {% set key = uid ~ '-step-' ~ loop.index %}
+          {% set k = loop.index %}
+          <div class="WBH__panel WBH__panel--part" id="{{ key }}" role="region" aria-labelledby="{{ key }}-title">
+            <div class="WBH__panel-head">
+              <span class="WBH__panel-tile WBH__panel-tile--mark" aria-hidden="true">{{ wbh_mark(step.steps_icon) }}</span>
+              <div class="WBH__panel-heading">
+                <p class="WBH__kicker">Step {{ k }} of {{ n_steps }}</p>
+                <{{ sub }} class="WBH__panel-title" id="{{ key }}-title">{{ step.steps_name }}</{{ sub }}>
+              </div>
+            </div>
+            <p class="WBH__panel-lead">{{ step.steps_tagline }}</p>
+            <div class="WBH__rich">{{ step.steps_detail }}</div>
+            {% if step.steps_chips|length %}
+            <div class="WBH__involves">
+              <p class="WBH__involves-label" id="{{ key }}-involves">{{ module.involves_label }}</p>
+              <ul class="WBH__chips" role="list" aria-labelledby="{{ key }}-involves">
+                {% for chip in step.steps_chips %}<li class="WBH__chip">{{ chip.steps_chips_label }}</li>{% endfor %}
+              </ul>
+            </div>
+            {% endif %}
+            {% set users = [] %}
+            {% for s in module.site_steps %}{% if s.site_steps_draws_on|default('0')|int == k %}{% do users.append(s) %}{% endif %}{% endfor %}
+            {% if users|length %}
+            <div class="WBH__involves WBH__involves--used">
+              <p class="WBH__involves-label" id="{{ key }}-used">{{ rel.relation_used }}</p>
+              <ul class="WBH__chips" role="list" aria-labelledby="{{ key }}-used">
+                {% for s in users %}<li class="WBH__chip WBH__chip--link">{% if s.site_steps_feeds_back %}<span class="WBH__chip-icon" aria-hidden="true">{{ wbh_icon('refresh-cw') }}</span>{% endif %}{{ s.site_steps_name }}</li>{% endfor %}
+              </ul>
+            </div>
+            {% endif %}
+            {{ wbh_link(step.steps_link, step.steps_link_text) }}
           </div>
-        </div>
-        {% endif %}
+          {% endfor %}
 
-        {# 5 · Detail region: one panel per selectable part. module.js shows the selected one; without JS all show. #}
-        <div class="website_blueprint_hero__detail-slot">
-          <dialog class="website_blueprint_hero__detail" id="{{ uid }}-detail" aria-live="polite" aria-label="{{ module.detail_label }}" open>
-            <button type="button" class="website_blueprint_hero__close" data-ebh-close aria-label="{{ module.close_label|default('Close details') }}" autofocus>{{ ebh_icon('x') }}</button>
-            <p class="website_blueprint_hero__detail-prompt" hidden>{{ module.detail_prompt }}</p>
-
-            {% for item in module.context_items %}
-            {% set key = uid ~ '-context-' ~ loop.index %}
-            <div class="website_blueprint_hero__panel website_blueprint_hero__panel--part" id="{{ key }}" role="region" aria-labelledby="{{ key }}-title">
-              <div class="website_blueprint_hero__panel-head">
-                <span class="website_blueprint_hero__panel-tile" aria-hidden="true">{{ ebh_icon(item.context_items_icon) }}</span>
-                <div class="website_blueprint_hero__panel-heading">
-                  <p class="website_blueprint_hero__kicker">{{ views.view_tabs_context }}</p>
-                  <{{ sub }} class="website_blueprint_hero__panel-title" id="{{ key }}-title">{{ item.context_items_name }}</{{ sub }}>
-                </div>
+          <div class="WBH__panel WBH__panel--part" id="{{ uid }}-hub" role="region" aria-labelledby="{{ uid }}-hub-title">
+            <div class="WBH__panel-head">
+              <span class="WBH__panel-tile" aria-hidden="true">{{ wbh_icon(hub.hub_icon) }}</span>
+              <div class="WBH__panel-heading">
+                <p class="WBH__kicker">{{ views.view_tabs_record }}</p>
+                <{{ sub }} class="WBH__panel-title" id="{{ uid }}-hub-title">{{ hub.hub_name }}</{{ sub }}>
               </div>
-              <p class="website_blueprint_hero__panel-lead">{{ item.context_items_description }}</p>
-              <div class="website_blueprint_hero__rich">{{ item.context_items_detail }}</div>
-              {% if item.context_items_link and item.context_items_link.url.href and item.context_items_link_text %}
-              {% set ln = item.context_items_link %}
-              <a class="website_blueprint_hero__panel-link" href="{{ ln.url.href }}"{% if ln.open_in_new_tab %} target="_blank"{% endif %}{% if ln.open_in_new_tab and ln.no_follow %} rel="noopener nofollow"{% elif ln.open_in_new_tab %} rel="noopener"{% elif ln.no_follow %} rel="nofollow"{% endif %}><span class="website_blueprint_hero__panel-link-label">{{ item.context_items_link_text }}</span><span class="website_blueprint_hero__panel-link-icon" aria-hidden="true">{{ ebh_icon('arrow-right') }}</span></a>
-              {% endif %}
             </div>
-            {% endfor %}
+            <p class="WBH__panel-lead">{{ hub.hub_description }}</p>
+            <div class="WBH__rich">{{ hub.hub_detail }}</div>
+            {{ wbh_link(hub.hub_link, hub.hub_link_text) }}
+          </div>
 
-            {% for step in module.steps %}
-            {% set key = uid ~ '-step-' ~ loop.index %}
-            <div class="website_blueprint_hero__panel website_blueprint_hero__panel--part" id="{{ key }}" role="region" aria-labelledby="{{ key }}-title">
-              <div class="website_blueprint_hero__panel-head">
-                <span class="website_blueprint_hero__panel-tile website_blueprint_hero__panel-tile--mark" aria-hidden="true">{{ ebh_mark(step.steps_icon) }}</span>
-                <div class="website_blueprint_hero__panel-heading">
-                  <p class="website_blueprint_hero__kicker">Step {{ loop.index }} of {{ n_steps }}</p>
-                  <{{ sub }} class="website_blueprint_hero__panel-title" id="{{ key }}-title">{{ step.steps_name }}</{{ sub }}>
-                </div>
+          {% for s in module.site_steps %}
+          {% set key = uid ~ '-site-' ~ loop.index %}
+          {% set d = s.site_steps_draws_on|default('0')|int %}
+          <div class="WBH__panel WBH__panel--part" id="{{ key }}" role="region" aria-labelledby="{{ key }}-title">
+            <div class="WBH__panel-head">
+              <span class="WBH__panel-tile WBH__panel-tile--num" aria-hidden="true">{% if loop.index < 10 %}0{% endif %}{{ loop.index }}</span>
+              <div class="WBH__panel-heading">
+                <p class="WBH__kicker">{{ module.site_label }} · {{ loop.index }} of {{ n_site }}</p>
+                <{{ sub }} class="WBH__panel-title" id="{{ key }}-title">{{ s.site_steps_name }}</{{ sub }}>
               </div>
-              <p class="website_blueprint_hero__panel-lead">{{ step.steps_tagline }}</p>
-              <div class="website_blueprint_hero__rich">{{ step.steps_detail }}</div>
-              {% if step.steps_chips|length %}
-              <div class="website_blueprint_hero__involves">
-                <p class="website_blueprint_hero__involves-label" id="{{ key }}-involves">{{ module.involves_label }}</p>
-                <ul class="website_blueprint_hero__chips" role="list" aria-labelledby="{{ key }}-involves">
-                  {% for chip in step.steps_chips %}<li class="website_blueprint_hero__chip">{{ chip.steps_chips_label }}</li>{% endfor %}
-                </ul>
-              </div>
-              {% endif %}
-              {% if step.steps_link.url.href and step.steps_link_text %}
-              {% set ln = step.steps_link %}
-              <a class="website_blueprint_hero__panel-link" href="{{ ln.url.href }}"{% if ln.open_in_new_tab %} target="_blank"{% endif %}{% if ln.open_in_new_tab and ln.no_follow %} rel="noopener nofollow"{% elif ln.open_in_new_tab %} rel="noopener"{% elif ln.no_follow %} rel="nofollow"{% endif %}><span class="website_blueprint_hero__panel-link-label">{{ step.steps_link_text }}</span><span class="website_blueprint_hero__panel-link-icon" aria-hidden="true">{{ ebh_icon('arrow-right') }}</span></a>
-              {% endif %}
             </div>
-            {% endfor %}
+            <p class="WBH__panel-lead">{{ s.site_steps_description }}</p>
+            <div class="WBH__rich">{{ s.site_steps_detail }}</div>
+            <p class="WBH__relation">
+              <span class="WBH__relation-label">{% if s.site_steps_feeds_back %}{{ rel.relation_back }}{% else %}{{ rel.relation_draws }}{% endif %}</span>
+              {% if d > 0 and d <= n_steps %}{% set t = module.steps[d - 1] %}<span class="WBH__relation-mark" aria-hidden="true">{{ wbh_mark(t.steps_icon) }}</span><span class="WBH__relation-name">{{ t.steps_name }}</span>
+              {% else %}<span class="WBH__relation-mark WBH__relation-mark--hub" aria-hidden="true">{{ wbh_icon(hub.hub_icon) }}</span><span class="WBH__relation-name">{{ hub.hub_name }}</span>{% endif %}
+            </p>
+            {% if d > 0 and d <= n_steps %}{{ wbh_link(module.steps[d - 1].steps_link, module.steps[d - 1].steps_link_text) }}{% endif %}
+          </div>
+          {% endfor %}
 
-            {# Previous / Next for step panels: module.js clones this into each step panel and fills in the step names #}
-            <template class="website_blueprint_hero__pager-tpl"><div class="website_blueprint_hero__pager">
-              <button type="button" class="website_blueprint_hero__pager-btn website_blueprint_hero__pager-btn--prev" data-ebh-go="-1"><span class="website_blueprint_hero__pager-icon" aria-hidden="true">{{ ebh_icon('arrow-left') }}</span><span class="website_blueprint_hero__pager-text"><span class="website_blueprint_hero__pager-dir">{{ module.pager_prev_label }}</span><span class="website_blueprint_hero__pager-name"></span></span></button>
-              <button type="button" class="website_blueprint_hero__pager-btn website_blueprint_hero__pager-btn--next" data-ebh-go="1"><span class="website_blueprint_hero__pager-text"><span class="website_blueprint_hero__pager-dir">{{ module.pager_next_label }}</span><span class="website_blueprint_hero__pager-name"></span></span><span class="website_blueprint_hero__pager-icon" aria-hidden="true">{{ ebh_icon('arrow-right') }}</span></button>
-            </div></template>
+          {# Previous / Next for step panels: module.js clones this into each step panel (per track) and fills in the names #}
+          <template class="WBH__pager-tpl"><div class="WBH__pager">
+            <button type="button" class="WBH__pager-btn WBH__pager-btn--prev" data-ebh-go="-1"><span class="WBH__pager-icon" aria-hidden="true">{{ wbh_icon('arrow-left') }}</span><span class="WBH__pager-text"><span class="WBH__pager-dir">{{ module.pager_prev_label }}</span><span class="WBH__pager-name"></span></span></button>
+            <button type="button" class="WBH__pager-btn WBH__pager-btn--next" data-ebh-go="1"><span class="WBH__pager-text"><span class="WBH__pager-dir">{{ module.pager_next_label }}</span><span class="WBH__pager-name"></span></span><span class="WBH__pager-icon" aria-hidden="true">{{ wbh_icon('arrow-right') }}</span></button>
+          </div></template>
 
-            {% for b in module.platform_items %}
-            {% set key = uid ~ '-platform-' ~ loop.index %}
-            <div class="website_blueprint_hero__panel" id="{{ key }}" role="region" aria-labelledby="{{ key }}-title">
-              <div class="website_blueprint_hero__panel-head">
-                <span class="website_blueprint_hero__panel-tile" aria-hidden="true">{{ ebh_icon(b.platform_items_icon) }}</span>
-                <div class="website_blueprint_hero__panel-heading">
-                  <p class="website_blueprint_hero__kicker">{{ module.platform_label }}</p>
-                  <{{ sub }} class="website_blueprint_hero__panel-title" id="{{ key }}-title">{{ b.platform_items_name }}</{{ sub }}>
-                </div>
+          {% for b in module.more_items %}
+          {% set key = uid ~ '-more-' ~ loop.index %}
+          <div class="WBH__panel" id="{{ key }}" role="region" aria-labelledby="{{ key }}-title">
+            <div class="WBH__panel-head">
+              <span class="WBH__panel-tile" aria-hidden="true">{{ wbh_icon(b.more_items_icon) }}</span>
+              <div class="WBH__panel-heading">
+                <p class="WBH__kicker">{{ module.more_label }}</p>
+                <{{ sub }} class="WBH__panel-title" id="{{ key }}-title">{{ b.more_items_name }}</{{ sub }}>
               </div>
-              <p class="website_blueprint_hero__panel-lead">{{ b.platform_items_description }}</p>
-              <div class="website_blueprint_hero__rich">{{ b.platform_items_detail }}</div>
-              {% if b.platform_items_link.url.href and b.platform_items_link_text %}
-              {% set ln = b.platform_items_link %}
-              <a class="website_blueprint_hero__panel-link" href="{{ ln.url.href }}"{% if ln.open_in_new_tab %} target="_blank"{% endif %}{% if ln.open_in_new_tab and ln.no_follow %} rel="noopener nofollow"{% elif ln.open_in_new_tab %} rel="noopener"{% elif ln.no_follow %} rel="nofollow"{% endif %}><span class="website_blueprint_hero__panel-link-label">{{ b.platform_items_link_text }}</span><span class="website_blueprint_hero__panel-link-icon" aria-hidden="true">{{ ebh_icon('arrow-right') }}</span></a>
-              {% endif %}
             </div>
-            {% endfor %}
-
-            {% for b in module.behind_items %}
-            {% set key = uid ~ '-behind-' ~ loop.index %}
-            <div class="website_blueprint_hero__panel" id="{{ key }}" role="region" aria-labelledby="{{ key }}-title">
-              <div class="website_blueprint_hero__panel-head">
-                <span class="website_blueprint_hero__panel-tile" aria-hidden="true">{{ ebh_icon(b.behind_items_icon) }}</span>
-                <div class="website_blueprint_hero__panel-heading">
-                  <p class="website_blueprint_hero__kicker">{{ module.behind_label }}</p>
-                  <{{ sub }} class="website_blueprint_hero__panel-title" id="{{ key }}-title">{{ b.behind_items_name }}</{{ sub }}>
-                </div>
-              </div>
-              <p class="website_blueprint_hero__panel-lead">{{ b.behind_items_description }}</p>
-              <div class="website_blueprint_hero__rich">{{ b.behind_items_detail }}</div>
-              {% if b.behind_items_link.url.href and b.behind_items_link_text %}
-              {% set ln = b.behind_items_link %}
-              <a class="website_blueprint_hero__panel-link" href="{{ ln.url.href }}"{% if ln.open_in_new_tab %} target="_blank"{% endif %}{% if ln.open_in_new_tab and ln.no_follow %} rel="noopener nofollow"{% elif ln.open_in_new_tab %} rel="noopener"{% elif ln.no_follow %} rel="nofollow"{% endif %}><span class="website_blueprint_hero__panel-link-label">{{ b.behind_items_link_text }}</span><span class="website_blueprint_hero__panel-link-icon" aria-hidden="true">{{ ebh_icon('arrow-right') }}</span></a>
-              {% endif %}
-            </div>
-            {% endfor %}
-          </dialog>
-        </div>
+            <p class="WBH__panel-lead">{{ b.more_items_description }}</p>
+            <div class="WBH__rich">{{ b.more_items_detail }}</div>
+            {{ wbh_link(b.more_items_link, b.more_items_link_text) }}
+          </div>
+          {% endfor %}
+        </dialog>
       </div>
     </div>
-    {% if module.source_note %}<p class="website_blueprint_hero__source">{{ module.source_note }}</p>{% endif %}
+    {% if module.source_note %}<p class="WBH__source">{{ module.source_note }}</p>{% endif %}
   </div>
 </section>

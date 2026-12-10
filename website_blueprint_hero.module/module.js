@@ -3,9 +3,10 @@
    Interaction
    - Every card with [data-ebh-item] is a <button aria-expanded aria-controls> for one panel in the detail region.
      Selecting one shows its panel (one open at a time).
-   - Signal path: selecting a step lights the route through the Engine (problem → earlier steps → this step, and into
-     the outcomes from the last step). It reports where you are; nothing loops.
-   - Step panels get a progress bar and Previous / Next buttons; arrow keys move between step cards.
+   - Two tracks (the Engine, the website build) joined by one record (the hub). Selecting a step lights its own track up
+     to it, its spoke, the record, and the step(s) on the other track it is linked to (an orange ring: .is-linked).
+     Selecting the record lights every spoke. It reports where you are; the feedback spoke is drawn, nothing animates round.
+   - Step panels get a step track and Previous / Next buttons per track; arrow keys move along a track.
    - >= 1280px: the blueprint, every section visible, the default step open on load.
    - 768–1279px: section tabs (tablist, arrow keys, sliding indicator); the detail sits beside the section.
    - <= 767px: same tabs; the detail opens directly under the tapped card; tap again to close.
@@ -33,8 +34,12 @@
 
     var uid = root.id;
     var items = $$(root, '[data-ebh-item]');
-    var steps = $$(root, '.' + P + '__card--step');
-    var stepLis = $$(root, '.' + P + '__step');
+    var engineSteps = $$(root, '[data-wbh-track="engine"]');
+    var siteSteps = $$(root, '[data-wbh-track="site"]');
+    var tracks = [engineSteps, siteSteps];
+    var engLis = engineSteps.map(function (b) { return b.closest('.' + P + '__step'); });
+    var siteLis = siteSteps.map(function (b) { return b.closest('.' + P + '__step'); });
+    var hub = root.querySelector('.' + P + '__card--hub');
     var detail = root.querySelector('.' + P + '__detail');
     var slot = root.querySelector('.' + P + '__detail-slot');
     var prompt = root.querySelector('.' + P + '__detail-prompt');
@@ -58,89 +63,110 @@
 
     /* ---------------------------------------------------------------- step panels: progress + pager */
     var tpl = root.querySelector('.' + P + '__pager-tpl');
-    steps.forEach(function (btn, i) {
-      var panel = panelFor(btn);
-      if (!panel) return;
-      /* step track: the five service marks joined by a line. Steps already passed are orange, this step is ringed */
-      var head = panel.querySelector('.' + P + '__panel-head');
-      var bar = document.createElement('div');
-      bar.className = P + '__progress';
-      bar.setAttribute('aria-hidden', 'true');
-      for (var s = 0; s < steps.length; s++) {
-        if (s > 0) {
-          var ln = document.createElement('span');
-          ln.className = P + '__pline' + (s <= i ? ' is-reached' : '');
-          ln.style.setProperty('--' + P + '-d', ((s - 1) * stagger) + 'ms');
-          bar.appendChild(ln);
+    tracks.forEach(function (steps) {
+      steps.forEach(function (btn, i) {
+        var panel = panelFor(btn);
+        if (!panel) return;
+        /* step track: this track's marks (or number badges) joined by a line; earlier steps orange, this step ringed */
+        var head = panel.querySelector('.' + P + '__panel-head');
+        var bar = document.createElement('div');
+        bar.className = P + '__progress';
+        bar.setAttribute('aria-hidden', 'true');
+        for (var s = 0; s < steps.length; s++) {
+          if (s > 0) {
+            var ln = document.createElement('span');
+            ln.className = P + '__pline' + (s <= i ? ' is-reached' : '');
+            ln.style.setProperty('--' + P + '-d', ((s - 1) * stagger) + 'ms');
+            bar.appendChild(ln);
+          }
+          var node = document.createElement('span');
+          node.className = P + '__pnode' + (s < i ? ' is-reached' : '') + (s === i ? ' is-current' : '');
+          node.style.setProperty('--' + P + '-d', (s * stagger) + 'ms');
+          var mk = steps[s].querySelector('.' + P + '__badge svg');
+          var num = steps[s].querySelector('.' + P + '__num');
+          if (mk) node.appendChild(mk.cloneNode(true));
+          else if (num) { node.classList.add(P + '__pnode--num'); node.textContent = num.textContent; }
+          bar.appendChild(node);
         }
-        var node = document.createElement('span');
-        node.className = P + '__pnode' + (s < i ? ' is-reached' : '') + (s === i ? ' is-current' : '');
-        node.style.setProperty('--' + P + '-d', (s * stagger) + 'ms');
-        var mk = steps[s].querySelector('.' + P + '__badge svg');
-        if (mk) node.appendChild(mk.cloneNode(true));
-        bar.appendChild(node);
-      }
-      if (head) head.insertAdjacentElement('afterend', bar);
-      if (!tpl || !tpl.content) return;
-      var pager = tpl.content.firstElementChild.cloneNode(true);
-      var prev = pager.querySelector('[data-ebh-go="-1"]');
-      var next = pager.querySelector('[data-ebh-go="1"]');
-      [[prev, i - 1], [next, i + 1]].forEach(function (pair) {
-        var b = pair[0], j = pair[1];
-        if (!b) return;
-        if (j < 0 || j >= steps.length) { b.hidden = true; return; }
-        var name = steps[j].querySelector('.' + P + '__name').textContent.replace(/^Step \d+:\s*/, '');
-        /* visible: "Next / Step 4". Accessible name reads "Next Step 4, <title>": it contains the visible text */
-        var pn = b.querySelector('.' + P + '__pager-name');
-        pn.textContent = ' Step ' + (j + 1);
-        var srn = document.createElement('span'); srn.className = P + '__sr'; srn.textContent = ', ' + name;
-        pn.appendChild(srn);
-        b.addEventListener('click', function () {
-          var dir = parseInt(b.getAttribute('data-ebh-go'), 10);
-          select(steps[j]);
-          /* keep the keyboard where it was: the same pager button in the new panel, else the step card */
-          var nb = panelFor(steps[j]).querySelector('[data-ebh-go="' + dir + '"]:not([hidden])');
-          (nb || steps[j]).focus({ preventScroll: true });
+        if (head) head.insertAdjacentElement('afterend', bar);
+        if (!tpl || !tpl.content) return;
+        var pager = tpl.content.firstElementChild.cloneNode(true);
+        var prev = pager.querySelector('[data-ebh-go="-1"]');
+        var next = pager.querySelector('[data-ebh-go="1"]');
+        [[prev, i - 1], [next, i + 1]].forEach(function (pair) {
+          var b = pair[0], j = pair[1];
+          if (!b) return;
+          if (j < 0 || j >= steps.length) { b.hidden = true; return; }
+          var name = steps[j].querySelector('.' + P + '__name').textContent.replace(/^(Website step|Step) \d+:\s*/, '');
+          var short = steps[j].getAttribute('data-wbh-pager') || ('Step ' + (j + 1));
+          /* visible: "Next / Step 4" (Engine) or "Next / Wireframing" (website); the accessible name contains it */
+          var pn = b.querySelector('.' + P + '__pager-name');
+          pn.textContent = ' ' + short;
+          if (short !== name) { var srn = document.createElement('span'); srn.className = P + '__sr'; srn.textContent = ', ' + name; pn.appendChild(srn); }
+          b.addEventListener('click', function () {
+            var dir = parseInt(b.getAttribute('data-ebh-go'), 10);
+            select(steps[j]);
+            /* keep the keyboard where it was: the same pager button in the new panel, else the step card */
+            var nb = panelFor(steps[j]).querySelector('[data-ebh-go="' + dir + '"]:not([hidden])');
+            (nb || steps[j]).focus({ preventScroll: true });
+          });
         });
+        panel.appendChild(pager);
       });
-      panel.appendChild(pager);
     });
 
     function panelFor(btn) { return document.getElementById(btn.getAttribute('aria-controls')); }
 
     /* ---------------------------------------------------------------- signal path */
-    var flow = root.querySelector('.' + P + '__flow');
-    var fan = root.querySelector('.' + P + '__fan');
-    var outcomes = $$(root, '.' + P + '__outcome');
     var lit = [];
-    function light(el, delay) {
+    function light(el, delay, cls) {
       if (!el) return;
       el.style.setProperty('--' + P + '-d', delay + 'ms');
-      el.classList.add('is-reached');
+      el.classList.add(cls || 'is-reached');
       lit.push(el);
     }
+    function spokeOf(li) { return li ? li.querySelector('.' + P + '__spoke') : null; }
+    function chainTo(steps, lis, k, gap) {
+      for (var i = 0; i <= k; i++) {
+        light(steps[i], i * gap);
+        if (i < k) light(lis[i].querySelector('.' + P + '__chain'), (i + 1) * gap);
+      }
+    }
     function paintPath(btn) {
-      lit.forEach(function (el) { el.classList.remove('is-reached'); });
+      lit.forEach(function (el) { el.classList.remove('is-reached', 'is-linked'); });
       lit = [];
       if (!btn) return;
-      var k = steps.indexOf(btn);
       var gap = stagger * 2;                       /* 120ms between hops: one signal travelling, not a strobe */
-      if (k > -1) {
-        light(flow, 0);
-        for (var i = 0; i <= k; i++) {
-          light(steps[i], (i + 1) * gap);
-          if (i < k) light(stepLis[i].querySelector('.' + P + '__chain'), (i + 1) * gap);
-        }
-        if (k === steps.length - 1) {
-          light(fan, (k + 2) * gap);
-          outcomes.forEach(function (o) { light(o, (k + 3) * gap); });
+      var k = engineSteps.indexOf(btn);
+      if (k > -1) {                                /* Engine step: its track, its spoke, the record, the website steps that use it */
+        chainTo(engineSteps, engLis, k, gap);
+        var t = (k + 1) * gap;
+        var sp = spokeOf(engLis[k]);
+        if (!sp) return;
+        light(sp, t); light(hub, t + gap);
+        siteLis.forEach(function (li, j) {
+          if (parseInt(li.getAttribute('data-wbh-draws'), 10) === k + 1) {
+            light(spokeOf(li), t + 2 * gap);
+            light(siteSteps[j], t + 3 * gap, 'is-linked');
+          }
+        });
+        return;
+      }
+      var j = siteSteps.indexOf(btn);
+      if (j > -1) {                                /* website step: its track, its spoke, the record, the Engine step it uses */
+        chainTo(siteSteps, siteLis, j, gap);
+        var t2 = (j + 1) * gap;
+        light(spokeOf(siteLis[j]), t2); light(hub, t2 + gap);
+        var d = parseInt(siteLis[j].getAttribute('data-wbh-draws'), 10) || 0;
+        if (d > 0 && d <= engineSteps.length) {
+          light(spokeOf(engLis[d - 1]), t2 + 2 * gap);
+          light(engineSteps[d - 1], t2 + 3 * gap, 'is-linked');
         }
         return;
       }
-      var li = btn.closest('.' + P + '__context-item');
-      if (li) {
-        if (li.classList.contains(P + '__context-item--problem')) light(flow, 0);
-        else light(li.querySelector('.' + P + '__dotted'), 0);
+      if (btn === hub) {                           /* the record: every spoke, both tracks */
+        light(hub, 0);
+        engLis.concat(siteLis).forEach(function (li) { light(spokeOf(li), gap); });
       }
     }
 
@@ -305,7 +331,7 @@
     });
 
     /* arrow keys move between step cards (Left/Up = previous, Right/Down = next, Home/End) */
-    steps.forEach(function (b, i) {
+    tracks.forEach(function (steps) { steps.forEach(function (b, i) {
       b.addEventListener('keydown', function (e) {
         var j = null, n = steps.length;
         if (e.key === 'ArrowRight' || e.key === 'ArrowDown') j = Math.min(i + 1, n - 1);
@@ -317,7 +343,7 @@
         select(steps[j]);
         steps[j].focus();
       });
-    });
+    }); });
 
     tabs.forEach(function (t, i) {
       t.addEventListener('click', function () { setView(t.getAttribute('data-ebh-view'), false); });
@@ -390,26 +416,23 @@
     }, { threshold: 0.15 });
     io.observe(root);
 
-    /* ground → context → flow → engine steps and links → fan → outcomes (the navy accent, last) */
+    /* ground → Engine track (cards, links) → spokes → the record → website track → spokes → extras (navy accent mid-way) */
     function entranceSequence() {
       var out = [];
       function add(el, kind) { if (el && el.offsetParent !== null) out.push({ el: el, kind: kind }); }
       add(root.querySelector('.' + P + '__head'), 'rise');
       add(viewBar, 'fade');
       add(root.querySelector('.' + P + '__engine'), 'fade');
-      add(root.querySelector('.' + P + '__behind'), 'fade');
-      add(root.querySelector('.' + P + '__detail-slot'), 'fade');
-      $$(root, '.' + P + '__context-item').forEach(function (li) { add(li, 'rise'); });
-      $$(root, '.' + P + '__dotted').forEach(function (d) { add(d, 'draw'); });
-      add(flow, 'draw');
       add(root.querySelector('.' + P + '__engine .' + P + '__eyebrow'), 'rise');
-      stepLis.forEach(function (li) {
-        add(li.querySelector('.' + P + '__card'), 'rise');
-        add(li.querySelector('.' + P + '__chain'), 'draw');
-      });
-      $$(root, '.' + P + '__behind-item').forEach(function (li) { add(li, 'rise'); });
-      add(fan, 'draw');
-      outcomes.forEach(function (o) { add(o, 'rise'); });
+      engLis.forEach(function (li) { add(li.querySelector('.' + P + '__card'), 'rise'); add(li.querySelector('.' + P + '__chain'), 'draw'); });
+      engLis.forEach(function (li) { add(spokeOf(li), 'draw'); });
+      add(hub, 'rise');
+      add(root.querySelector('.' + P + '__site'), 'fade');
+      siteLis.forEach(function (li) { add(spokeOf(li), 'draw'); });
+      siteLis.forEach(function (li) { add(li.querySelector('.' + P + '__card'), 'rise'); add(li.querySelector('.' + P + '__chain'), 'draw'); });
+      add(root.querySelector('.' + P + '__site .' + P + '__eyebrow'), 'rise');
+      $$(root, '.' + P + '__platform-item').forEach(function (li) { add(li, 'rise'); });
+      add(root.querySelector('.' + P + '__detail-slot'), 'fade');
       add(root.querySelector('.' + P + '__source'), 'fade');
       return out;
     }

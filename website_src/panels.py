@@ -8,8 +8,8 @@ with sync_playwright() as p:
     for w,h in VP:
         pg=b.new_page(viewport={'width':w,'height':h}); pg.goto(P); pg.wait_for_timeout(2300)
         res=[]
-        for sel in ['step-1','step-2','step-3','step-4','step-5','context-1','context-2','context-3','platform-1','platform-2','behind-1','behind-2','behind-3','behind-4','behind-5','behind-6']:
-            pg.evaluate("(s)=>document.querySelector(`[id$='-${s}-btn']`).click()", sel); pg.wait_for_timeout(750)
+        for sel in ['step-1','step-2','step-3','step-4','step-5','hub','site-1','site-2','site-3','site-4','site-5','site-6','more-1','more-2','more-3']:
+            pg.evaluate("(s)=>document.querySelector(`#wbh-module_17-${s}-btn`).click()", sel); pg.wait_for_timeout(750)
             r=pg.evaluate('''()=>{const d=document.querySelector('.website_blueprint_hero__detail'); return [d.scrollHeight-d.clientHeight]}''')
             res.append(f'{sel}:{"ok" if r[0]<=1 else "+%dpx"%r[0]}')
         print(f'{w}x{h}', ' '.join(res)); pg.close()

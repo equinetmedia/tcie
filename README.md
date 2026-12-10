@@ -6,6 +6,6 @@ HubSpot CMS hero module `engine_blueprint_hero` for Equinet: an interactive blue
 - `NOTES.md` checkpoint notes and open items
 
 ## website_blueprint_hero
-How the connected website (B2B Website Design page) draws on the Engine. Same structure.
+Parallel tracks: the website build beside the Engine, joined by one HubSpot record, with the feedback loop drawn.
 - `website_blueprint_hero.module/` the five module files
 - `website_src/` generator, templates, copy (`content.py`) and QA (`qa.py`, `panels.py`, `fit.py`, `align.py`, `popshots.py`)
