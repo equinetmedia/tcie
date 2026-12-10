@@ -1,0 +1,106 @@
+---
+name: "equinet-interactive"
+description: "Build interactive, responsive Equinet blueprints and hero modules for HubSpot CMS (explorable process graphics with cards, step tracks, detail panels), on-brand, token-only, WCAG 2.1 AA, tested at laptop sizes."
+---
+
+# Equinet interactive blueprints
+
+Builds full-width, responsive HubSpot modules that behave like the Equinet infographics but can be explored: cards open
+a detail panel, steps link into a flow, phones get a step explorer. Reference implementation: the
+`equinetmedia/tcie` repo (`module_src/` generator, `engine_blueprint_hero.module/` output, `NOTES.md`). Read `NOTES.md`
+and the generator before building a new one; copy its structure instead of starting from blank files.
+
+## Ground rules
+
+- Persona and standards: expert HubSpot CMS developer; semantic HTML5, CSS3, modern JS, HubL; WCAG 2.1 AA; clean
+  commented code; editor-friendly `fields.json` (grouped fields, help text, smart defaults, repeaters).
+- Client Equinet, token prefix `equinet`. Line 1 of `module.html` is `{{ require_css(get_asset_url("/modules/tokens.css")) }}`
+  (confirm the path with the user). Consume tokens as `var(--equinet-x, fallback)`; never declare `:root` brand tokens.
+  Only colours, sizes and radii that exist in `tokens.css`; if one is missing, use the nearest token and say so.
+- Five files: `module.html`, `module.css`, `module.js`, `fields.json`, `meta.json`. Root class = the module name.
+  Decorative extras (motion, any added connector) get an editor toggle in the Styles tab, on by default.
+  Default copy lives in `fields.json`; keep copy in one source file (`content.py`) and generate everything from templates.
+- No JS must still show every panel's content (progressive enhancement). Honour `prefers-reduced-motion`.
+- Use the five service marks (diagnostic, positioning, systems, data, market amplification) from the design system for
+  Engine steps, inlined as SVG. The Commercial Systems mark is derived: flag it for the designer.
+- Content: sweep the live site (equinetmedia.com) before writing or changing copy; match step taglines to the live
+  navigation. Raise site inconsistencies with the owner; never draw them into the graphic.
+
+## One state model for every card
+
+- Default: light card, hairline between name and description, muted description, pale kebab ("•••").
+- Hover, keyboard focus and selected (`aria-expanded="true"` or `.is-selected`): the same dark night card, orange-light
+  name, white description, night-600 hairline, orange kebab, glowing orange icon tile. The selected card never gets its
+  own style. Write every selected-state selector as `:is([aria-expanded="true"], .is-selected)`.
+- Gate hover on `(hover:hover) and (pointer:fine)`. Focus ring is visible and 3:1.
+- Icon tiles at rest are black (`color-black`); orange only on hover, focus and open. Step track: current step amber
+  with an orange ring, others black, connecting line orange up to the current step.
+- Cards are buttons with `aria-expanded` and `aria-controls`; panels are labelled regions.
+- Selection and the popup are separate states on desktop. `.is-selected` marks the chosen card and survives closing the
+  popup; `aria-expanded` reports only whether the popup (panel) is open, so a closed popup reads as collapsed.
+
+## Spacing (em-based, 1:1 at 16px)
+
+- Card padding 1.5em. Name → hairline → description gap 1.25em, the hairline centred in it. Line heights 1.3 names,
+  1.45 descriptions. Anything tighter reads as cramped on a laptop.
+- Detail panel (popup): padding about 32 top and 36 sides, 28 bottom. Order: tile + kicker + title; step track of marks;
+  description; labelled "What it involves" chips (label 1em above the chips); link; Previous / Next pinned to the foot.
+  Share spare height evenly between blocks (minimum gap as padding, `margin-top:auto` on each block) so there is never
+  one void above the pager. Hide the chips label visually (never from screen readers) only under about 420px panel height.
+- Connectors follow the Equinet language: port tab, line, arrowhead, node dot; orange once the signal path has reached it.
+
+## Desktop layout: full-width board, footer navigation, popup detail
+
+Preferred desktop pattern (≥1280). It replaces the earlier side-column + flow-line layout, so do not build a flow line.
+
+- The board (context cards, engine, outcomes) uses the full frame width so the graphic can be as large and spaced out as
+  the viewport allows. Secondary links ("Behind the Engine") become a footer navigation row: hairline top border, small
+  tracked label at the left, then equal-width compact row cards in one line (icon + name, kebab and description hidden,
+  min target 44px). Keep the same card state model.
+- The detail panel is a popup, not a column. Use a native `<dialog>` with the `open` attribute in the markup (so no-JS shows
+  every panel). On desktop JS calls `showModal()` when something is selected, so it renders in the top layer (a plain
+  `position:fixed` inside the frame breaks under the root's container/containment). Below 1280 call non-modal `show()` so
+  the panel stays inline under the card. Nothing is selected on load on desktop; tablet and phone keep their defaults.
+- Backdrop: `dialog::backdrop` with `backdrop-filter: blur(10px)` over a token colour tint (night at ~30%), plus an
+  `@supports not (backdrop-filter…)` fallback with a stronger tint. Popup about 40em wide, top accent bar, `max-height`
+  with internal scroll, short entrance animation (off under reduced motion).
+- Close: a first-child 44px+ circular close button (`autofocus`, visible only when the dialog is `:modal`; hide it
+  otherwise or its SVG renders unsized on tablet), Esc via the `close` event, click on the backdrop (pointer outside the
+  dialog rect). All routes call one `closeDetail()`. Closing NEVER clears the selection: the card stays in its active
+  state (dark card, lit signal path, `.is-selected`) and focus returns to it. Implement with a `dismissed` flag: the
+  popup is wanted when `current && !dismissed`; `closeDetail()` sets `dismissed = true`, sets that card's
+  `aria-expanded` to false and calls `syncDialog()`; `select()` resets `dismissed = false`, so clicking the card again,
+  arrow keys or the pager reopen it. Only crossing a breakpoint or `select(null)` clears the selection.
+  Guard the `close` handler with a `syncing` flag so programmatic closes do not re-enter. Set the dialog's accessible
+  name to the selected panel's title; the step pager lives inside the popup.
+- Editor field: a `close_label` text field ("Close details") for the button's accessible name.
+- Test: open each card kind at 1366x768 and 1536x864; confirm the popup is fully in view, Esc / close / backdrop each
+  close it, focus returns to the card and the card keeps its dark active state, clicking it reopens the popup, tablet and
+  phone show no close button, and the no-JS state shows all panels.
+
+## Responsive model
+
+- Desktop (≥1280): one em-scaled frame sized from container width and viewport height, with a header-offset field in
+  the Style tab. Text is `max(small floor, Xem)` with NO upper cap so it keeps growing on wide screens. Floors: body about
+  11px, labels 10px. High floors cause wraps such as "ST EP 1" on laptops.
+- Tablet and phone: re-layout, not shrink. Phones get a step explorer; the detail opens under the selected card.
+- Short screens: use a container query on the detail slot for compact rules, and give those rules enough specificity to
+  out-rank the later desktop rules.
+
+## Build and test loop
+
+1. Gather content and the site sweep; settle the output; then build from the templates.
+2. Generate, then run the QA pipeline from `module_src/`: structural QA (`qa.py`), alignment (`align.py`), fit (`fit.py`),
+   panel overflow (`panels.py`), pixel checks, axe, plus no-JS and hostile-theme (`--nojs`, default harness) runs.
+3. Test at 1280x720, 1366x768, 1440x900, 1536x864, 1600x900, 1920x1080, 2560x1440 and the phone sizes. Check page
+   overflow and each panel's `scrollHeight - clientHeight`. The owner's browser chrome makes the viewport 100-150px
+   shorter than the screen, so laptop sizes matter most.
+4. Look at screenshots before reporting. A bulk edit must only touch what it names (a regex over `max(Npx, Xem)`
+   once thinned connectors as well as text): restrict text-size edits to `font-size` declarations.
+5. Deliver the module zip plus a close-up screenshot; commit and push to the repo with the attribution lines.
+6. Be plain about what is not verified: live HubSpot, real screen readers, Safari and Firefox.
+
+## When the user sends a screenshot
+
+Treat it as the live render. Compare it with the intent, name the root cause (container width, a text floor, a
+specificity clash, a hidden sibling) and fix only the affected rules. Do not tune values by eye without measuring.
