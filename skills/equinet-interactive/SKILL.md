@@ -6,9 +6,10 @@ description: "Build interactive, responsive Equinet blueprints and hero modules 
 # Equinet interactive blueprints
 
 Builds full-width, responsive HubSpot modules that behave like the Equinet infographics but can be explored: cards open
-a detail panel, steps link into a flow, phones get a step explorer. Reference implementation: the
-`equinetmedia/tcie` repo (`module_src/` generator, `engine_blueprint_hero.module/` output, `NOTES.md`). Read `NOTES.md`
-and the generator before building a new one. Reuse its machinery (generator, `content.py` copy source, card state
+a detail panel, steps link into a flow, phones get a step explorer. Reference implementations in the
+`equinetmedia/tcie` repo (`NOTES.md` logs both): `module_src/` → `engine_blueprint_hero.module/` (chain with a fan-out)
+and `website_src/` → `website_blueprint_hero.module/` (parallel tracks joined by a hub, with a feedback loop and
+cross-track links set by editor fields). Read `NOTES.md` and the generator before building a new one. Reuse its machinery (generator, `content.py` copy source, card state
 model, popup, pager, QA scripts), never its layout: the reference shows one shape, and the diagram's shape comes from
 the content (see "Choose the shape first").
 
@@ -82,6 +83,7 @@ builders do.
   2026-12-10). Reset `font-size`, `line-height` and `letter-spacing` to `inherit` on every list and list item the
   module owns, with class selectors (0,2,0) so no `!important` is needed and chips keep their own size, and reset
   `p, ul, ol, li` inside rich text the same way. Never set a font size on an element a connector is measured across.
+- A connector that crosses a bordered container adds the border to its length (`+ 1px`), or its dot stops short.
 
 ## Desktop frame: full-width board, footer navigation, popup detail
 
@@ -126,11 +128,12 @@ Preferred desktop pattern (≥1280). It replaces the earlier side-column + flow-
 1. Gather content and the site sweep; choose the shape ("Choose the shape first") and say why; settle the output;
    then build, reusing the templates' machinery. `align.py`, `pix.py` and the signal-path counts in `qa.py` assume the
    chain: adapt them to the chosen shape rather than bending the shape to pass them.
-2. Generate, then run the QA pipeline from `module_src/`: structural QA (`qa.py`), alignment (`align.py`), fit (`fit.py`),
-   panel overflow (`panels.py`), connector geometry (`conn.py`: tab, arrowhead and dot on one line, the tip 2px short of
-   the dot, the dot centred on the target edge and the tab on the source edge, at every desktop size), pixel checks,
-   axe, plus no-JS and hostile-theme (`--nojs`, default harness) runs. The hostile harness styles `ul, ol, li` and `p`
-   at body size as well as buttons and links: a geometry check that passes only on a clean page proves nothing.
+2. Generate, then run the QA pipeline from the module's source folder: structural QA (`qa.py`), alignment (`align.py`),
+   fit (`fit.py`), panel overflow (`panels.py`), connector geometry (`conn.py <root class> <preview.html>`: tab, arrowhead
+   and dot on one line, the tip 2px short of the dot, the dot centred on the target edge and the tab on the source edge,
+   at every desktop size), pixel checks, axe, plus no-JS and hostile-theme (`--nojs`, default harness) runs. The hostile
+   harness styles `ul, ol, li` and `p` at body size as well as buttons and links: a geometry check that passes only on a
+   clean page proves nothing. When a new theme rule breaks a live render, add it to the hostile harness first.
 3. Test at 1280x720, 1366x768, 1440x900, 1536x864, 1600x900, 1920x1080, 2560x1440 and the phone sizes. Check page
    overflow and each panel's `scrollHeight - clientHeight`. The owner's browser chrome makes the viewport 100-150px
    shorter than the screen, so laptop sizes matter most.
@@ -145,4 +148,5 @@ Treat it as the live render. Compare it with the intent, name the root cause (co
 specificity clash, a hidden sibling, a theme style the harness lacks) and fix only the affected rules. Do not tune
 values by eye without measuring. Dots or arrows off their edges by the same amount everywhere point to an em mismatch
 between a list item and its container (a theme font size): reproduce it in the harness, add that theme rule to the
-hostile harness, then fix the cascade, never the offsets.
+hostile harness, then fix the cascade, never the offsets. Check every module built from the same templates: they share
+the bug.
