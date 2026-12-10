@@ -46,3 +46,14 @@ Same structure as engine_blueprint_hero: generator and copy in `website_src/` (`
   and meeting the record at every size; panels.py every panel fits without scroll from 1280x720; hero fills the viewport exactly.
 - Number badges use heading-colour digits in an orange square (orange--dark text is 4.01:1, short of 4.5).
 - skills/equinet-interactive/SKILL.md synced with the account copy (adds "Choose the shape first").
+
+## Update 2026-12-10 (connector alignment, both modules)
+- Live render: dots and arrowheads landed past their target edges (spokes into the record, the flow into the Engine container).
+  Root cause: the portal theme sizes lists (`ul, ol, li { font-size }`), so the em inside a list item differed from the em of
+  its container; connectors are em-based and start inside an `li`. Reproduced in the harness: 17px off at 1600x900.
+- Fix (both templates): lists and list items the module owns reset font-size / line-height / letter-spacing to inherit with
+  (0,2,0) class selectors; rich-text p/ul/ol/li inherit too. No offsets changed.
+- Hostile harness now styles ul/ol/li and p at body size. New conn.py audits every connector (on one line, tip 2px short of
+  the dot, dot on the target edge, tab on the source edge): 0 issues at 1280x720 to 2560x1440 for both modules; it reported
+  the bug on the old CSS. engine qa.py brought up to the popup model (0 failures). 1280x600 stays below the supported range.
+- skills/equinet-interactive/SKILL.md: theme-proof geometry rule, conn.py in the QA pipeline, screenshot triage for em mismatches.

@@ -21,7 +21,8 @@ face = ''.join("@font-face{font-family:'%s';font-weight:%d;src:url(data:font/wof
 hostile = """/* a hostile portal theme: the module must not be repainted by any of this */
 body{margin:0;font-family:Georgia,serif;color:#333} a{color:#00f} a:visited{color:#800080} a:hover{color:#f00;text-decoration:underline}
 button{background:#e00;color:#fff;text-transform:uppercase;padding:20px 40px;border-radius:30px;font-size:22px}
-h2,h3{font-size:60px;font-family:Impact,serif;margin:40px 0} p{margin:0 0 30px} ul{margin:20px;padding-left:40px} li{margin-bottom:12px}"""
+h2,h3{font-size:60px;font-family:Impact,serif;margin:40px 0} p{margin:0 0 30px;font-size:18px;line-height:1.8} ul{margin:20px;padding-left:40px} li{margin-bottom:12px}
+ul,ol,li{font-size:16px;line-height:1.75;letter-spacing:.02em} /* lists at body size: shifts the em inside lists (caught 2026-12-10) */"""
 nojs = '--nojs' in sys.argv
 page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>website_blueprint_hero preview</title><style>{face}</style><style>{tokens}</style>{"<style>html,body{margin:0}</style>" if "--clean" in sys.argv else "<style>" + hostile + "</style>"}

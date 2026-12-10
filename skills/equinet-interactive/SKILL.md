@@ -76,6 +76,12 @@ builders do.
   Share spare height evenly between blocks (minimum gap as padding, `margin-top:auto` on each block) so there is never
   one void above the pager. Hide the chips label visually (never from screen readers) only under about 420px panel height.
 - Connectors follow the Equinet language: port tab, line, arrowhead, node dot; orange once the signal path has reached it.
+- Geometry is theme-proof. Connectors, gaps and spokes are em-based, so everything a connector crosses must share one em.
+  Portal themes size lists (`ul, ol, li { font-size: 16px }`), which changes the em inside a list item but not in its
+  container: a spoke or flow starting in an `li` and ending on a container or hub lands off its edge (17px at 1600 wide,
+  2026-12-10). Reset `font-size`, `line-height` and `letter-spacing` to `inherit` on every list and list item the
+  module owns, with class selectors (0,2,0) so no `!important` is needed and chips keep their own size, and reset
+  `p, ul, ol, li` inside rich text the same way. Never set a font size on an element a connector is measured across.
 
 ## Desktop frame: full-width board, footer navigation, popup detail
 
@@ -121,7 +127,10 @@ Preferred desktop pattern (≥1280). It replaces the earlier side-column + flow-
    then build, reusing the templates' machinery. `align.py`, `pix.py` and the signal-path counts in `qa.py` assume the
    chain: adapt them to the chosen shape rather than bending the shape to pass them.
 2. Generate, then run the QA pipeline from `module_src/`: structural QA (`qa.py`), alignment (`align.py`), fit (`fit.py`),
-   panel overflow (`panels.py`), pixel checks, axe, plus no-JS and hostile-theme (`--nojs`, default harness) runs.
+   panel overflow (`panels.py`), connector geometry (`conn.py`: tab, arrowhead and dot on one line, the tip 2px short of
+   the dot, the dot centred on the target edge and the tab on the source edge, at every desktop size), pixel checks,
+   axe, plus no-JS and hostile-theme (`--nojs`, default harness) runs. The hostile harness styles `ul, ol, li` and `p`
+   at body size as well as buttons and links: a geometry check that passes only on a clean page proves nothing.
 3. Test at 1280x720, 1366x768, 1440x900, 1536x864, 1600x900, 1920x1080, 2560x1440 and the phone sizes. Check page
    overflow and each panel's `scrollHeight - clientHeight`. The owner's browser chrome makes the viewport 100-150px
    shorter than the screen, so laptop sizes matter most.
@@ -133,4 +142,7 @@ Preferred desktop pattern (≥1280). It replaces the earlier side-column + flow-
 ## When the user sends a screenshot
 
 Treat it as the live render. Compare it with the intent, name the root cause (container width, a text floor, a
-specificity clash, a hidden sibling) and fix only the affected rules. Do not tune values by eye without measuring.
+specificity clash, a hidden sibling, a theme style the harness lacks) and fix only the affected rules. Do not tune
+values by eye without measuring. Dots or arrows off their edges by the same amount everywhere point to an em mismatch
+between a list item and its container (a theme font size): reproduce it in the harness, add that theme rule to the
+hostile harness, then fix the cascade, never the offsets.

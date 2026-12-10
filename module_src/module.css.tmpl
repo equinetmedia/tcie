@@ -37,6 +37,13 @@
 .EBH ul, .EBH ol { list-style: none; margin: 0; padding: 0; }
 .EBH li { margin: 0; padding: 0; }
 .EBH li::before, .EBH li::marker { content: none; }
+/* Lists keep the frame's type. Connectors, gaps and spokes are measured in em; a portal theme rule such as
+   `ul, ol, li { font-size: 16px }` changes the em inside a list but not outside it, so a connector that starts in a
+   list item and ends on a container or the record lands off its target edge (17px at 1600 wide, 2026-12-10).
+   Class selectors (0,2,0) beat element and single-class theme rules without !important; chips keep their own size. */
+.EBH :is(.EBH__steps, .EBH__step, .EBH__context, .EBH__context-item, .EBH__outcomes, .EBH__outcome, .EBH__platform,
+         .EBH__platform-item, .EBH__behind-list, .EBH__behind-item, .EBH__chips) { font-size: inherit; line-height: inherit; letter-spacing: inherit; }
+.EBH .EBH__rich :is(p, ul, ol, li) { font-size: inherit; line-height: inherit; }
 .EBH svg { display: block; width: 100%; height: 100%; overflow: visible; }
 
 /* ---- module-local scale (explorer defaults; the blueprint redefines them in em) ---- */
