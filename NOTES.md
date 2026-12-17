@@ -13,9 +13,17 @@
 - Step taglines now match the live nav: "A shared view of what limits growth", "The case for choosing you", "Everything you say from one source", "One commercial record you can trust", "Known before the shortlist".
 - Step detail copy refreshed (Diagnostic price, Positioning's four parts, three governance layers, Data's ERP feed, the three amplification channels).
 - New "Around the Engine" cards in the Engine heading row: Built on HubSpot, Websites.
-- Behind the Engine is a two-column grid of six: Walkthrough, Pricing, Our story, The team, JJS case study, Resources.
+- (Superseded 2026-12-17) Behind the Engine was a two-column grid of six; it is now the history timeline below.
 - Platinum partner tier confirmed on the home page.
 - Site conflicts to raise: Engine page says the build takes four months, Pricing says a 12-week programme; single-step prices total GBP 74,000 vs GBP 75,000 for the full Engine.
+
+## Update 2026-12-17 (history timeline replaces Behind the Engine)
+- Footer zone is now "Where the Engine comes from": a chain of eight dated milestone cards (2009 founded, 2011 HubSpot partner, 2012 Eric Swain joins, 2013 first manufacturing client, 2018 EOS, 2022 manufacturing focus, 2023 Engine build begins, 2026 Engine goes live). Copy follows the About page timeline; the card's short name is derived, the page's line is the description.
+- Legend "What is proven" / "What is new": the last two milestones use the pale-orange dashed focus-card style.
+- Each milestone opens in the popup (kicker year + group, optional link: 2013 case study, 2026 Book an Engine Walkthrough). Pager and signal path run along the timeline.
+- Walkthrough, Pricing, Our story, The team, Resources cards are gone from the graphic. Editor repeater `history_items` (0-10) replaces `behind_items`.
+- Height budget retuned to `/ 81`. List and rich-text font-size reset also covers the timeline.
+- About-page client stories and team were not drawn.
 
 # website_blueprint_hero (2026-12-10)
 Interactive blueprint of how the connected website (equinetmedia.com/b2b-website-design) draws on the Engine.

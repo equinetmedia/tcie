@@ -35,6 +35,8 @@
     var items = $$(root, '[data-ebh-item]');
     var steps = $$(root, '.' + P + '__card--step');
     var stepLis = $$(root, '.' + P + '__step');
+    var moments = $$(root, '.' + P + '__card--moment');
+    var momentLis = $$(root, '.' + P + '__moment');
     var detail = root.querySelector('.' + P + '__detail');
     var slot = root.querySelector('.' + P + '__detail-slot');
     var prompt = root.querySelector('.' + P + '__detail-prompt');
@@ -81,29 +83,41 @@
         bar.appendChild(node);
       }
       if (head) head.insertAdjacentElement('afterend', bar);
+      addPager(panel, steps, i, function (b) {
+        var name = b.querySelector('.' + P + '__name').textContent.replace(/^Step \d+:\s*/, '');
+        return [' Step ' + (steps.indexOf(b) + 1), name];
+      });
+    });
+
+    /* Previous / Next buttons at the foot of a popup. `label(btn)` returns [visible text, screen-reader extra]. Used by the five
+       steps and by the history milestones. The accessible name reads "Next 2013, Manufacturing client", which contains the visible text. */
+    function addPager(panel, list, i, label) {
       if (!tpl || !tpl.content) return;
       var pager = tpl.content.firstElementChild.cloneNode(true);
-      var prev = pager.querySelector('[data-ebh-go="-1"]');
-      var next = pager.querySelector('[data-ebh-go="1"]');
-      [[prev, i - 1], [next, i + 1]].forEach(function (pair) {
+      [[pager.querySelector('[data-ebh-go="-1"]'), i - 1], [pager.querySelector('[data-ebh-go="1"]'), i + 1]].forEach(function (pair) {
         var b = pair[0], j = pair[1];
         if (!b) return;
-        if (j < 0 || j >= steps.length) { b.hidden = true; return; }
-        var name = steps[j].querySelector('.' + P + '__name').textContent.replace(/^Step \d+:\s*/, '');
-        /* visible: "Next / Step 4". Accessible name reads "Next Step 4, <title>": it contains the visible text */
+        if (j < 0 || j >= list.length) { b.hidden = true; return; }
+        var lb = label(list[j]);
         var pn = b.querySelector('.' + P + '__pager-name');
-        pn.textContent = ' Step ' + (j + 1);
-        var srn = document.createElement('span'); srn.className = P + '__sr'; srn.textContent = ', ' + name;
+        pn.textContent = lb[0];
+        var srn = document.createElement('span'); srn.className = P + '__sr'; srn.textContent = ', ' + lb[1];
         pn.appendChild(srn);
         b.addEventListener('click', function () {
           var dir = parseInt(b.getAttribute('data-ebh-go'), 10);
-          select(steps[j]);
-          /* keep the keyboard where it was: the same pager button in the new panel, else the step card */
-          var nb = panelFor(steps[j]).querySelector('[data-ebh-go="' + dir + '"]:not([hidden])');
-          (nb || steps[j]).focus({ preventScroll: true });
+          select(list[j]);
+          /* keep the keyboard where it was: the same pager button in the new panel, else the card */
+          var nb = panelFor(list[j]).querySelector('[data-ebh-go="' + dir + '"]:not([hidden])');
+          (nb || list[j]).focus({ preventScroll: true });
         });
       });
       panel.appendChild(pager);
+    }
+    moments.forEach(function (btn, i) {
+      var panel = panelFor(btn);
+      if (panel) addPager(panel, moments, i, function (b) {
+        return [' ' + b.querySelector('.' + P + '__stepno').textContent, b.querySelector('.' + P + '__name').firstChild.textContent];
+      });
     });
 
     function panelFor(btn) { return document.getElementById(btn.getAttribute('aria-controls')); }
@@ -134,6 +148,13 @@
         if (k === steps.length - 1) {
           light(fan, (k + 2) * gap);
           outcomes.forEach(function (o) { light(o, (k + 3) * gap); });
+        }
+        return;
+      }
+      var m = moments.indexOf(btn);
+      if (m > -1) {                                /* the timeline lights up to the chosen milestone */
+        for (var q = 0; q <= m; q++) {
+          if (q < m) light(momentLis[q].querySelector('.' + P + '__chain'), (q + 1) * stagger * 2);
         }
         return;
       }
@@ -333,6 +354,21 @@
       });
     });
 
+    /* arrow keys walk the timeline too (Left/Up = earlier, Right/Down = later, Home/End) */
+    moments.forEach(function (b, i) {
+      b.addEventListener('keydown', function (e) {
+        var n = moments.length, k = null;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') k = Math.min(i + 1, n - 1);
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') k = Math.max(i - 1, 0);
+        else if (e.key === 'Home') k = 0;
+        else if (e.key === 'End') k = n - 1;
+        if (k === null || k === i) return;
+        e.preventDefault();
+        select(moments[k]);
+        if (!detail.matches(':modal')) moments[k].focus({ preventScroll: true });   /* in the popup, focus is already inside it */
+      });
+    });
+
     function onBreakpoint() {
       applyMode();
       syncDialog();
@@ -397,7 +433,7 @@
       add(root.querySelector('.' + P + '__head'), 'rise');
       add(viewBar, 'fade');
       add(root.querySelector('.' + P + '__engine'), 'fade');
-      add(root.querySelector('.' + P + '__behind'), 'fade');
+      add(root.querySelector('.' + P + '__history'), 'fade');
       add(root.querySelector('.' + P + '__detail-slot'), 'fade');
       $$(root, '.' + P + '__context-item').forEach(function (li) { add(li, 'rise'); });
       $$(root, '.' + P + '__dotted').forEach(function (d) { add(d, 'draw'); });
@@ -407,7 +443,7 @@
         add(li.querySelector('.' + P + '__card'), 'rise');
         add(li.querySelector('.' + P + '__chain'), 'draw');
       });
-      $$(root, '.' + P + '__behind-item').forEach(function (li) { add(li, 'rise'); });
+      $$(root, '.' + P + '__moment').forEach(function (li) { add(li, 'rise'); });
       add(fan, 'draw');
       outcomes.forEach(function (o) { add(o, 'rise'); });
       add(root.querySelector('.' + P + '__source'), 'fade');

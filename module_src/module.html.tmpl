@@ -3,9 +3,9 @@
   engine_blueprint_hero — an interactive blueprint of The Commercial Intelligence Engine, built as a full-viewport hero.
 
   Layouts (module.css):
-    >= 1280px  the blueprint: context row → five chained steps → outcomes, with "Behind the Engine" and a detail panel
+    >= 1280px  the blueprint: context row → five chained steps → outcomes, with a history timeline and a detail popup
                beside it. The whole composition scales with the viewport (em units on the frame) so it fills the screen.
-    768–1279px step explorer: section tabs (Context / The Engine / Outcomes / Behind it); details sit beside the list.
+    768–1279px step explorer: section tabs (Context / The Engine / Outcomes / History); details sit beside the list.
     <= 767px   step explorer: the steps form a vertical rail; tapping one opens its detail directly under it.
   Every card that reveals something is a <button aria-expanded aria-controls> pointing at a panel in the detail region.
   With JavaScript off, every panel and every section stays visible.
@@ -44,7 +44,7 @@
 
     {# Section tabs: tablet and phone only. Hidden until module.js enables them, so no-JS readers see every section. #}
     <div class="engine_blueprint_hero__views" role="tablist" aria-label="{{ views.view_tabs_label }}" hidden>
-      {% for v in [['context', views.view_tabs_context], ['engine', views.view_tabs_engine], ['outcomes', views.view_tabs_outcomes], ['behind', views.view_tabs_behind]] %}
+      {% for v in [['context', views.view_tabs_context], ['engine', views.view_tabs_engine], ['outcomes', views.view_tabs_outcomes], ['history', views.view_tabs_history]] %}
       <button type="button" role="tab" class="engine_blueprint_hero__view" id="{{ uid }}-tab-{{ v[0] }}"
         aria-controls="{{ uid }}-zone-{{ v[0] }}" aria-selected="{% if v[0] == 'engine' %}true{% else %}false{% endif %}"
         tabindex="{% if v[0] == 'engine' %}0{% else %}-1{% endif %}" data-ebh-view="{{ v[0] }}">{{ v[1] }}</button>
@@ -145,26 +145,38 @@
       </div>
 
       <div class="engine_blueprint_hero__side">
-        {# 4 · Behind the Engine #}
-        {% if module.behind_items|length %}
-        <div class="engine_blueprint_hero__zone engine_blueprint_hero__zone--behind" id="{{ uid }}-zone-behind"
-          data-ebh-zone="behind" data-ebh-label="{{ views.view_tabs_behind }}" role="group" aria-label="{{ views.view_tabs_behind }}">
-          <div class="engine_blueprint_hero__behind">
-            <p class="engine_blueprint_hero__eyebrow"><span class="engine_blueprint_hero__tile" aria-hidden="true">{{ ebh_icon('layers') }}</span><span>{{ module.behind_label }}</span></p>
-            <ul class="engine_blueprint_hero__behind-list" role="list">
-              {% for b in module.behind_items %}
-              {% set key = uid ~ '-behind-' ~ loop.index %}
-              <li class="engine_blueprint_hero__behind-item">
-                <button type="button" class="engine_blueprint_hero__card engine_blueprint_hero__card--row"
+        {# 4 · History: dated milestones as a timeline strip under the blueprint, chained like the steps. Established first, the Engine last. #}
+        {% if module.history_items|length %}
+        {% set n_hist = module.history_items|length %}
+        {% set n_proven = module.history_items|selectattr('history_items_group', 'equalto', 'proven')|list|length %}
+        <div class="engine_blueprint_hero__zone engine_blueprint_hero__zone--history" id="{{ uid }}-zone-history"
+          data-ebh-zone="history" data-ebh-label="{{ views.view_tabs_history }}" role="group" aria-label="{{ views.view_tabs_history }}">
+          <div class="engine_blueprint_hero__history" style="--engine_blueprint_hero-n-hist: {{ n_hist }};">
+            <div class="engine_blueprint_hero__history-head">
+              <p class="engine_blueprint_hero__eyebrow"><span class="engine_blueprint_hero__tile" aria-hidden="true">{{ ebh_icon('history') }}</span><span>{{ module.history_label }}</span></p>
+              {# key to the two kinds of card; decorative, because each card's group is also read out in its panel #}
+              <p class="engine_blueprint_hero__legend" aria-hidden="true">
+                <span class="engine_blueprint_hero__legend-item"><span class="engine_blueprint_hero__swatch"></span>{{ module.history_proven_label }}</span>
+                <span class="engine_blueprint_hero__legend-item"><span class="engine_blueprint_hero__swatch engine_blueprint_hero__swatch--new"></span>{{ module.history_new_label }}</span>
+              </p>
+            </div>
+            <ol class="engine_blueprint_hero__timeline" role="list" aria-label="{{ module.history_label }}">
+              {% for h in module.history_items %}
+              {% set key = uid ~ '-history-' ~ loop.index %}
+              {% set is_new = h.history_items_group == 'new' %}
+              <li class="engine_blueprint_hero__moment">
+                <button type="button" class="engine_blueprint_hero__card engine_blueprint_hero__card--moment engine_blueprint_hero__card--{% if is_new %}focus{% else %}plain{% endif %}"
                   id="{{ key }}-btn" aria-expanded="false" aria-controls="{{ key }}" data-ebh-item>
-                  <span class="engine_blueprint_hero__icon" aria-hidden="true">{{ ebh_icon(b.behind_items_icon) }}</span>
-                  <span class="engine_blueprint_hero__name">{{ b.behind_items_name }}</span>
+                  <span class="engine_blueprint_hero__icon" aria-hidden="true">{{ ebh_icon(h.history_items_icon) }}</span>
+                  <span class="engine_blueprint_hero__stepno">{{ h.history_items_year }}</span>
                   <span class="engine_blueprint_hero__more" aria-hidden="true"></span>
-                  <span class="engine_blueprint_hero__desc">{{ b.behind_items_description }}</span>
+                  <span class="engine_blueprint_hero__name">{{ h.history_items_name }}<span class="engine_blueprint_hero__sr">, {% if is_new %}{{ module.history_new_label }}{% else %}{{ module.history_proven_label }}{% endif %}</span></span>
+                  <span class="engine_blueprint_hero__desc">{{ h.history_items_description }}</span>
                 </button>
+                {% if not loop.last %}{{ ebh_flow('chain') }}{% endif %}
               </li>
               {% endfor %}
-            </ul>
+            </ol>
           </div>
         </div>
         {% endif %}
@@ -242,22 +254,23 @@
             </div>
             {% endfor %}
 
-            {% for b in module.behind_items %}
-            {% set key = uid ~ '-behind-' ~ loop.index %}
+            {% for h in module.history_items %}
+            {% set key = uid ~ '-history-' ~ loop.index %}
             <div class="engine_blueprint_hero__panel" id="{{ key }}" role="region" aria-labelledby="{{ key }}-title">
               <div class="engine_blueprint_hero__panel-head">
-                <span class="engine_blueprint_hero__panel-tile" aria-hidden="true">{{ ebh_icon(b.behind_items_icon) }}</span>
+                <span class="engine_blueprint_hero__panel-tile" aria-hidden="true">{{ ebh_icon(h.history_items_icon) }}</span>
                 <div class="engine_blueprint_hero__panel-heading">
-                  <p class="engine_blueprint_hero__kicker">{{ module.behind_label }}</p>
-                  <{{ sub }} class="engine_blueprint_hero__panel-title" id="{{ key }}-title">{{ b.behind_items_name }}</{{ sub }}>
+                  <p class="engine_blueprint_hero__kicker">{{ h.history_items_year }} · {% if h.history_items_group == 'new' %}{{ module.history_new_label }}{% else %}{{ module.history_proven_label }}{% endif %}</p>
+                  <{{ sub }} class="engine_blueprint_hero__panel-title" id="{{ key }}-title">{{ h.history_items_name }}</{{ sub }}>
                 </div>
               </div>
-              <p class="engine_blueprint_hero__panel-lead">{{ b.behind_items_description }}</p>
-              <div class="engine_blueprint_hero__rich">{{ b.behind_items_detail }}</div>
-              {% if b.behind_items_link.url.href and b.behind_items_link_text %}
-              {% set ln = b.behind_items_link %}
-              <a class="engine_blueprint_hero__panel-link" href="{{ ln.url.href }}"{% if ln.open_in_new_tab %} target="_blank"{% endif %}{% if ln.open_in_new_tab and ln.no_follow %} rel="noopener nofollow"{% elif ln.open_in_new_tab %} rel="noopener"{% elif ln.no_follow %} rel="nofollow"{% endif %}><span class="engine_blueprint_hero__panel-link-label">{{ b.behind_items_link_text }}</span><span class="engine_blueprint_hero__panel-link-icon" aria-hidden="true">{{ ebh_icon('arrow-right') }}</span></a>
+              <p class="engine_blueprint_hero__panel-lead">{{ h.history_items_description }}</p>
+              {% if h.history_items_detail %}<div class="engine_blueprint_hero__rich">{{ h.history_items_detail }}</div>{% endif %}
+              {% if h.history_items_link.url.href and h.history_items_link_text %}
+              {% set ln = h.history_items_link %}
+              <a class="engine_blueprint_hero__panel-link" href="{{ ln.url.href }}"{% if ln.open_in_new_tab %} target="_blank"{% endif %}{% if ln.open_in_new_tab and ln.no_follow %} rel="noopener nofollow"{% elif ln.open_in_new_tab %} rel="noopener"{% elif ln.no_follow %} rel="nofollow"{% endif %}><span class="engine_blueprint_hero__panel-link-label">{{ h.history_items_link_text }}</span><span class="engine_blueprint_hero__panel-link-icon" aria-hidden="true">{{ ebh_icon('arrow-right') }}</span></a>
               {% endif %}
+              {# pager is added by module.js (Previous / Next milestone) #}
             </div>
             {% endfor %}
           </dialog>

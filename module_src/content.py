@@ -6,10 +6,11 @@ Rule: nothing below goes beyond what the site states."""
 TITLE = 'How the Commercial Intelligence Engine connects the site'
 HINT = 'Select any part of the blueprint to explore it'
 ENGINE_LABEL = 'The Commercial Intelligence Engine'
-BEHIND_LABEL = 'Behind the Engine'
+HISTORY_LABEL = 'Where the Engine comes from'
+HISTORY_GROUPS = dict(proven='What is proven', new='What is new')
 DETAIL_PROMPT = 'Select any part of the blueprint to see what it does and how it connects to the Engine.'
 SOURCE = 'Campaigns end. Systems compound.'
-VIEWS = dict(label='Blueprint sections', context='Context', engine='Engine', outcomes='Outcomes', behind='Behind it')
+VIEWS = dict(label='Blueprint sections', context='Context', engine='Engine', outcomes='Outcomes', history='History')
 
 CONTEXT = [
  dict(name='Market demand', desc='All three sectors are forecast to grow', icon='trending-up', problem=False,
@@ -69,41 +70,39 @@ PLATFORM = [
       link='https://www.equinetmedia.com/b2b-website-design', link_text='Explore website design'),
 ]
 
-BEHIND = [
- dict(name='Walkthrough', desc='Free, 45 minutes, then a written report', icon='signpost',
-      detail='<p>A free 45-minute call with Jeremy Knight for a CEO, Commercial Director or Marketing Lead (one person is enough). It '
-             'covers your business and all five steps, and nothing is quoted. A written report follows within one business day, '
-             'marking each step as in place, partial or absent.</p>',
-      link='https://www.equinetmedia.com/book-an-engine-walkthrough', link_text='Book an Engine Walkthrough'),
- dict(name='Pricing', desc='Published prices, excluding VAT', icon='receipt-pound-sterling',
-      detail='<ul><li>Commercial Diagnostic: £3,500</li><li>The full Engine, first sector (Steps 2 to 5): £75,000</li>'
-             '<li>Each additional sector: £10,000</li><li>Running: £5,000 a month managed, or £2,500 supported</li></ul>'
-             '<p>HubSpot licences, media spend, third-party data and ERP integration are paid separately.</p>',
-      link='https://www.equinetmedia.com/pricing', link_text='See pricing'),
- dict(name='Our story', desc='HubSpot partner since 2011; 100+ leadership workshops', icon='history',
-      detail='<p>A HubSpot partner since 2011, now Platinum, and working with contract manufacturers since 2013. 100+ leadership '
-             'workshops shaped Steps 1 and 2. Work on the Engine began in 2023, and it launched in October 2026.</p>',
-      link='https://www.equinetmedia.com/about-us', link_text='About Equinet'),
- dict(name='The team', desc='Eight specialists, each mapped to a part of the Engine', icon='users',
-      detail='<ul><li>Jeremy Knight, Architect (the Engine)</li><li>Eric Swain, Diagnostic and Positioning</li>'
-             '<li>Lucy James, Integrator (orchestration)</li><li>Amandine Delbergue, Calibrator (connected data loop)</li>'
-             '<li>Katie Hughes, Custodian (knowledge base)</li><li>Megan Clack, Editor (content system)</li>'
-             '<li>Paul vd Merwe, Interpreter (visual language)</li><li>Ben Luckman, Technician (infrastructure)</li></ul>',
-      link='', link_text=''),
- dict(name='JJS case study', desc='15–25 new business opportunities a month', icon='award',
+# Milestones: the About page's timeline (equinetmedia.com/about-us, "What is new and what is proven"). `desc` is the page's
+# own line, word for word; `name` is a short card label made from it. Detail copy only restates what the site says.
+HISTORY = [
+ dict(year='2009', name='Equinet founded', desc='Founded by Jeremy Knight after 20 years in B2B publishing', icon='flag', group='proven',
+      detail='', link='', link_text=''),
+ dict(year='2011', name='HubSpot partner', desc='HubSpot solutions partner, now Platinum', icon='handshake', group='proven',
+      detail='<p>A HubSpot partner since 2011, now Platinum. Recent advances in HubSpot made it possible to connect that work '
+             'into one governed system.</p>', link='', link_text=''),
+ dict(year='2012', name='Eric Swain joins', desc='Eric Swain joins as a director', icon='user-plus', group='proven',
+      detail='<p>Eric Swain is now Ops Director and Principal Strategist, and leads the Diagnostic and Positioning steps of the '
+             'Engine.</p>', link='', link_text=''),
+ dict(year='2013', name='Manufacturing client', desc='First contract manufacturing client, still a client', icon='factory', group='proven',
       detail='<p>In 2013 Equinet built a HubSpot-based system to give JJS Manufacturing a steady flow of qualified enquiries, '
              'cited as 15–25 new business opportunities a month. Turnover doubled over the next eight years, ESCATEC acquired '
              'the business in 2021, and Equinet still works with the team.</p>',
       link='https://www.equinetmedia.com/jjs-manufacturing', link_text='Read the case study'),
- dict(name='Resources', desc='Papers, guides and case studies', icon='book-open',
-      detail='<p>Papers, guides and case studies behind the Engine. Start with <em>Beyond the Shop Floor</em>, on why buyers cannot '
-             'tell contract manufacturers apart, then <em>Mind the Trap</em> on commoditisation and <em>Hidden Expertise</em> on '
-             'disconnected commercial data.</p>',
-      link='https://www.equinetmedia.com/resources', link_text='Browse resources'),
+ dict(year='2018', name='Adopts EOS', desc='Adopts the Entrepreneurial Operating System (EOS)', icon='workflow', group='proven',
+      detail='', link='', link_text=''),
+ dict(year='2022', name='Manufacturing focus', desc='Focus on contract manufacturing', icon='target', group='proven',
+      detail='<p>Strategy workshops for more than 15 years, a HubSpot partnership since 2011, and contract manufacturing '
+             'clients since 2013: the proven work the Engine is built on.</p>', link='', link_text=''),
+ dict(year='2023', name='Engine build begins', desc='Engine development begins', icon='hammer', group='new',
+      detail='<p>Three years of development followed. 100+ leadership workshops shaped Steps 1 and 2, and every step was run on '
+             'Equinet’s own business first.</p>', link='', link_text=''),
+ dict(year='2026', name='The Engine goes live', desc='The Engine goes live on 1 October', icon='rocket', group='new',
+      detail='<p>The Commercial Intelligence Engine launched on 1 October 2026. There are no client stories on the Engine yet, and '
+             'they will be published as they come.</p>',
+      link='https://www.equinetmedia.com/book-an-engine-walkthrough', link_text='Book an Engine Walkthrough'),
 ]
 
 # icons an editor can choose from (Lucide, vendored in the design-system repo; inlined, never a font or icon field)
 ICONS = ['trending-up', 'circle-alert', 'factory', 'signpost', 'history', 'users', 'award', 'scale', 'chart-line',
          'library-big', 'target', 'database', 'megaphone', 'layers', 'cog', 'shield-check', 'lightbulb', 'compass',
-         'blocks', 'app-window', 'receipt-pound-sterling', 'book-open']
+         'blocks', 'app-window', 'receipt-pound-sterling', 'book-open', 'flag', 'handshake', 'user-plus',
+         'workflow', 'hammer', 'rocket']
 UI_ICONS = ['cog', 'layers', 'arrow-right', 'arrow-left', 'x']
